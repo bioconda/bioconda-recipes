@@ -1,0 +1,58 @@
+{% set version = "0.1.5" %}
+package:
+  name: rmsx
+  version: {{ version }}
+source:
+  url: https://files.pythonhosted.org/packages/source/r/rmsx/rmsx-{{ version }}.tar.gz
+  sha256: 48a90b8b412d9cff95e108e7ff704ec16350a17025f7baacee51a81fb81cc3b4
+  patches:
+    - no-runtime-r-install.patch
+build:
+  number: 0
+  noarch: python
+  run_exports:
+    - {{ pin_subpackage("rmsx", max_pin="x.x") }}
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - rmsx = rmsx.cli:main
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.10
+    - mdanalysis >=2.0
+    - pandas >=1.1
+    - numpy
+    - r-base
+    - r-ggplot2
+    - r-viridis
+    - r-dplyr
+    - r-tidyr
+    - r-stringr
+    - r-readr
+    - r-gridextra
+    - r-ggpattern
+test:
+  imports:
+    - rmsx
+    - rmsx.core
+  commands:
+    - rmsx --version
+    - rmsx --help
+about:
+  home: https://antuneslab.github.io/rmsx/
+  license: MIT AND LicenseRef-TCBG-Educational
+  license_file:
+    - LICENSE
+    - UBIQUITIN-DATA-NOTICE.txt
+    - rmsx/molstar_static/vendor/molstar/5.4.2/NOTICE.txt
+  summary: Residue-level molecular dynamics analysis and Flipbook visualization
+  dev_url: https://github.com/AntunesLab/rmsx
+extra:
+  identifiers:
+    - biotools:rmsx_and_flipbook
+  recipe-maintainers:
+    - Finn2400
