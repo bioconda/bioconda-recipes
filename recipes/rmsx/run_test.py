@@ -1,4 +1,5 @@
 import importlib.metadata
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -7,7 +8,7 @@ import MDAnalysis as mda
 import numpy as np
 import rmsx.core
 
-assert importlib.metadata.version('rmsx') == '0.1.5'
+assert importlib.metadata.version('rmsx') == os.environ['PKG_VERSION']
 plot = Path(rmsx.core.__file__).parent / 'r_scripts/plot_rmsx.R'
 assert plot.is_file()
 assert 'install.packages(' not in plot.read_text()
