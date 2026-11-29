@@ -25,6 +25,12 @@ cp cli/build/nabla "${PREFIX}/bin/nabla"
 make -C cli LENGTH_SIZE=64 BUILD_DIR=build64 -j "${CPU_COUNT}"
 cp cli/build64/nabla64 "${PREFIX}/bin/nabla64"
 
-# Install the manual page.
+# Install the manual page and any translations.
 mkdir -p "${PREFIX}/share/man/man1"
 cp man/nabla.1 "${PREFIX}/share/man/man1/nabla.1"
+for page in man/*/nabla.1; do
+  [ -e "$page" ] || continue
+  lang=$(basename "$(dirname "$page")")
+  mkdir -p "${PREFIX}/share/man/${lang}/man1"
+  cp "$page" "${PREFIX}/share/man/${lang}/man1/nabla.1"
+done
