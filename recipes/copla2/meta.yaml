@@ -42,11 +42,13 @@ test:
     - test -f $PREFIX/share/copla2/databases/Copla_RS200_v1.0/manifest.json
     - test -f $PREFIX/share/copla2/test/plasmids.fna
     # ANI between the four test plasmids (BLAST and BinDash); the reference database
-    # (about 46 GB) is not needed
-    - copla2_prepare_queries.py $PREFIX/share/copla2/test/plasmids.fna work/fna --name-mode prefix --ext fna --gzip-output
-    - psani.py makedb work/fna/plasmids.fofn work/db -d plasmids --seq-id-source filename -n 1
-    - psani.py dist work/db/plasmids.json -o plasmids.ani.tsv -n 1
-    - grep -q NC_001371.1 plasmids.ani.tsv
+    # (about 46 GB) is not needed. Outputs go to /tmp: the working directory of the
+    # mulled test is mounted from the host, which cannot remove files written as root
+    - rm -rf /tmp/copla2-test
+    - copla2_prepare_queries.py $PREFIX/share/copla2/test/plasmids.fna /tmp/copla2-test/fna --name-mode prefix --ext fna --gzip-output
+    - psani.py makedb /tmp/copla2-test/fna/plasmids.fofn /tmp/copla2-test/db -d plasmids --seq-id-source filename -n 1
+    - psani.py dist /tmp/copla2-test/db/plasmids.json -o /tmp/copla2-test/plasmids.ani.tsv -n 1
+    - grep -q NC_001371.1 /tmp/copla2-test/plasmids.ani.tsv
 
 about:
   home: https://github.com/santirdnd/COPLA2
