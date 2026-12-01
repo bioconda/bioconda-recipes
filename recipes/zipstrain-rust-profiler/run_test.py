@@ -33,29 +33,6 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-emit("environment", {"platform": platform.platform(), **{
-    name: importlib.metadata.version(name)
-    for name in ("zipstrain", "zipstrain-rust-profiler", "polars", "pyarrow")
-}})
-for filename, expected_hash in EXPECTED_HASHES.items():
-    actual_hash = sha256(DATA / filename)
-    emit("input", {"file": filename, "sha256": actual_hash, "expected": expected_hash})
-    assert actual_hash == expected_hash, f"Unexpected fixture bytes: {filename}"
-
-null_rows = pq.read_table(DATA / "null_model.parquet").to_pylist()
-emit("null-model", {
-    "rows": len(null_rows),
-    "coverage_min": min(row["cov"] for row in null_rows),
-    "coverage_max": max(row["cov"] for row in null_rows),
-    "max_error_counts": sorted({row["max_error_count"] for row in null_rows}),
-})
-
-assert importlib.metadata.version("zipstrain").split(".")[0] == "2"
-assert shutil.which("zipstrain-rust-profiler"), "Native profiler executable is missing"
-assert shutil.which("samtools"), "samtools is required for the upstream BAM parity tests"
-assert importlib.metadata.entry_points(group="zipstrain.profile_backends", name="rust_profiler")
-
-
 class ParityResults:
     def __init__(self):
         self.passed = 0
@@ -68,12 +45,39 @@ class ParityResults:
             self.skipped.append(report.nodeid)
 
 
-results = ParityResults()
-exit_code = pytest.main(
-    ["-q", "-ra", "-s", "-p", "no:cacheprovider", "tests/test_profile_parity.py"],
-    plugins=[results],
-)
-assert exit_code == pytest.ExitCode.OK, "Upstream native profiler parity tests failed"
-assert not results.skipped, f"Parity tests must not be skipped: {results.skipped}"
-assert results.passed >= 7, f"Expected the complete upstream suite, got {results.passed} tests"
-emit("result", {"passed": results.passed, "skipped": results.skipped})
+def main():
+    emit("environment", {"platform": platform.platform(), **{
+        name: importlib.metadata.version(name)
+        for name in ("zipstrain", "zipstrain-rust-profiler", "duckdb", "polars", "pyarrow")
+    }})
+    for filename, expected_hash in EXPECTED_HASHES.items():
+        actual_hash = sha256(DATA / filename)
+        emit("input", {"file": filename, "sha256": actual_hash, "expected": expected_hash})
+        assert actual_hash == expected_hash, f"Unexpected fixture bytes: {filename}"
+
+    null_rows = pq.read_table(DATA / "null_model.parquet").to_pylist()
+    emit("null-model", {
+        "rows": len(null_rows),
+        "coverage_min": min(row["cov"] for row in null_rows),
+        "coverage_max": max(row["cov"] for row in null_rows),
+        "max_error_counts": sorted({row["max_error_count"] for row in null_rows}),
+    })
+
+    assert importlib.metadata.version("zipstrain").split(".")[0] == "2"
+    assert shutil.which("zipstrain-rust-profiler"), "Native profiler executable is missing"
+    assert shutil.which("samtools"), "samtools is required for the upstream BAM parity tests"
+    assert importlib.metadata.entry_points(group="zipstrain.profile_backends", name="rust_profiler")
+
+    results = ParityResults()
+    exit_code = pytest.main(
+        ["-q", "-ra", "-s", "-p", "no:cacheprovider", "tests/test_profile_parity.py"],
+        plugins=[results],
+    )
+    assert exit_code == pytest.ExitCode.OK, "Upstream native profiler parity tests failed"
+    assert not results.skipped, f"Parity tests must not be skipped: {results.skipped}"
+    assert results.passed >= 7, f"Expected the complete upstream suite, got {results.passed} tests"
+    emit("result", {"passed": results.passed, "skipped": results.skipped})
+
+
+if __name__ == "__main__":
+    main()
