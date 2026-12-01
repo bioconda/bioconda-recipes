@@ -1,0 +1,77 @@
+{% set name = "tap-developability" %}
+{% set version = "2.0.1" %}
+{% set python_min = "3.11" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/t/tap-developability/tap_developability-{{ version }}.tar.gz
+  sha256: 305b74a56f76e49763dc040b4c6b467210f56cf316ca2ea49684b9ce94f827c3
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  entry_points:
+    - TAP = tap_developability.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - uv-build >=0.12.0,<0.13.0
+  run:
+    - python >={{ python_min }}
+    - antibody-utils >=0.1.1
+    # For antibody-utils' `numbering` extra, which TAP requires.
+    - anarcii >=2
+    - biopython >=1.83
+    - freesasa
+    - immunebuilder >=1.2
+    - numpy
+    - openmm
+    - pdbfixer
+    - scipy
+    # Not declared in TAP's `pyproject.toml`: ANARCI because the `anarci`
+    # package on PyPI is not an official release, and DSSP because TAP runs its
+    # `mkdssp` program.
+    - anarci
+    - dssp >=4
+
+test:
+  imports:
+    - tap_developability
+  commands:
+    - pip check
+    - TAP --help > /dev/null
+    - mkdssp --version > /dev/null
+  requires:
+    - python {{ python_min }}
+    - pip
+
+about:
+  home: https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/sabpred/tap
+  summary: The Therapeutic Antibody Profiler, for assessing antibody developability
+  description: |
+    TAP, the Therapeutic Antibody Profiler, models an antibody's variable
+    domains with ABodyBuilder2 and compares its total CDR length, patches of
+    surface hydrophobicity and of positive and negative charge, and structural
+    Fv charge symmetry with those of clinical-stage therapeutics, to flag
+    developability risks.  The ABodyBuilder2 model weights are downloaded from
+    Zenodo on first use.
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENCE
+  doc_url: https://github.com/oxpig/TAP#readme
+  dev_url: https://github.com/oxpig/TAP
+
+extra:
+  identifiers:
+    - doi:10.1073/pnas.1810576116
+  recipe-maintainers:
+    - benjaminhwilliams
+    - chris-r-taylor
