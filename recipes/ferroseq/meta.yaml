@@ -1,0 +1,72 @@
+{% set name = "ferroseq" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 866c2cd419d13aada8d9f6267cd50cfdbdf84f022195179bbb2436fdb86d6ef9
+
+build:
+  number: 0
+  # ferroseq requires Python >=3.11 (its polars dependency does too).
+  skip: true  # [py < 311]
+  run_exports:
+    # 0.x with an evolving API: pin downstream recipes to the minor version.
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+    - cross-python_{{ target_platform }}  # [build_platform != target_platform]
+  host:
+    - python
+    - pip
+    - maturin >=1.8,<2.0
+  run:
+    - python
+    - polars >=2.2
+
+test:
+  imports:
+    - ferroseq
+  commands:
+    - pip check
+    - ferroseq --version
+    - ferroseq stats --help
+    # Exercise the compiled kernels and the Rust FASTQ parser, not just the import.
+    # (Kept free of square brackets: they can be mangled when the line is re-run in the biocontainer.)
+    - python -c "import polars as pl, ferroseq as fs; out = pl.DataFrame(dict(s=('ATGGCCTAA','GGNNAT'))).select(pl.col('s').seq.translate(to_stop=True)).to_series().to_list(); assert tuple(out) == ('MA','GX'), out; s = fs.stats(b'@r1\nACGTN\n+\nIIII#\n'); assert s.get_column('num_seqs').item() == 1, s; print('ferroseq smoke test passed')"
+  requires:
+    - pip
+
+about:
+  home: https://github.com/cblly/ferroseq
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: 'Fast, vectorised biological sequence analysis for Polars and pandas, powered by Rust'
+  description: |
+    ferroseq adds a `.seq` namespace to Polars (and pandas) for DNA, RNA and protein
+    sequences: GC content, reverse complement, translation (NCBI tables), IUPAC motif
+    search with mismatches, k-mers, distances and FASTQ quality statistics, all as
+    compiled Rust running inside the Polars engine. It also provides streaming
+    FASTA/FASTQ readers and writers, seqkit-compatible summary statistics, and a
+    `ferroseq` command-line tool (stats, grep, filter, trim, convert, fx2tab).
+  dev_url: https://github.com/cblly/ferroseq
+  doc_url: https://github.com/cblly/ferroseq#readme
+
+extra:
+  # Upstream CI builds and tests wheels for Linux aarch64 and Apple Silicon from the same crates.
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - cblly
