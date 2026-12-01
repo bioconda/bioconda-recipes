@@ -1,5 +1,6 @@
 {% set name = "metatrawl" %}
 {% set version = "2.1.0" %}
+{% set python_min = "3.12" %}
 
 package:
   name: {{ name }}
@@ -18,11 +19,11 @@ build:
 
 requirements:
   host:
-    - python >=3.12
+    - python {{ python_min }}
     - pip
     - poetry-core >=2.0
   run:
-    - python >=3.12
+    - python >={{ python_min }}
     - click >=8.1
     - duckdb >=1.1
     - h5py >=3.10
@@ -44,6 +45,8 @@ requirements:
     - ncbi-datasets-cli
 
 test:
+  requires:
+    - python {{ python_min }}
   imports:
     - metatrawl
     - metatrawl.pair_api
@@ -51,6 +54,7 @@ test:
     - zipstrain.gene_info
     - zipstrain.codons
   commands:
+    - python -c "import sys; assert sys.version_info >= (3, 12)"
     - metatrawl --version
     - metatrawl --help
     - metatrawl sync-profile --help

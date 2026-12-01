@@ -11,6 +11,7 @@ source:
 
 build:
   number: 0
+  skip: true  # [py<312]
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
@@ -26,7 +27,7 @@ requirements:
     - libclang
     - cargo-bundle-licenses
   host:
-    - python >=3.12
+    - python
     - pip
     - maturin >=1.8,<2
     - zlib
@@ -47,6 +48,7 @@ test:
   requires:
     - pytest >=8,<9
   commands:
+    - python -c "import sys; assert sys.version_info >= (3, 12)"
     - command -v zipstrain-rust-profiler
     - python -c "from importlib.metadata import version; assert version('zipstrain').split('.')[0] == '2'"
     - python -c "from zipstrain.profile_backends import load_backend; assert load_backend('rust_profiler').API_VERSION == 1"
