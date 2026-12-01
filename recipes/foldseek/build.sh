@@ -37,6 +37,6 @@ fi
 mkdir build
 cd build
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="${PREFIX}" -DHAVE_TESTS=0 -DHAVE_MPI=0 ${ARCH_BUILD} -DVERSION_OVERRIDE="${PKG_VERSION}" \
-    -DCMAKE_CUDA_ARCHITECTURES="75-real;80-real;86-real;89-real;90;100-real;120-real" -DENABLE_CUDA=${CUDA} ${CUDA_BUILD} ..
+    -DCMAKE_CUDA_ARCHITECTURES="75-real;80-real;86-real;89-real;90;100-real;103-real;120-real;121-real" -DENABLE_CUDA=${CUDA} ${CUDA_BUILD} ..
 make -j${CPU_COUNT} ${VERBOSE_CM}
 make install
