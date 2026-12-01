@@ -9,6 +9,9 @@ build:
   number: 0
   run_exports:
     - {{ pin_subpackage('foldseek', max_pin="x") }}
+  ignore_run_exports:
+    - cuda-version        # [linux]
+    - libcublas           # [linux]
 
 source:
   url: https://github.com/steineggerlab/foldseek/archive/{{ version }}.tar.gz
@@ -28,11 +31,15 @@ requirements:
     - cuda-cudart-dev     # [linux]
     - libcublas-dev       # [linux]
     - libcublas-static    # [linux]
-    - cuda-version >=12.9 # [linux]
+    - cuda-version 12.9.* # [linux]
     - perl
   host:
     - zlib
     - bzip2
+    # cuBLAS >=12.8 needs glibc 2.28, the build image has 2.17
+    - libcublas-dev       # [linux]
+    - libcublas-static    # [linux]
+    - cuda-version 12.6.* # [linux]
   run:
     - aria2
     - gawk
