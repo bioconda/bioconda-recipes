@@ -10,7 +10,7 @@ source:
   sha256: 33ec73742d9b297c1ebee5d173b07d3075c088c04b3acd4f62599b5bc3858801
 
 build:
-  number: 0
+  number: 1
   noarch: python
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
@@ -48,6 +48,8 @@ test:
     - metatrawl
     - metatrawl.pair_api
     - metatrawl.v2_storage
+    - zipstrain.gene_info
+    - zipstrain.codons
   commands:
     - metatrawl --version
     - metatrawl --help
@@ -55,6 +57,7 @@ test:
     - metatrawl matrix sync-compare --help
     - metatrawl init --db metatrawl-test.duckdb
     - metatrawl database info --db metatrawl-test.duckdb
+    - python -c "from importlib.metadata import version; assert version('zipstrain').split('.')[0] == '2'"
     - python -c "from metatrawl.provenance import SCHEMA_VERSION; assert SCHEMA_VERSION == 2"
     - python -c "import polars as pl; assert pl.DataFrame({'x':[1]}).select(pl.col('x').sum()).item() == 1"
     - zipstrain --help
