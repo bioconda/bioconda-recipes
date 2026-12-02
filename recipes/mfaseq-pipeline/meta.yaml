@@ -1,0 +1,82 @@
+{% set name = "mfaseq-pipeline" %}
+{% set version = "1.0.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # Release asset rather than the archive GitHub generates, which lacks the
+  # VeloGP submodule (pipelines/steps/velogp)
+  url: https://github.com/oist/MFASeqPipeline/releases/download/v{{ version }}/MFASeqPipeline-{{ version }}.tar.gz
+  sha256: 46d24b101726de98477d9f661d34aa33e4bf02da8a3990df213f49a9066494fb
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=64
+  run:
+    - python >=3.10
+    - pyyaml
+    # Helper scripts of the pipelines, VeloGP and pyngstuff
+    - biopython
+    - bcbio-gff
+    - intervaltree
+    - matplotlib-base
+    - numpy
+    - pandas
+    - progress
+    - pysam
+    - pytorch >=2.5
+    - recordclass
+    - regex
+    - sortedcontainers
+    - wrapt
+    # Tools the pipelines run. R is left out on purpose: only the outdated
+    # velocity_oscillation step of mfa_pipeline needs it.
+    - bwa
+    - curl
+    - fastqc
+    - gnuplot
+    - samtools >=1.4
+    - sra-tools >=3.1
+    - subread >=2.0.2
+    - unzip
+
+test:
+  requires:
+    - pip
+  commands:
+    - pip check
+    - arubaito --help
+    - mfaseq_mappability --help
+    - mfaseq_mapstats --help
+    - mfaseq_abundance --help
+    - mfaseq_velogp --help
+    - mfaseq_velomix --help
+
+about:
+  home: https://github.com/oist/MFASeqPipeline
+  dev_url: https://github.com/oist/MFASeqPipeline
+  doc_url: https://github.com/oist/MFASeqPipeline#readme
+  summary: Pipelines for marker frequency analysis (MFA-seq) data, including replication fork velocity estimation with VeloGP.
+  # MFASeqPipeline and the bundled VeloGP are BSD-3-Clause; the bundled
+  # pyngstuff library (pipelines/steps/ext/pyngstuff) is AGPL-3.0.
+  license: BSD-3-Clause AND AGPL-3.0-only
+  license_family: OTHER
+  license_file:
+    - LICENSE
+    - pipelines/steps/velogp/LICENSE
+    - pipelines/steps/ext/pyngstuff/COPYING
+
+extra:
+  recipe-maintainers:
+    - fgp
