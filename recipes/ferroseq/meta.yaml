@@ -1,5 +1,6 @@
 {% set name = "ferroseq" %}
 {% set version = "0.1.0" %}
+{% set python_min = "3.11" %}
 
 package:
   name: {{ name }}
@@ -11,8 +12,9 @@ source:
 
 build:
   number: 0
-  # ferroseq requires Python >=3.11 (its polars dependency does too).
-  skip: true  # [py < 311]
+  # The extension is built for the stable ABI (abi3, Python >=3.11), so one build
+  # serves every Python version: build once against python_min instead of once per Python.
+  python_version_independent: true
   run_exports:
     # 0.x with an evolving API: pin downstream recipes to the minor version.
     - {{ pin_subpackage(name, max_pin="x.x") }}
@@ -25,11 +27,12 @@ requirements:
     - cargo-bundle-licenses
     - cross-python_{{ target_platform }}  # [build_platform != target_platform]
   host:
-    - python
+    - python {{ python_min }}
+    - python-abi3 {{ python_min }}
     - pip
     - maturin >=1.8,<2.0
   run:
-    - python
+    - python >={{ python_min }}
     - polars >=2.2
 
 test:
@@ -44,6 +47,7 @@ test:
     - python -c "import polars as pl, ferroseq as fs; out = pl.DataFrame(dict(s=('ATGGCCTAA','GGNNAT'))).select(pl.col('s').seq.translate(to_stop=True)).to_series().to_list(); assert tuple(out) == ('MA','GX'), out; s = fs.stats(b'@r1\nACGTN\n+\nIIII#\n'); assert s.get_column('num_seqs').item() == 1, s; print('ferroseq smoke test passed')"
   requires:
     - pip
+    - python {{ python_min }}
 
 about:
   home: https://github.com/cblly/ferroseq
