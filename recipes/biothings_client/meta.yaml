@@ -1,5 +1,5 @@
 {% set name = "biothings_client" %}
-{% set version = "0.2.6" %}
+{% set version = "0.5.1" %}
 
 package:
   name: "{{ name|lower }}"
@@ -7,20 +7,23 @@ package:
 
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 84d9d577b8fb3963a2fa71c5a13b10411566f3bc2e8ba67bb15de9d2ced08c2d
+  sha256: 4ee3a64e278dc0483aae9c85faef88296534a955543d5291a9d528c5164a8506
 
 build:
-  number: 1
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x")}
   script: "{{ PYTHON }} -m pip install . --no-deps --ignore-installed -vv "
   noarch: python
 
 requirements:
   host:
     - pip
-    - python
+    - python >=3.8
+    - setuptools >=67.4.0
   run:
-    - python
-    - requests >=2.3.0
+    - python >=3.8
+    - httpx >=0.25.0,<1.0
 
 test:
   imports:
@@ -31,6 +34,7 @@ test:
 
 about:
   home: https://github.com/biothings/biothings_client.py
-  license: BSD
+  license: BSD-3-Clause
+  license_file: LICENSE.txt
   license_family: BSD
   summary: Python Client for BioThings API services.
