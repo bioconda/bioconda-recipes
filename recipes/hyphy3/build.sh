@@ -13,6 +13,9 @@ export CCACHE_SLOPPINESS="pch_defines,time_macros"
 # on 3.28 and 4.4), producing e.g. $SRC_DIR/x86_64-conda-linux-gnu-ar ->
 # "No such file or directory" (exit 127) at the archiver step. Re-resolve
 # each tool through PATH so CMake sees absolute paths; the later -D wins.
+# HYPHY3_STANDALONE_SYMLINKS: skip compiling/linking the 18 standalone
+# executables entirely — bin/hyphy3-* install as relative symlinks to the
+# hyphy3 driver (argv[0] dispatch). Cuts the biggest chunk of build time.
 cmake -S . -B build -G Ninja \
     ${CMAKE_ARGS} \
     -DCMAKE_AR="$(command -v "${AR}")" \
@@ -26,6 +29,7 @@ cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
     -DHYPHY3_BUILD_TESTS=OFF \
+    -DHYPHY3_STANDALONE_SYMLINKS=ON \
     -DFETCHCONTENT_SOURCE_DIR_EIGEN3="${SRC_DIR}/eigen-src" \
     -DPython3_EXECUTABLE="${PYTHON}"
 
