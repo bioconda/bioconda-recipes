@@ -1,24 +1,26 @@
-{% set version = "10-941cd33" %}
-{% set sha256 = "0db8bf072c9ec895efc6aa3626c746f4ca020acc9b92e9b2292b56c8c9f8a943" %}
+{% set version = "11-b853a93" %}
+{% set sha256 = "e60a0bbbf2821f55686d3606316856c77ee9e87d13e40c93b50dfc604e9528b4" %}
 
 package:
   name: foldseek
   version: {{ version|replace("-", ".")  }}
 
 build:
-  number: 1
+  number: 0
   run_exports:
     - {{ pin_subpackage('foldseek', max_pin="x") }}
+  ignore_run_exports:
+    # CUDA libraries are linked statically
+    - cuda-version        # [linux]
+    - libcublas           # [linux]
 
 source:
   url: https://github.com/steineggerlab/foldseek/archive/{{ version }}.tar.gz
   sha256: {{ sha256 }}
-  patches:
-    # remove for next release
-    - prostt5-memory.patch
 
 requirements:
   build:
+    - {{ stdlib('c') }}
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ compiler('rust') }}
@@ -28,13 +30,15 @@ requirements:
     - libgomp             # [linux]
     - cuda-nvcc           # [linux]
     - cuda-cudart-dev     # [linux]
-    - libcublas-dev       # [linux]
-    - libcublas-static    # [linux]
-    - cuda-version >=12.6 # [linux]
+    - cuda-version 12.9.* # [linux]
     - perl
   host:
     - zlib
     - bzip2
+    # cuBLAS >=12.8 needs glibc 2.28, the build image has 2.17
+    - libcublas-dev       # [linux]
+    - libcublas-static    # [linux]
+    - cuda-version 12.6.* # [linux]
   run:
     - aria2
     - gawk
