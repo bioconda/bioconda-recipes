@@ -4,14 +4,8 @@ python -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
 ## build Go binaries
 mkdir -p ${PREFIX}/bin
 
-{
-    cd harpy/utils
-    go build -C stagger -o ../gih-stagger -ldflags='-s -w' stagger.go
-    go build -C convert -o ../gih-convert -ldflags='-s -w' convert.go
-    go build -C standardize -o ../djinn-standardize -ldflags='-s -w' standardize.go 
-    #chmod +x gih-stagger gih-convert djinn-standardize
-    install -m 755 gih-stagger gih-convert djinn-standardize ${PREFIX}/bin/
-}
+CGO_ENABLED=0 go build -C demuxolotl -o $PREFIX/bin/demuxolotl -ldflags='-s -w'
+CGO_ENABLED=0 go build -C djinn -o $PREFIX/bin/djinn -ldflags='-s -w'
 
 # Jupyter env fixes
 mkdir -p ${PREFIX}/etc/conda/activate.d
