@@ -6,8 +6,12 @@ package:
   version: "{{ version }}"
 
 source:
-  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
-  sha256: 123365b279c706b9b2c0f4c8b215bc3f9943b8c52a02f76bb0e9a2bc91cf5d47
+  - url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
+    sha256: 123365b279c706b9b2c0f4c8b215bc3f9943b8c52a02f76bb0e9a2bc91cf5d47
+  # Upstream test tree at the same tag, not shipped in the sdist.
+  - url: "https://raw.githubusercontent.com/evolbioinfo/phylodeep/{{ version }}/test_tree_HIV_Zurich/Zurich.trees"
+    sha256: dcd65827aa3306e424d4844aa1d2466067848677d018fe0608b0a7178800a3db
+    folder: test_data
 
 build:
   number: 1
@@ -17,20 +21,31 @@ build:
     - modeldeep = phylodeep.modeldeep:main
     - paramdeep = phylodeep.paramdeep:main
     - subtree_picker = phylodeep.tree_utilities:subtree_picker_main
-  script: "{{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir"
+  script:
+    - "{{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir"
+    # setup.py installs README.md and README_PYPI.md at the site-packages root,
+    # where README.md clashes with the phylodeep_data_* packages.
+    - rm -f "${SP_DIR}/README.md" "${SP_DIR}/README_PYPI.md"
   run_exports:
     - {{ pin_subpackage('phylodeep', max_pin="x.x") }}
 
 requirements:
   host:
     - pip
+    - setuptools
     - python >=3.9
   run:
     - python >=3.9
-    # The pretrained models in 0.8+ were saved with TensorFlow 2.17 / Keras 3:
-    # older versions fail to load the CNN models ("Keyword argument not understood: keepdims").
+    # Upstream 0.9 pins tensorflow==2.17.0 and keras==3.5.0. The pretrained models were
+    # saved with Keras 2.6; build 0 resolved TensorFlow 2.4, which can't load them
+    # ("Keyword argument not understood: keepdims"). Newer Keras 3 releases pass the tests.
     - tensorflow >=2.17,<2.18
-    - keras >=3.5,<3.6
+    - keras >=3.5
+    # ci_comput.py fails with numpy 2 (only 0-dimensional arrays can be converted to
+    # Python scalars); tensorflow 2.17 also requires numpy <2.
+    - numpy <2
+    # The packaged scalers and PCA pickles were written with scikit-learn 1.5.2, and
+    # scikit-learn doesn't support unpickling across versions.
     - scikit-learn >=1.5
     - ete3 >=3.1.1,<=3.1.3
     # pandas 3 breaks `paramdeep --ci_computation` (float32 column assignment).
@@ -44,8 +59,8 @@ requirements:
     - phylodeep_data_bdss >=0.4
 
 test:
-  files:
-    - Zurich.trees
+  source_files:
+    - test_data/Zurich.trees
   imports:
     - phylodeep
   commands:
@@ -53,10 +68,11 @@ test:
     - modeldeep --help
     - paramdeep --help
     - subtree_picker --help
-    # Load the pretrained CNN and FFNN models on the HIV Zurich tree from the phylodeep repository.
-    - modeldeep -t Zurich.trees -p 0.25 -v CNN_FULL_TREE -o model_selection.csv
-    - paramdeep -t Zurich.trees -p 0.25 -m BD -v CNN_FULL_TREE --ci_computation -o cnn_ci.csv
-    - paramdeep -t Zurich.trees -p 0.25 -m BD -v FFNN_SUMSTATS -o ffnn.csv
+    # Run the pretrained CNN and FFNN models and the PCA check on the HIV Zurich tree.
+    - modeldeep -t test_data/Zurich.trees -p 0.25 -v CNN_FULL_TREE -o model_selection.csv
+    - paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v CNN_FULL_TREE --ci_computation -o cnn_ci.csv
+    - paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v FFNN_SUMSTATS -o ffnn.csv
+    - checkdeep -t test_data/Zurich.trees -m BD -o checkdeep_bd.png
 
 about:
   home: "https://github.com/evolbioinfo/phylodeep"
