@@ -13,7 +13,8 @@ source:
   '{{ hash_type }}': '{{ hash_value }}'
 
 build:
-  number: 0
+  number: 4
+  skip: True  # [py>=315]
   script: "{{ PYTHON }} -m pip install . --no-deps --ignore-installed --no-cache-dir -vvv"
   run_exports:
     - {{ pin_subpackage(name, max_pin='x') }}
@@ -22,28 +23,29 @@ build:
 requirements:
   build:
     - {{ compiler('c') }}
-    - make
-    - python
-    - pip
+    - {{ stdlib('c') }}
+  # TODO: put back bare `python` (host and run) once this build is on the channel.
+  # Bioconda's Python matrix stops at 3.13; with a version range conda-build makes a
+  # single package with the newest Python allowed, so build 4 is the py314 one with cpp.
   host:
-    - python
+    - python >=3.14,<3.15
     - pip
     - setuptools
-    - scipy
-    - matplotlib-base
-    - rdkit
   run:
-    - boost-cpp
-    - cxx-compiler
-    - python
+    - python >=3.14,<3.15
+    - numpy
     - scipy
     - matplotlib-base
     - rdkit
+    # pmx runs the C preprocessor (cpp, from gcc) to expand the gromacs topologies
+    - c-compiler  # [linux]
 
 
 test:
   imports:
     - pmx
+  commands:
+    - cpp --version  # [linux]
 
 
 about:
