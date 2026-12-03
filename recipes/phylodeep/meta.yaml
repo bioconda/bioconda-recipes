@@ -36,20 +36,21 @@ requirements:
     - python >=3.9
   run:
     - python >=3.9
-    # Upstream 0.9 pins tensorflow==2.17.0 and keras==3.5.0. The pretrained models were
-    # saved with Keras 2.6; build 0 resolved TensorFlow 2.4, which can't load them
-    # ("Keyword argument not understood: keepdims"). Newer Keras 3 releases pass the tests.
-    - tensorflow >=2.17,<2.18
+    # Upstream 0.9 pins tensorflow==2.17.0 and keras==3.5.0; the tests also pass with
+    # later TensorFlow 2 and Keras 3 releases. The pretrained models were saved with
+    # Keras 2.6; build 0 resolved TensorFlow 2.4, which can't load them ("Keyword
+    # argument not understood: keepdims").
+    - tensorflow >=2.17
     - keras >=3.5
-    # ci_comput.py fails with numpy 2 (only 0-dimensional arrays can be converted to
-    # Python scalars); tensorflow 2.17 also requires numpy <2.
+    # ci_comput.py fails with numpy 2 ("only 0-dimensional arrays can be converted to
+    # Python scalars"), and TensorFlow >=2.18 allows numpy 2.
     - numpy <2
-    # The packaged scalers and PCA pickles were written with scikit-learn 1.5.2, and
-    # scikit-learn doesn't support unpickling across versions.
+    # The packaged scalers and PCA pickles were written with scikit-learn 1.5.2; the
+    # tests load them with later releases.
     - scikit-learn >=1.5
     - ete3 >=3.1.1,<=3.1.3
     # pandas 3 breaks `paramdeep --ci_computation` (float32 column assignment).
-    - pandas >=2,<3
+    - pandas <3
     # scipy 1.16 breaks the FFNN summary statistics: sumstats.ltt_plot_comput passes
     # np.matrix slices to linregress, which then returns arrays instead of scalars.
     - scipy <1.16
@@ -59,6 +60,8 @@ requirements:
     - phylodeep_data_bdss >=0.4
 
 test:
+  # The tests on test_data/Zurich.trees are in run_test.sh: Bioconda's container test
+  # runs only imports and commands, without source_files, and skips run_test.sh.
   source_files:
     - test_data/Zurich.trees
   imports:
@@ -68,11 +71,6 @@ test:
     - modeldeep --help
     - paramdeep --help
     - subtree_picker --help
-    # Run the pretrained CNN and FFNN models and the PCA check on the HIV Zurich tree.
-    - modeldeep -t test_data/Zurich.trees -p 0.25 -v CNN_FULL_TREE -o model_selection.csv
-    - paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v CNN_FULL_TREE --ci_computation -o cnn_ci.csv
-    - paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v FFNN_SUMSTATS -o ffnn.csv
-    - checkdeep -t test_data/Zurich.trees -m BD -o checkdeep_bd.png
 
 about:
   home: "https://github.com/evolbioinfo/phylodeep"
