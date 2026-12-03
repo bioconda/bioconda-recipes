@@ -1,47 +1,50 @@
 {% set name = "priorcons" %}
-{% set version = "0.1.0" %}
+{% set version = "0.2.0" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/a4/63/8a49058b938b9be4ed746e5109054c737d884cb97c449320cc7423c03a32/{{ name }}-{{ version }}.tar.gz
-  sha256: bc2511125a7bbc73af5fc320d4961413d49783d874aa55c71b00d51376003cca
+  url: https://pypi.io/packages/source/p/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 5b3216554580277e387f8413c2a019b282229c49a7241947c25440afaec42921
+
 
 build:
   noarch: python
-  number: 0
-  script: python -m pip install . --no-deps -vv
+  number: 1
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - priorcons = priorcons.cli:entrypoint
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
-    - python >=3.8
+    - python >=3.9
     - pip
-    - setuptools
+    - setuptools >=77
     - wheel
   run:
-    - python >=3.8
-    - numpy
-    - pandas
-    - biopython
-    - pyarrow
+    - python >=3.9
+    - numpy >=1.21
 
 test:
-  commands:
-    - priorcons --help
   imports:
     - priorcons
+  commands:
+    - priorcons --help
+    - priorcons --version
 
 about:
-  home: https://github.com/GERMAN00VP/priorcons
-  license: APL-1.0
-  license_file: LICENSE
-  summary: Tool for integrating consensus sequences using prior information.
-  author: Germán Vallejo Palma
-  maintainer: Germán Vallejo Palma
+  home: https://github.com/GERMAN00VP/PriorCons
+  license: Apache-2.0
+  license_family: APACHE
+  license_file:
+    - LICENSE
+    - NOTICE
+  summary: Prior-guided integration of viral consensus sequences using a reference-anchored genome database.
+  dev_url: https://github.com/GERMAN00VP/PriorCons
 
 extra:
   recipe-maintainers:

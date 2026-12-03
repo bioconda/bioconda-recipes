@@ -1,0 +1,83 @@
+{% set name = "scanmst" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/scanmst-{{ version }}.tar.gz
+  sha256: 277a2e9608c80e0239409be4ffb68962a4990c8de104a56cab31a688a5d11cfa
+
+build:
+  # Compiled pybind11 extension linked against htslib -- not noarch.
+  # Linux-only. Upstream requires-python is >=3.11,<3.14, but bioconda's
+  # htseq 2.1.2 builds for py311/py312 still pin numpy <2 while scanmst
+  # needs numpy >=2, so only py313 is solvable for now.
+  skip: True  # [not linux or py<313 or py>=314]
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('scanmst', max_pin="x.x") }}
+  script: |
+    export HTSLIB_ROOT="$PREFIX"
+    export SCANMST_EMBED_RPATH=ON
+    # Force Ninja explicitly: scikit-build-core's generator auto-detection
+    # does not reliably find the build-prefix `ninja` on bioconda's Linux CI
+    # runner and silently falls back to "Unix Makefiles", which then fails
+    # with CMAKE_MAKE_PROGRAM/compilers not set (no `make` dep, and cmake's
+    # own EnableLanguage compiler probe never runs the conda compiler wrappers
+    # in that path). Local conda-build runs didn't hit this because ninja was
+    # already resolved via the ambient PATH there.
+    export CMAKE_GENERATOR=Ninja
+    {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.18
+    - ninja
+  host:
+    - python
+    - pip
+    - scikit-build-core >=0.10
+    - pybind11 >=2.12,<4
+    - htslib
+    - zlib
+  run:
+    - python
+    - pysam >=0.23,<0.25
+    - htseq >=2.1.2,<3
+    - numpy >=2,<3
+    - biopython >=1.81,<2
+    - pyfaidx >=0.8.1,<0.9
+    - psutil >=7.0.0,<8
+    - loguru >=0.7.0,<0.8
+    - rich >=14.0.0,<15
+    - networkx >=3.2,<4
+    - pyabpoa >=1.5.3,<2
+    - alignparse >=0.7.1,<0.8
+    - matplotlib-base >=3.9,<4
+    - intervaltree >=3.1.0,<4
+    - joblib >=1.5.0,<2
+    - pyyaml >=6,<7
+    - requests >=2.31,<3
+
+test:
+  imports:
+    - scanmst
+    - scanmst.cppext
+  commands:
+    - scanmst --version
+
+about:
+  home: https://github.com/ylab-hi/ScanMST
+  summary: A multi-segment transcript caller for long-read transcriptome sequencing data
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  doc_url: https://ylab-hi.github.io/ScanMST/
+
+extra:
+  recipe-maintainers:
+    - dolittle007
