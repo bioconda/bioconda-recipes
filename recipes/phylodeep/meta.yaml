@@ -10,7 +10,7 @@ source:
   sha256: 123365b279c706b9b2c0f4c8b215bc3f9943b8c52a02f76bb0e9a2bc91cf5d47
 
 build:
-  number: 0
+  number: 1
   noarch: python
   entry_points:
     - checkdeep = phylodeep.checkdeep:main
@@ -24,20 +24,28 @@ build:
 requirements:
   host:
     - pip
-    - python >=3.6
+    - python >=3.9
   run:
-    - python >=3.6
-    - scikit-learn >=1.0,<1.3.0
-    - tensorflow >=2.0.0
+    - python >=3.9
+    # The pretrained models in 0.8+ were saved with TensorFlow 2.17 / Keras 3:
+    # older versions fail to load the CNN models ("Keyword argument not understood: keepdims").
+    - tensorflow >=2.17,<2.18
+    - keras >=3.5,<3.6
+    - scikit-learn >=1.5
     - ete3 >=3.1.1,<=3.1.3
-    - pandas >=1.0.0,<1.4.0
-    - matplotlib-base >=3.0.2,<3.7.0
-    - keras ==2.2.4
+    # pandas 3 breaks `paramdeep --ci_computation` (float32 column assignment).
+    - pandas >=2,<3
+    # scipy 1.16 breaks the FFNN summary statistics: sumstats.ltt_plot_comput passes
+    # np.matrix slices to linregress, which then returns arrays instead of scalars.
+    - scipy <1.16
+    - matplotlib-base >=3.0.2
     - phylodeep_data_bd >=0.6
     - phylodeep_data_bdei >=0.4
     - phylodeep_data_bdss >=0.4
 
 test:
+  files:
+    - Zurich.trees
   imports:
     - phylodeep
   commands:
@@ -45,6 +53,10 @@ test:
     - modeldeep --help
     - paramdeep --help
     - subtree_picker --help
+    # Load the pretrained CNN and FFNN models on the HIV Zurich tree from the phylodeep repository.
+    - modeldeep -t Zurich.trees -p 0.25 -v CNN_FULL_TREE -o model_selection.csv
+    - paramdeep -t Zurich.trees -p 0.25 -m BD -v CNN_FULL_TREE --ci_computation -o cnn_ci.csv
+    - paramdeep -t Zurich.trees -p 0.25 -m BD -v FFNN_SUMSTATS -o ffnn.csv
 
 about:
   home: "https://github.com/evolbioinfo/phylodeep"
