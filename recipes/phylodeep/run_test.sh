@@ -7,5 +7,6 @@ paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v CNN_FULL_TREE --ci_computat
 paramdeep -t test_data/Zurich.trees -p 0.25 -m BD -v FFNN_SUMSTATS -o ffnn.csv
 checkdeep -t test_data/Zurich.trees -m BD -o checkdeep_bd.png
 
-# setup.py installs README_PYPI.md at the site-packages root; build: script removes it.
-python -c "import os, sysconfig; assert not os.path.exists(os.path.join(sysconfig.get_paths()['purelib'], 'README_PYPI.md'))"
+# setup.py installs README.md and README_PYPI.md at the site-packages root; build: script
+# removes them. Check phylodeep's own file list: the phylodeep_data_* packages install a README.md too.
+python -c "import glob, json, os, sys; m = json.load(open(glob.glob(os.path.join(sys.prefix, 'conda-meta', 'phylodeep-[0-9]*.json'))[0])); bad = [f for f in m['files'] if os.path.basename(f) in ('README.md', 'README_PYPI.md')]; assert not bad, bad"
