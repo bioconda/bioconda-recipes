@@ -5,42 +5,48 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/lozuponelab/SCNIC/archive/{{ version }}.tar.gz
+  url: https://github.com/lozuponelab/SCNIC/archive/refs/tags/{{ version }}.tar.gz
   sha256: df5e33b0734906f2ef40d06dd692dc7d5a58a04709b5905c52f6eca6e3b090d9
 
 build:
-  number: 0
+  number: 1
   noarch: python
   script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  script_env:
+    - SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SCNIC={{ version }}
   run_exports:
     - {{ pin_subpackage('scnic', max_pin="x.x") }}
 
 requirements:
   host:
-    - python >=3
+    - python >=3.10
     - pip
-    - pytest-runner
+    - setuptools >=61.0
+    - setuptools-scm >=8
+    - wheel
   run:
-    - python >=3
+    - python >=3.10
     - numpy
-    - scipy >=1.9.0,<=1.10.1
+    - scipy >=1.11.0
     - pandas >=1
     - statsmodels
     - h5py
     - biom-format
     - networkx >=2
     - scikit-bio
-    - fastspar
+    - fastspar ==1.0.0
+    - gsl ==2.7
+    - armadillo >=8
     - tqdm
-    - matplotlib-base
-    - seaborn-base
+    - matplotlib-base >=3.10
+    - python-louvain
 
 test:
   imports:
     - SCNIC
   command:
-    - SCNIC_analysis.py --help
-    - fastspar --help  # verify fastspar working correctly
+    - python -c "from importlib.metadata import version; assert version('SCNIC') == '1.0.0'"
+    - scnic --help
 
 about:
   home: https://github.com/lozuponelab/SCNIC
