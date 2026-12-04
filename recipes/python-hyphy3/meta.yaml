@@ -1,0 +1,91 @@
+# DRAFT: Python API for HyPhy 3 — nanobind `_hyphy3` module + `hyphy3`
+# wrapper package. The CLI binaries live in the separate `hyphy3` recipe
+# (runtime dep below); merge this AFTER that one, since host `hyphy3` for
+# pin_compatible must resolve from the channel.
+#
+# The module statically links hyphy3_core/hyphy3_emitters, so the C++ core
+# is still compiled here — but build.sh builds ONLY the `_hyphy3` target
+# (no driver, apps lib, or standalone mains) and stages site-packages by
+# hand, skipping `ninja install` entirely.
+#
+# NOTE: upstream tags are `v0.0.x` while CMake declares
+#   project(hyphy3 VERSION 3.0.0). The conda package version tracks the
+#   release tag, not the CMake project version.
+
+{% set name = "python-hyphy3" %}
+{% set version = "0.0.3" %}
+{% set sha256 = "d2aefa2e94e4732c8257432a1aed4e3bc05b0b1374a6ae38cdf97cd063862279" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/veg/hyphy-3/archive/refs/tags/v{{ version }}.tar.gz
+    sha256: {{ sha256 }}
+  # Eigen is pulled by CMake FetchContent; declare it here instead so the
+  # build needs no network. build.sh points FETCHCONTENT_SOURCE_DIR_EIGEN3
+  # at this tree.
+  - url: https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+    sha256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
+    folder: eigen-src
+
+build:
+  number: 0
+  run_exports:
+    # 0.x upstream: minor bumps may break compat, so pin to x.x
+    - {{ pin_subpackage("python-hyphy3", max_pin="x.x") }}
+
+requirements:
+  build:
+    - ninja
+    - cmake
+    # Upstream CMake auto-detects ccache as a compiler launcher. The C++ TUs
+    # are identical across the python variant builds, so variants 2+ are
+    # served ~entirely from cache. macOS is excluded: ccache aborts there at
+    # the first TU with `not an absolute path: "UNKNOWN"` — the bad value
+    # reaches ccache's path-verified config through some conf/env source on
+    # the bioconda image that could not be identified or reproduced
+    # (ccache 4.x does not probe xcodebuild/xcrun).
+    - ccache  # [linux]
+    - {{ compiler("cxx") }}
+    - {{ stdlib("c") }}
+  host:
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+    - python
+    - nanobind
+    # present for pin_compatible below — pins the module against the same
+    # hyphy3 x.x the bindings were built from
+    - hyphy3
+  run:
+    - {{ pin_compatible("hyphy3", min_pin="x.x", max_pin="x.x") }}
+    - {{ pin_compatible("python") }}
+    # nanobind/eigen conversions return numpy arrays at runtime
+    - numpy
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+
+test:
+  imports:
+    - hyphy3
+
+about:
+  home: "https://hyphy.org"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Python API for HyPhy 3 (nanobind bindings, including the differentiable-likelihood/autograd interface)."
+  description: |
+    Python bindings for HyPhy 3, a ground-up C++ rewrite of HyPhy providing
+    site- and branch-level selection analyses and more. This package
+    provides the `hyphy3` Python module (nanobind bindings); the
+    command-line binaries (`hyphy3`, `hyphy3-*`) are in the `hyphy3`
+    package, which this one requires at runtime.
+  dev_url: "https://github.com/veg/hyphy-3"
+  doc_url: "https://hyphy.org"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
