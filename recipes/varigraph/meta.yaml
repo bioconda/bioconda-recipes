@@ -1,0 +1,54 @@
+{% set name = "varigraph" %}
+{% set version = "1.1_r4" %}
+{% set upstream_version = version | replace("_", "-") %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/JiaoLab2021/varigraph/releases/download/v{{ upstream_version }}/varigraph-v{{ upstream_version }}-src.tar.gz
+  sha256: 0c9ab1e0a1817dae57f2cfc683bb3ebf083cade99ccce1499c3596cfbe9590b1
+
+build:
+  number: 0
+  skip: true  # [not linux]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script: |
+    set -euo pipefail
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_CUDA=ON
+    cmake --build build --target varigraph --parallel "${CPU_COUNT}"
+    install -Dm755 build/varigraph "${PREFIX}/bin/varigraph"
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.13
+    - make
+  host:
+    - zlib
+
+test:
+  source_files:
+    - test/*
+  commands:
+    - varigraph --version 2>&1 | grep -Fx '{{ upstream_version }}'
+
+about:
+  home: https://github.com/JiaoLab2021/varigraph
+  license: LicenseRef-Varigraph AND MIT AND BSD-3-Clause AND CC0-1.0
+  license_file:
+    - LICENSE.txt
+    - external/htslib/LICENSE
+    - external/htslib/htscodecs/LICENSE.md
+  summary: Pangenome graph-based variant genotyper for diploid and polyploid genomes
+  doc_url: https://varigraph.readthedocs.io
+
+extra:
+  recipe-maintainers:
+    - duzezhen
+  identifiers:
+    - doi:10.1016/j.molp.2025.08.001
