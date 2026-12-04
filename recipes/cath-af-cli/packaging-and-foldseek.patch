@@ -1,0 +1,54 @@
+diff --git a/cath_alphaflow/settings.py b/cath_alphaflow/settings.py
+--- a/cath_alphaflow/settings.py
++++ b/cath_alphaflow/settings.py
+@@ -1,4 +1,5 @@
+ import logging
++import shutil
+ from pathlib import Path
+ from prettyconf import config
+ 
+@@ -6,7 +7,8 @@
+ DEFAULT_AF_FRAGMENT = 1
+ 
+ PROJECT_ROOT_DIR = Path(__file__).parent.parent
+-DEFAULT_FS_BINARY_PATH = str(PROJECT_ROOT_DIR / "foldseek" / "bin" / "foldseek")
++# use the foldseek on PATH; an absolute path is needed because --fs_bin_path resolves relative paths against the cwd
++DEFAULT_FS_BINARY_PATH = shutil.which("foldseek") or "foldseek"
+ DEFAULT_FS_OVERLAP = 0.6
+ 
+ LOG = logging.getLogger(__name__)
+diff --git a/setup.py b/setup.py
+--- a/setup.py
++++ b/setup.py
+@@ -1,4 +1,4 @@
+-from setuptools import setup
++from setuptools import setup, find_namespace_packages
+ import os
+ 
+ VERSION = "0.1"
+@@ -26,22 +26,19 @@
+     },
+     license="Apache License, Version 2.0",
+     version=VERSION,
+-    packages=["cath_alphaflow"],
++    packages=find_namespace_packages(include=["cath_alphaflow", "cath_alphaflow.*"]),
+     entry_points="""
+         [console_scripts]
+         cath-af-cli=cath_alphaflow.cli:cli
+     """,
+     install_requires=[
+         "click",
+-        "google-cloud-storage",
+         "oracledb",
+         "prettyconf",
+         "biopython",
+-        "pdb-tools",
+-        "pydantic>=2.0,<2.12,!=2.41.3",  # Exclude corrupted version
+-        "pydantic-core!=2.41.3,<2.41",  # Exclude corrupted version
++        "numpy",
++        "pydantic>=2.0",
+         "pymongo",
+-        "biopython",
+     ],
+     extras_require={"test": ["pytest"]},
+     python_requires=">=3.7",
