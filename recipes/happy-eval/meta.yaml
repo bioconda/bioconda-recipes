@@ -1,0 +1,54 @@
+{% set name = "happy-eval" %}
+{% set version = "0.2.0" %}
+{% set sha256 = "59f30f956c3f98113a00b0c5239e3fcdf3921443ce909bea32c79cc389ec4e05" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/thomasvangurp/happy-eval-rs/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - happy-eval --version
+    - happy-eval --help
+
+about:
+  home: "https://github.com/thomasvangurp/happy-eval-rs"
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - LICENSE-RTG.txt
+    - LICENSE-HAPPY.txt
+    - THIRDPARTY.yml
+  summary: "Fast, dependency-free Rust variant benchmarking (hap.py + rtg vcfeval compatible)."
+  description: >
+    happy-eval is a standalone, dependency-free Rust replacement for hap.py and
+    rtg vcfeval variant benchmarking. It supports haplotype-equivalence matching,
+    ALL/PASS filtering, FP.gt/FP.al breakdown, high-confidence BED regions,
+    GIAB/GA4GH stratifications, and MultiQC-compatible .summary.csv,
+    .extended.csv, and BGZF .vcf.gz outputs.
+  dev_url: "https://github.com/thomasvangurp/happy-eval-rs"
+  doc_url: "https://github.com/thomasvangurp/happy-eval-rs/blob/v{{ version }}/README.md"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - thomasvangurp
