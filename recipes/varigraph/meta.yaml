@@ -20,6 +20,8 @@ build:
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_CUDA=ON
     cmake --build build --target varigraph --parallel "${CPU_COUNT}"
     install -Dm755 build/varigraph "${PREFIX}/bin/varigraph"
+    install -Dm644 completion/varigraph.bash "${PREFIX}/share/bash-completion/completions/varigraph"
+    install -Dm644 "${RECIPE_DIR}/conda_activate.sh" "${PREFIX}/etc/conda/activate.d/varigraph.sh"
 
 requirements:
   build:
@@ -36,6 +38,7 @@ test:
     - test/*
   commands:
     - varigraph --version 2>&1 | grep -Fx '{{ upstream_version }}'
+    - bash -ec 'exe=$(command -v varigraph); export CONDA_PREFIX="${exe%/bin/varigraph}"; . "$CONDA_PREFIX/etc/conda/activate.d/varigraph.sh"; complete -p varigraph'
 
 about:
   home: https://github.com/JiaoLab2021/varigraph
