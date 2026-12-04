@@ -1,0 +1,49 @@
+{% set name = "comet-ms" %}
+{% set version = "2025011" %}
+{% set comet_version = "2025.01.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/UWPR/Comet/releases/download/v{{ comet_version }}/comet.aarch64.linux.exe # [linux and aarch64]
+    sha256: 1c3f7b3cb1c9b6d6313c9fa3cf14b3232ece7ffda950942eb3411db96d7679f0 # [linux and aarch64]
+  - url: https://github.com/UWPR/Comet/releases/download/v{{ comet_version }}/comet.aarch64.macos.exe # [osx and arm64]
+    sha256: 8752dbcf34ba6eb56e97c329db40fad34f8733c8693ae36e80349675dac92acc # [osx and arm64]
+  - url: https://github.com/UWPR/Comet/releases/download/v{{ comet_version }}/comet.linux.exe # [linux64]
+    sha256: fcf3e74693b4a5dd1e207716aaa66f56d2868b6677604385780926f2bbe00be7 # [linux64]
+  - url: https://github.com/UWPR/Comet/releases/download/v{{ comet_version }}/comet.macos.exe # [osx and x86_64]
+    sha256: 908d1784aa34fc0d52f21134d354239ae34257a40541b06cc52c473874d34a11 # [osx and x86_64]
+
+build:
+  run_exports:
+    - {{ pin_subpackage('comet-ms', max_pin=None) }}
+  number: 0
+
+requirements:
+  build: []
+  run: []
+
+test:
+  commands:
+    - comet.exe -p && rm comet.params.new
+    - comet -p && rm comet.params.new
+
+about:
+  home: https://uwpr.github.io/Comet/
+  license: Apache-2.0
+  license_file: LICENSE
+  summary: Comet is an open source tandem mass spectrometry (MS/MS) sequence database search tool.
+  dev_url: https://github.com/UWPR/Comet
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+    - osx-x86_64
+  skip-lints:
+    - should_be_noarch_generic
+  identifiers:
+    - doi:10.1007/s13361-015-1179-x
+    - doi:10.1002/pmic.201200439
