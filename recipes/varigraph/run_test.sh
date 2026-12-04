@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C
 
 cd test
 varigraph construct -r test.fa -v test.vcf.gz -t 2
