@@ -30,8 +30,7 @@ cmake -S . -B build -G Ninja \
     -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
     -DHYPHY3_BUILD_TESTS=OFF \
     -DHYPHY3_STANDALONE_SYMLINKS=ON \
-    -DFETCHCONTENT_SOURCE_DIR_EIGEN3="${SRC_DIR}/eigen-src" \
-    -DPython3_EXECUTABLE="${PYTHON}"
+    -DFETCHCONTENT_SOURCE_DIR_EIGEN3="${SRC_DIR}/eigen-src"
 
 # Several TUs (emitters, Eigen-heavy analyses, the PCH) peak at ~3G each, so
 # parallelism scales with *available* memory at ~4G/job (measured -j4 peak:
@@ -59,13 +58,8 @@ JOBS=$(( JOBS > CPU_COUNT ? CPU_COUNT : JOBS ))
 JOBS=$(( JOBS < 1 ? 1 : JOBS ))
 ninja -C build -j"${JOBS}"
 
-# Upstream install() puts all CLI binaries in bin/ and the _hyphy3 module
-# in lib/ (SKBUILD branch puts it at the wheel root instead; not our case).
+# Upstream install() puts bin/hyphy3 plus the hyphy3-* symlinks in bin/
+# (HYPHY3_STANDALONE_SYMLINKS=ON). With no python in host, the nanobind
+# probe in upstream CMakeLists fails and no _hyphy3 module is built —
+# that lives in the python-hyphy3 recipe.
 ninja -C build install
-
-# Python module + wrapper -> site-packages.
-install -d "${SP_DIR}"
-mv "${PREFIX}"/lib/_hyphy3*.so "${SP_DIR}/"
-cp -r python/hyphy3 "${SP_DIR}/"
-# Do not ship build artifacts that landed next to the module.
-rm -rf "${SP_DIR}/hyphy3/__pycache__" "${SP_DIR}/hyphy3/tests"
