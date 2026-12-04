@@ -9,12 +9,16 @@ source:
   # The release archive (attached to the GitHub Release together with its .sha256 file), not GitHub's auto-generated tag tarball: its checksum is published and checked
   # by the Release workflow. For a new version: download plasbench-<version>.tar.gz and read the value from plasbench-<version>.tar.gz.sha256.
   url: https://github.com/ubeffiong/plasbench/releases/download/v{{ version }}/plasbench-{{ version }}.tar.gz
-  sha256: 933df40b4b3b8041e138f28a2d13dec2a448f0d5f01f0b3094db52a14c2dc902
+  sha256: ec3f4f71defbfc77ec3be543265acbc0230b6bfae0e7b80351863a0a377111ef
 
 build:
-  noarch: generic
+  # python, not generic: a generic package would put the code under one Python version's site-packages. build.sh (found by name) does the install.
+  noarch: python
+  entry_points:
+    - plasbench = plasbench.cli:main
+    - plasbench-score = plasbench.tools:score_main
+    - plasbench-aggregate = plasbench.tools:aggregate_main
   number: 0
-  script: bash ${RECIPE_DIR}/build.sh
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
