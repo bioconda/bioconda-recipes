@@ -9,24 +9,32 @@ source:
   sha256: 2b88549c08aac6deedcff9e56110f3317367ced469ddb8d88474acd1d73cee68
 
 build:
-  noarch: python
-  script: {{ PYTHON }} -m pip install . -vv
   number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   run_exports:
     - {{ pin_subpackage('pyepa-ng', max_pin="x.x") }}  
 
 requirements:
+  build:
+    - {{ stdlib('c') }}
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - cmake >=3.18 
+    - make    
+    - bison
+    - flex    
   host:
     - python >=3.12
-    - scikit-build-core >=0.11
-    - pybind11 >=3.0
     - pip
+    - pybind11
+    - scikit-build-core  
   run:
     - python >=3.12
+    - libgomp
 
 test:
   imports:
-    - pyepa_ng
+    - pyepang
   commands:
     - pip check
   requires:
