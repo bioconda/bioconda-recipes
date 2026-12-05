@@ -1,24 +1,23 @@
 {% set name = "fingerprintscan" %}
-{% set version = "3_597" %}
-{% set sha256 = "a7e586ef05682619431342fa9380d84f718799cc7b370bc676074a88ddfc4b53" %}
+{% set version = "3.598" %}
+{% set sha256 = "7a7b760cd0da8c4265e709d06bba4614da5b893c2de7af9af146ab194cddcb8d" %}
 
 package:
   name: "{{ name|lower }}"
   version: "{{ version }}"
 
 source:
-  url: https://github.com/NBISweden/fingerPRINTScan/archive/v{{ version }}.tar.gz
+  url: https://github.com/matthiasblum/fingerprintscan/archive/refs/tags/v{{ version }}.tar.gz
   sha256: {{ sha256 }}
-  patches:
-    - patch1
 
 build:
-  number: 5
+  number: 0
+  run_exports: '{{ pin_subpackage("fingerprintscan", max_pin="x.x") }}'
 
 requirements:
   build:
     - make
-    # Compilers are named 'c', 'cxx' and 'fortran'.
+    - {{ stdlib('c') }}
     - {{ compiler('cxx') }}
 
 test:
@@ -26,8 +25,10 @@ test:
     - fingerPRINTScan 2>&1 | grep -i calculate
 
 about:
-  home: https://github.com/ebi-pf-team/interproscan
-  license: GPL
-  license_file: LICENSE
-  summary: 'Search against FingerPRINTScan with a protein query sequence to identify the closest matching PRINTS sequence motif fingerprints in a protein sequence.'
-  dev_url: https://github.com/ebi-pf-team/interproscan
+  home: https://github.com/matthiasblum/fingerprintscan
+  license: GPL-2.0
+  license_file: COPYING
+  summary: Intelligent searching of the PRINTS motif database
+  description: |
+    FingerPRINTScan identifies and analyzes protein family fingerprints in protein sequences by scanning them against the PRINTS database to infer functional and evolutionary relationships.
+  dev_url: https://github.com/matthiasblum/fingerprintscan
