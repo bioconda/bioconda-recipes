@@ -12,6 +12,9 @@ if [[ "${target_platform}" == osx-* ]]; then
   export CMAKE_ARGS="${CMAKE_ARGS} -DSUMMIT_OPENBLAS_INCLUDE_DIR=${PREFIX}/include"
 fi
 export CMAKE_BUILD_PARALLEL_LEVEL="${CPU_COUNT:-2}"
+# conda-build sets CMAKE_GENERATOR="Unix Makefiles", which scikit-build-core follows, but the build images have
+# no make. Build with ninja, which is in the build requirements.
+export CMAKE_GENERATOR=Ninja
 
 # Stop if the recipe's digest is not that of this source (for example, a version bump that left commit and
 # tree_sha256 unchanged). Run before pip, which adds a build directory to the source tree.
