@@ -29,8 +29,15 @@ jobs:
         run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
 
       - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{common,install-and-set-up-conda,configure-conda}.sh
+        uses: actions/checkout@v4
+        with:
+          repository: bioconda/bioconda-common
+          ref: master
+          path: .bioconda-common
+          persist-credentials: false
+
+      - name: Copy conda setup scripts
+        run: cp .bioconda-common/{common,install-and-set-up-conda,configure-conda}.sh .
 
       - name: Restore cache
         id: cache
