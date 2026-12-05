@@ -2,8 +2,8 @@
 {% set version = "0.2.4" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
   url: https://github.com/envmetagen/metabinkit/archive/{{ version }}.tar.gz
@@ -11,16 +11,19 @@ source:
 
 build:
   number: 0
-  skip: true  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
+    - {{ stdlib('c') }}
     - {{ compiler('c') }}
-    - wget
   host:
-    - zlib
     - r-base
+    - zlib
     - pcre
+    - curl
+    - wget
   run:
     - pcre
     - perl
@@ -28,10 +31,7 @@ requirements:
     - perl-archive-tar
     - perl-json
     - entrez-direct
-    - curl
-    - zlib
     - taxonkit 0.6.0
-    - bzip2
     - r-base
     - r-Matrix
     - r-data.table
@@ -45,20 +45,21 @@ test:
     - metabinkit_blast -h
     - metabinkit_blastgendb -h
 
-
 about:
-  home: https://github.com/envmetagen/metabinkit
-  dev_url: https://github.com/envmetagen/metabinkit
-  doc_url: https://github.com/envmetagen/metabinkit
-  license: GPL-3
+  home: "https://github.com/envmetagen/metabinkit"
+  dev_url: "https://github.com/envmetagen/metabinkit"
+  doc_url: "https://github.com/envmetagen/metabinkit"
+  license: "GPL-3.0-or-later"
   license_family: GPL
-  summary: Set of programs to perform taxonomic binning.
+  summary: "Set of programs to perform taxonomic binning."
   license_file: LICENSE
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - nuno.fonseca
   identifiers:
     - biotools:{{ name }}
     - doi:10.5281/zenodo.3855032
-    
