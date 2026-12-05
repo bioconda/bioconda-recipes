@@ -1,0 +1,54 @@
+{% set name = "syndiv" %}
+{% set version = "1.2_r10" %}
+{% set upstream_version = version | replace("_r", "-r") %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/JiaoLab2021/SynDiv/releases/download/v{{ upstream_version }}/SynDiv-v{{ upstream_version }}-src.tar.gz
+  sha256: ef8a2bf2c83d4d8da95143084d6efb469187727c0fb536243173e26e4d8d5d1b
+
+build:
+  number: 0
+  skip: true  # [not linux]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script: bash ./build.sh
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.15
+    - make
+  host:
+    - zlib
+
+test:
+  source_files:
+    - test
+  commands:
+    - SynDiv --version | grep -Fx '{{ upstream_version }}'
+    - syndiv --version | grep -Fx '{{ upstream_version }}'
+
+about:
+  home: https://github.com/JiaoLab2021/SynDiv
+  license: MIT AND BSD-3-Clause AND CC0-1.0
+  license_file:
+    - LICENSE
+    - external/minimap2/LICENSE.txt
+    - external/htslib/LICENSE
+    - external/htslib/htscodecs/LICENSE.md
+  summary: Fast and accurate calculation of syntenic diversity from genome assemblies
+  doc_url: https://syndiv.readthedocs.io
+
+extra:
+  recipe-maintainers:
+    - duzezhen
+  identifiers:
+    - doi:10.1016/j.xplc.2024.101071
+  autobump:
+    enable: false
