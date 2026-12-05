@@ -1,31 +1,36 @@
-# Do not forget to update the version string in the peptide-shaker.py file
-{% set name = "jmzTab-M" %}
-{% set version = "1.0.6" %}
+{% set version = "1.0.8" %}
 
 package:
   name: jmztab-m
   version: {{ version }}
 
-build:
-  number: 1
-  noarch: generic
-
 source:
-  url: https://search.maven.org/remotecontent?filepath=de/isas/mztab/jmztabm-cli/1.0.6/jmztabm-cli-1.0.6.jar
-  sha256: a46b1205ed082a9f8f566c196baf566fb432a7fc99b64fceb0e5ffd714c90e9b
+  url: https://github.com/lifs-tools/jmzTab-m/archive/refs/tags/release-{{ version }}.tar.gz
+  sha256: c79220bcc064ddab49f5b4964b5a155bb7d72474da0097866045bf550f13535d
+
+build:
+  number: 0
+  script: bash ./build.sh
+  noarch: generic
+  run_exports:
+  - {{ pin_subpackage("jmztab-m", max_pin="x.x") }}
 
 requirements:
+  build:
+    - bash
+    - git           # maven-scm provider used by buildnumber-maven-plugin
+    - maven         # conda-forge 3.10.2, matches upstream's mvnw pin
+    - openjdk >=24  # pom java.version at release-1.0.8 (master: 25)
   run:
-    - openjdk >=11
-    - python
+    - openjdk >=24
 
 test:
   commands:
-    - jmztab-m
+    - jmztab-m --help
     - jmztab-m -Xms512m -Xmx1g
 
 about:
-  home: https://github.com/lifs-tools/jmztab-m
+  home: https://github.com/lifs-tools/jmzTab-m
   license: Apache License 2.0
   license_family: APACHE
   summary: This project is the reference reader, writer and validator implementation for mzTab for metabolomics 2.0+.
@@ -54,3 +59,6 @@ extra:
   identifiers:
     - biotools:jmztab-m
     - doi:10.5281/zenodo.3662402
+  recipe-maintainers:
+    - hechth
+    - nilshoffmann
