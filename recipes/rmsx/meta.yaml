@@ -1,0 +1,71 @@
+{% set name = "rmsx" %}
+{% set version = "0.1.5" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 48a90b8b412d9cff95e108e7ff704ec16350a17025f7baacee51a81fb81cc3b4
+  patches:
+    # plot_rmsx.R would otherwise install missing R packages from CRAN at run time
+    - no-runtime-r-install.patch
+
+build:
+  number: 0
+  noarch: python
+  script:
+    # drop the ~50 MB of demo trajectories; nothing in the package reads them
+    - rm -rf rmsx/test_files
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - rmsx = rmsx.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.10
+    - mdanalysis >=2.0
+    - pandas >=1.1
+    - numpy
+    # R packages used by rmsx/r_scripts/plot_rmsx.R
+    - r-base
+    - r-ggplot2
+    - r-viridis
+    - r-dplyr
+    - r-tidyr
+    - r-stringr
+    - r-readr
+    - r-gridextra
+    - r-ggpattern
+
+test:
+  imports:
+    - rmsx
+    - rmsx.core
+  commands:
+    - rmsx --version
+    - rmsx --help
+
+about:
+  home: https://antuneslab.github.io/rmsx/
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - rmsx/molstar_static/vendor/molstar/5.4.2/NOTICE.txt
+  summary: Residue-level molecular dynamics analysis and Flipbook visualization
+  dev_url: https://github.com/AntunesLab/rmsx
+  doc_url: https://antuneslab.github.io/rmsx/
+
+extra:
+  identifiers:
+    - biotools:rmsx_and_flipbook
+  recipe-maintainers:
+    - Finn2400
