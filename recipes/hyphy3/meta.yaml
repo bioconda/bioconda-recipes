@@ -1,0 +1,102 @@
+# DRAFT: CLI recipe for HyPhy 3 — single output `hyphy3`.
+#
+# The Python API (nanobind `_hyphy3` module + `hyphy3` wrapper) ships in a
+# separate `python-hyphy3` recipe (follow-up PR). Keeping `python` out of
+# this recipe's host requirements collapses the build to ONE variant per
+# platform: with python in host, conda-build re-ran build.sh once per
+# python version (~4x the full C++ compile — the dominant CI cost).
+#
+# NOTE: upstream tags are `v0.0.x` while CMake declares
+#   project(hyphy3 VERSION 3.0.0). The conda package version tracks the
+#   release tag, not the CMake project version.
+
+{% set name = "hyphy3" %}
+{% set version = "0.0.3" %}
+{% set sha256 = "d2aefa2e94e4732c8257432a1aed4e3bc05b0b1374a6ae38cdf97cd063862279" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/veg/hyphy-3/archive/refs/tags/v{{ version }}.tar.gz
+    sha256: {{ sha256 }}
+  # Eigen is pulled by CMake FetchContent; declare it here instead so the
+  # build needs no network. build.sh points FETCHCONTENT_SOURCE_DIR_EIGEN3
+  # at this tree.
+  - url: https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+    sha256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
+    folder: eigen-src
+
+build:
+  number: 0
+  run_exports:
+    # 0.x upstream: minor bumps may break compat, so pin to x.x
+    - {{ pin_subpackage("hyphy3", max_pin="x.x") }}
+
+requirements:
+  build:
+    - ninja
+    - cmake
+    # Upstream CMake auto-detects ccache as a compiler launcher; kept for
+    # linux so re-runs within a job reuse objects. macOS is excluded: ccache
+    # aborts there at the first TU with `not an absolute path: "UNKNOWN"` —
+    # the bad value reaches ccache's path-verified config through some
+    # conf/env source on the bioconda image that could not be identified or
+    # reproduced (ccache 4.x does not probe xcodebuild/xcrun).
+    - ccache  # [linux]
+    - {{ compiler("cxx") }}
+    - {{ stdlib("c") }}
+  host:
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+  run:
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+
+test:
+  commands:
+    - hyphy3  # no args prints usage and exits 0
+    - test -x ${PREFIX}/bin/hyphy3-fel
+    - test -x ${PREFIX}/bin/hyphy3-meme
+    - test -x ${PREFIX}/bin/hyphy3-busted
+    - test -x ${PREFIX}/bin/hyphy3-absrel
+    - test -x ${PREFIX}/bin/hyphy3-relax
+    - test -x ${PREFIX}/bin/hyphy3-fubar
+    - test -x ${PREFIX}/bin/hyphy3-prime
+    - test -x ${PREFIX}/bin/hyphy3-forecast
+    - test -x ${PREFIX}/bin/hyphy3-gard
+    - test -x ${PREFIX}/bin/hyphy3-slac
+    - test -x ${PREFIX}/bin/hyphy3-dfel
+    - test -x ${PREFIX}/bin/hyphy3-contrast-fel
+    - test -x ${PREFIX}/bin/hyphy3-mss
+    - test -x ${PREFIX}/bin/hyphy3-ohmic
+    - test -x ${PREFIX}/bin/hyphy3-tree
+    - test -x ${PREFIX}/bin/hyphy3-joint-align
+    - test -x ${PREFIX}/bin/hyphy3-characterize
+    - test -x ${PREFIX}/bin/hyphy3-walrus
+    - test -x ${PREFIX}/bin/hyphy3-expcm
+
+about:
+  home: "https://hyphy.org"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Next-generation high-performance comparative sequence analysis and phylogenetics."
+  description: |
+    HyPhy 3 is a ground-up C++ rewrite of HyPhy providing site- and
+    branch-level selection analyses (FEL, MEME, BUSTED, aBSREL, RELAX, FUBAR,
+    PRIME, SLAC, dFEL, Contrast-FEL), recombination screening (GARD),
+    mutational fitness forecasting (FORECAST), co-selection networks
+    (OHMiC), joint alignment, and a unified `hyphy3`
+    dispatcher. This package contains the command-line binaries (installed
+    as `hyphy3-*` symlinks to the `hyphy3` driver); the `hyphy3` Python API
+    (nanobind bindings, including the differentiable-likelihood/autograd
+    interface) is provided by the separate `python-hyphy3` package.
+  dev_url: "https://github.com/veg/hyphy-3"
+  doc_url: "https://hyphy.org"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
