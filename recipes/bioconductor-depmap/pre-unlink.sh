@@ -1,1 +1,1 @@
-R CMD REMOVE --library=$PREFIX/lib/R/library/ depmap
+R CMD REMOVE --library="$PREFIX/lib/R/library/" depmap
