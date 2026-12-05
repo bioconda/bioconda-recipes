@@ -16,10 +16,11 @@ sed -i.bak 's#"$transdecoder_dir/\(util\/\)*#"#' scripts/pasa_asmbls_to_training
 sed -i.bak -e '/cdbtools/s/^/#/' -e '/slclust/s/^/#/' Makefile
 
 make CXX="${CXX}" CC="${CC}" \
-	CFLAGS="${CFLAGS} -O3 -Wno-implicit-int"
+	CFLAGS="${CFLAGS} -O3 -Wno-implicit-int" \
 	CXXFLAGS="${CXXFLAGS} -O3 -Wno-implicit-int" \
 	INCLUDES="-I${PREFIX}/include" \
-	LIBPATH="-L${PREFIX}/lib" -j4
+	LIBPATH="-L${PREFIX}/lib" \
+	-j"${CPU_COUNT}"
 
 cp -Rp bin Launch_PASA_pipeline.pl misc_utilities pasa_conf PasaWeb PasaWeb.conf PerlLib PyLib run_PasaWeb.pl SAMPLE_HOOKS schema scripts ${PASAHOME}
 cp -Rp bin/* ${PREFIX}/bin/
