@@ -1,4 +1,4 @@
-{% set version = "2.8.8" %}
+{% set version = "2.8.9" %}
 {% set python_min = "3.10" %}
 
 package:
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/blakemeyerslab/Phasis/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 36243865c4cc16470530968e26761258571bd6e14a6983d71e4096bfe2d86248
+  sha256: f0a9bd071b596328905770ab86da3b77be6b3a9014f7d05f04a7604a54f3a799
 
 build:
   number: 0
@@ -28,9 +28,9 @@ requirements:
   run:
     - python >={{ python_min }}
     - numpy >=1.26.4
-    # pandas 3.1 changed the order of groupby(sort=False).indices; one Phasis 2.8.8 code path
-    # relies on the earlier order. Fixed upstream for the next release, which drops this bound.
-    - pandas <3.1
+    # pandas 4 removes two arguments that Phasis passes (copy= in concat,
+    # float_precision= in read_csv).
+    - pandas <4
     - scipy
     - scikit-learn >=1.3.2
     - matplotlib-base
@@ -42,17 +42,19 @@ requirements:
 test:
   requires:
     - python {{ python_min }}
+    - pip
   imports:
     - phasis
     - phasis.stages.classify
     - phasis.plot_style
   commands:
+    - pip check
     - phasis -version
     - phasis -h
     - phasis-compare --help
     - hisat2 --version
     - samtools --version
-    - python -c "from phasis import __version__; assert __version__ == '2.8.8'"
+    - python -c "from phasis import __version__; assert __version__ == '{{ version }}'"
     - python -c "from phasis.deps_check import require_dependencies; require_dependencies()"
 
 about:
