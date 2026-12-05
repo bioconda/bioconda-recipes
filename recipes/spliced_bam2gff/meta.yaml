@@ -12,24 +12,33 @@ source:
   - folder: {{ pkg_src }}
     url: https://{{ goname }}/archive/v{{ version }}.tar.gz
     sha256: 23e9ffda9751a3198177b40d8427efdd692a7a5316a56a0781a15c68a866f5ef
+    patches:
+      # -d and -t are bound to the wrong fields upstream, so by default
+      # every deletion >= 8 nt became an intron, and -d -1 ("off") would
+      # turn all deletions into introns.
+      # https://github.com/nanoporetech/spliced_bam2gff/pull/5
+      - fix-deletion-flags.patch
 
 build:
-  number: 1
+  number: 2
   binary_relocation: False
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
   script:
     - pushd {{ pkg_src }}
-    - export GOPATH=`readlink -f {{ pkg_src }}/gopath`
-    - pwd -P
-    - go get -v -u github.com/biogo/biogo/feat
-    - go get -v -u github.com/biogo/hts/bam
-    - go build -v
+    # Upstream predates Go modules; pin the dependency versions.
+    - export GOPATH="${SRC_DIR}/gopath" GOFLAGS=-modcacherw
+    - go mod init {{ goname }}
+    - go get github.com/biogo/biogo@v1.0.4 github.com/biogo/hts@v1.4.5
+    - go mod tidy
+    - go build -v -trimpath -ldflags "-s -w"
     - mkdir -p {{ PREFIX }}/bin
     - cp spliced_bam2gff {{ PREFIX }}/bin
-    
 
 requirements:
   build:
     - {{ compiler('go') }}
+    - {{ stdlib('c') }}
 
 test:
   commands:
