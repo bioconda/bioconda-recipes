@@ -2,46 +2,45 @@
 {% set version = "1.2.0" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: "https://github.com/open2c/coolpuppy/archive/refs/tags/v{{ version }}.tar.gz"
+  url: https://github.com/open2c/coolpuppy/archive/refs/tags/v{{ version }}.tar.gz
   sha256: 8400949dbed1c256a32beb97daf17e0a4f39e71f591825410cc8e11b5d9e5168
 
 build:
   number: 0
+  noarch: python
   entry_points:
     - coolpup.py = coolpuppy.CLI:main
     - plotpup.py = coolpuppy.plotpuppy_CLI:main
     - dividepups.py = coolpuppy.divide_pups_CLI:main
-  noarch: python
-  script: "{{ PYTHON }} -m pip install . -vv"
+  script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - cython
+    - python >=3.10
     - pip
-    - python
-    - numpy
+    - setuptools
   run:
+    - python >=3.10
     - h5py >=3.0
-    - h5sparse
-    - bioframe >=0.3.3
-    - cooler >=0.8.5
-    - cooltools >=0.5.2
-    - matplotlib-base
-    - numba
-    - numpy >=1.16.5
+    - cooler
+    - numpy >=1.17
     - pandas
-    - python
     - scipy
-    - pytables
+    - cooltools >=0.5.2
+    - pyyaml
     - more-itertools
-    - seaborn
+    - bioframe >=0.3.3
+    - matplotlib-base
+    - seaborn-base
     - natsort
-    - m2r2
-    - conda-forge::multiprocessing-logging
+    - multiprocessing-logging
+    - pytables
 
 test:
   imports:
@@ -57,8 +56,9 @@ about:
   license: MIT
   license_family: MIT
   license_file: LICENSE
-  summary: "A versatile tool to perform pile-up analysis on Hi-C data in .cool format "
-  doc_url: https://coolpuppy.readthedocs.io
+  summary: "A versatile tool to perform pile-up analysis on Hi-C data in .cool format."
+  doc_url: "https://coolpuppy.readthedocs.io"
+  dev_url: "https://github.com/open2c/coolpuppy"
 
 extra:
   recipe-maintainers:
