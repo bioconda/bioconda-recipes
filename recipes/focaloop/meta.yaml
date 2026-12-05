@@ -1,13 +1,15 @@
 {% set name = "focaloop" %}
-{% set version = "0.4.1" %}
+{% set version = "0.5.3" %}
 
 package:
-  name: {{ name }}
+  name: {{ name|lower }}
   version: {{ version }}
 
 source:
   url: https://github.com/nekrut/focaloop/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 97e5ff225aa8415366cfd32b43348e6698817f5a047a257a4370e3703aa16756
+  sha256: e5f123aba2a998b6d0f86df66279f9b0661b653573aebe25dd356217187b3f20
+  patches:
+    - patches/0001-prebuilt-native-no-cc.patch
 
 build:
   number: 0
@@ -27,7 +29,7 @@ requirements:
   host:
     - python
     - pip
-    - setuptools >=68
+    - setuptools >=77
   run:
     - python
     - numpy >=1.24
@@ -37,60 +39,103 @@ requirements:
     - pyyaml >=6
     - requests >=2.28
     - zstandard >=0.21
-    - pydeseq2 >=0.4.12
+    - zstd >=1.5
+    - h5py >=3.12.1
+    - pydeseq2 >=0.7.0
     - statsmodels >=0.14
-    - scikit-learn >=1.5
+    - scikit-learn >=1.3
     - numba >=0.58
-    - mappy >=2.26
+    - mappy >=2.28
     - pysam >=0.22
-    - biopython >=1.83
-    - bwa >=0.7.17
-    - bwa-mem2 >=2.2.1
-    - strobealign >=0.14.0
-    - minimap2 >=2.28
-    - hisat2 >=2.2.1
-    - salmon >=1.10.3
-    - piscem >=0.10.3
+    - pybigwig >=0.3.22
+    - cooler >=0.10.3
+    - pyrodigal >=3.6
+    - pyhmmer >=0.10
+    - biom-format >=2.1
+    - rdata >=0.11
     - samtools >=1.21
     - bcftools >=1.21
     - htslib >=1.21
-    - miniprot
-    - diamond
-    - stringtie
-    - gffcompare
+    - minimap2 >=2.28
+    - strobealign >=0.15.0
+    - bwa >=0.7.18
+    - bwa-mem2 >=2.2.1
+    - bowtie2 >=2.5.4
+    - hisat2 >=2.2.1
+    - stringtie >=2.1.7
+    - miniprot >=0.13
+    - diamond >=2.1
+    - tantan >=40
+    - trnascan-se >=2.0.12
+    - infernal >=1.1.5
+    - barrnap >=0.9
+    - hmmer >=3.4
+    - salmon >=1.10.3
+    - piscem >=0.25.0
+    - kraken2 >=2.1.3
+    - sylph >=0.8.0
+    - skani >=0.2.2
+    - megahit >=1.2.9
+    - spades >=4.0.0
+    - metabat2 >=2.12.1
+    - mmseqs2 >=15
+    - mafft >=7.525
+    - fasttree >=2.1.11
+    - fastga >=1.5
+    - yahs >=1.2.2
+    - yak >=0.1
+    - pretextmap >=0.1.9
+    - ucsc-bedgraphtobigwig >=472
+    - ucsc-bigwigtowig >=482
+    - bzip2 >=1.0.8
+    - hifiasm >=0.25.0
+    - compleasm >=0.2.6
     - seqkit
-    - hmmer
-    - infernal
-    - trnascan-se
-    - barrnap
     - curl
-    - zstd
 
 test:
   imports:
     - focaloop
-    - focaloop.panexpr
-    - focaloop.malariavar
+    - focaloop.assemblyloop
+    - focaloop.chromatinloop
     - focaloop.geneloop
+    - focaloop.malariavar
+    - focaloop.metaloop
+    - focaloop.panexpr
   commands:
     - focaloop --version
-    - focaloop expressionloop --help
-    - focaloop variationloop --help
-    - focaloop geneloop --help
-    - focaloop query --help
+    - focaloop validate panexpr malariavar geneloop focaloop_query focaloop_bait
+    - focaloop expressionloop --help >/dev/null
+    - focaloop variationloop --help >/dev/null
+    - focaloop geneloop --help >/dev/null
+    - focaloop assemblyloop --help >/dev/null
+    - focaloop chrom-align --help >/dev/null
+    - focaloop chromatinloop --help >/dev/null
+    - focaloop metaloop --help >/dev/null
+    - focaloop query --help >/dev/null
     - '(glcore 2>&1 || true) | grep -q "usage: glcore"'
     - 'prep_unitigs_filt_adapt < /dev/null'
     - '(logan_var_pileup 2>&1 || true) | grep -q "usage: logan_var_pileup"'
     - 'prep_expr_unitigs < /dev/null'
     - '(expr_sam_ec_v2 2>&1 || true) | grep -q "usage: expr_sam_ec_v2"'
-    - python -c "from focaloop.galaxy_runners import prebuild_all_native_libs; assert len(prebuild_all_native_libs()) == 16"
+    - 'asm_hic_core < /dev/null'
+    - 'asm_trim_core < /dev/null'
+    - 'asm_decon_core < /dev/null'
+    - '(chrom_core 2>&1 || true) | grep -q "Usage: chrom_core"'
+    - '(meta_depth_stream 2>&1 || true) | grep -q "Usage: meta_depth_stream"'
+    - 'printf ">u ka:f:5.0\nACGTACGTACGTACGTACGTACGTACGTACG\n" | asm_logan_yak_core >/dev/null'
+    - python -c "assert len(__import__('focaloop.galaxy_runners', fromlist=['prebuild_all_native_libs']).prebuild_all_native_libs()) == 23"
 
 about:
   home: https://github.com/nekrut/focaloop
   license: MIT
   license_family: MIT
   license_file: LICENSE
-  summary: "Adaptive byte-budgeted streaming loops for RNA-seq expression, genomic variation, and eukaryotic genome annotation"
+  summary: "Adaptive streaming genomics suite for expression, variation, annotation, assembly, chromatin, and metagenomics"
+  description: |
+    Focaloop unifies six adaptive byte-budgeted streaming genomics engines
+    (ExpressionLoop, VariationLoop, GeneLoop, AssemblyLoop, ChromatinLoop, and
+    MetaLoop) with Focaloop ChromAlign and Focaloop Query.
   dev_url: https://github.com/nekrut/focaloop
 
 extra:

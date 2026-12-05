@@ -1,0 +1,46 @@
+diff --git a/focaloop/_native_cache.py b/focaloop/_native_cache.py
+index ea4a104..4765e39 100644
+--- a/focaloop/_native_cache.py
++++ b/focaloop/_native_cache.py
+@@ -687,7 +687,11 @@ def find_prebuilt_artifact(
+                     resolved_parent = cand.resolve().parent
+                     if not _is_under_container_root(resolved_parent):
+                         if cand.stat().st_mtime < min_mtime:
+-                            continue
++                            try:
++                                pick_c_compiler()
++                                continue
++                            except RuntimeError:
++                                pass
+                 return cand
+             except (PermissionError, FileNotFoundError, OSError):
+                 continue
+diff --git a/focaloop/malariavar/native/_loader.py b/focaloop/malariavar/native/_loader.py
+index 0a1ae08..79abb8b 100644
+--- a/focaloop/malariavar/native/_loader.py
++++ b/focaloop/malariavar/native/_loader.py
+@@ -165,9 +165,21 @@ def ensure_shared_lib(
+                     if cand_name == unhashed_fname and not has_artifact_stamp(cand):
+                         rparent = cand.resolve().parent
+                         if min_mtime is not None and cand.stat().st_mtime < min_mtime and not _is_under_container_root(rparent):
+-                            continue
+-                        if not _is_under_container_root(rparent) and os.access(rparent, os.W_OK):
+-                            continue
++                            try:
++                                _detect_cc()
++                                continue
++                            except RuntimeError:
++                                pass
++                        if (
++                            not _is_under_sys_prefix(rparent)
++                            and not _is_under_container_root(rparent)
++                            and os.access(rparent, os.W_OK)
++                        ):
++                            try:
++                                _detect_cc()
++                                continue
++                            except RuntimeError:
++                                pass
+                     if not _has_expected_symbol(cand, lib_stem):
+                         continue
+                     return cand
