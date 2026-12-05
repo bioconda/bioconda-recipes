@@ -1,0 +1,73 @@
+{% set name = "antibody-utils" %}
+{% set version = "0.1.3" %}
+{% set python_min = "3.11" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/a/antibody-utils/antibody_utils-{{ version }}.tar.gz
+  sha256: 730307fe9e432fb98ed045812ffaf297b0d9011456f75cda0af00448a4d620b4
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - uv-build >=0.12.22,<0.13.0
+  run:
+    - python >={{ python_min }}
+    - gemmi
+    - numpy
+  run_constrained:
+    # The optional `numbering` extra, which numbers sequences with ANARCII.
+    - anarcii >=2
+
+test:
+  imports:
+    - antibody_utils
+    - antibody_utils.geometry
+    - antibody_utils.liabilities
+    - antibody_utils.numbering
+    - antibody_utils.regions
+    - antibody_utils.sequence
+    - antibody_utils.structure
+  commands:
+    - pip check
+    # The packaged data, including NCBI's BLOSUM62 matrix.
+    - python -c "from antibody_utils._data import load_blosum62; assert load_blosum62()['W', 'W'] == 11"
+    - python -c "from antibody_utils.regions import get_region; assert get_region('111', 'H', scheme='imgt', definition='imgt') == 'cdrh3'"
+  requires:
+    - python {{ python_min }}
+    - pip
+
+about:
+  home: https://github.com/oxpig/antibody-utils
+  summary: Utilities for antibody sequence and structure analysis
+  description: |
+    antibody-utils provides utilities for antibody sequence and structure
+    analysis: numbering, region definitions, sequence liabilities, sequence
+    comparison, VH/VL orientation and more.  Numbering sequences needs ANARCII,
+    which is an optional dependency.
+  license: BSD-3-Clause AND CC-BY-4.0
+  license_family: BSD
+  license_file:
+    - LICENCE
+    # The ABangle reference data in abangle.toml.
+    - LICENCES/CC-BY-4.0.txt
+  doc_url: https://antibody-utils.readthedocs.io
+  dev_url: https://github.com/oxpig/antibody-utils
+
+extra:
+  identifiers:
+    - doi:10.5281/zenodo.23242278
+  recipe-maintainers:
+    - benjaminhwilliams
+    - chris-r-taylor

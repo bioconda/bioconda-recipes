@@ -1,0 +1,47 @@
+{% set version = "2.0.1" %}
+
+package:
+  name: opencloning-linkml
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/o/opencloning-linkml/opencloning_linkml-{{ version }}.tar.gz
+  sha256: 9de9d680751f4c03c3f0667f777e0284ff448fe100114215a0e24aa27ff19bf9
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('opencloning-linkml', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - hatchling
+    - uv-dynamic-versioning
+    - pip
+  run:
+    - python >=3.11
+    - packaging >=24.0
+    - pydantic >=2.14.4
+
+test:
+  imports:
+    - opencloning_linkml
+  commands:
+    - pip check
+    - python -c "from importlib.metadata import version; assert version('opencloning-linkml') == '{{ version }}'"
+  requires:
+    - pip
+
+about:
+  home: https://github.com/OpenCloning/OpenCloning_LinkML
+  summary: A LinkML data model for OpenCloning
+  doc_url: https://opencloning.github.io/OpenCloning_LinkML
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - ramez17khaled
