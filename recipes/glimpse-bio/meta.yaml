@@ -1,3 +1,4 @@
+{% set name = "glimpse-bio" %}
 {% set version = "2.1.0" %}
 
 package:
@@ -11,7 +12,7 @@ source:
 build:
   number: 0
   run_exports:
-    - {{ pin_subpackage('glimpse-bio', max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
@@ -20,12 +21,18 @@ requirements:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
   host:
+    - libboost-devel
+    # SIMDe headers. Upstream vendors SIMDe v0.8.2 as the third_party/simde git
+    # submodule, which GitHub release tarballs do not include.
+    - simde >=0.8.2
     - htslib >=1.7
-    - bzip2
-    - zlib
-    - boost-cpp >=1.65
     - openssl
     - pthread-stubs
+    - bzip2
+    - zlib
+    - xz
+    - libcurl
+    - libdeflate
   run:
     - boost-cpp
     - openssl
