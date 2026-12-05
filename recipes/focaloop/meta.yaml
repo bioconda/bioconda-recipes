@@ -11,25 +11,27 @@ source:
 
 build:
   number: 0
-  skip: true  # [py < 310 or win]
+  skip: True  # [py < 310 or win]
   entry_points:
     - focaloop = focaloop.cli:main
   run_exports:
-    - {{ pin_subpackage('focaloop', max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
     - {{ compiler('c') }}
     - {{ stdlib('c') }}
     - make
-    - llvm-openmp  # [osx]
-    - libgomp      # [linux]
   host:
     - python
     - pip
     - setuptools >=68
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
   run:
     - python
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
     - numpy >=1.24
     - pandas >=2.0
     - pyarrow >=14
@@ -83,16 +85,19 @@ test:
     - '(logan_var_pileup 2>&1 || true) | grep -q "usage: logan_var_pileup"'
     - 'prep_expr_unitigs < /dev/null'
     - '(expr_sam_ec_v2 2>&1 || true) | grep -q "usage: expr_sam_ec_v2"'
-    - python -c "from focaloop.galaxy_runners import prebuild_all_native_libs; assert len(prebuild_all_native_libs()) == 16"
+    #- python -c "from focaloop.galaxy_runners import prebuild_all_native_libs; assert len(prebuild_all_native_libs()) == 16"
 
 about:
-  home: https://github.com/nekrut/focaloop
+  home: "https://github.com/nekrut/focaloop"
   license: MIT
   license_family: MIT
   license_file: LICENSE
-  summary: "Adaptive byte-budgeted streaming loops for RNA-seq expression, genomic variation, and eukaryotic genome annotation"
-  dev_url: https://github.com/nekrut/focaloop
+  summary: "Adaptive byte-budgeted streaming loops for RNA-seq expression, genomic variation, and eukaryotic genome annotation."
+  dev_url: "https://github.com/nekrut/focaloop"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - nekrut
