@@ -3,21 +3,22 @@
 {% set sha256  = "5debe8e6393dcafa760e2ae4e5d960926df13a9969a714c7b008e0029067f900" %}
 
 package:
-  name: {{ name|lower }}
+  name: {{ name }}
   version: {{ version }}
+
+source:
+  url: https://github.com/ParkerLab/ataqv/archive/{{ version }}.tar.gz
+  sha256: {{ sha256 }}
 
 build:
   number: 0
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
-source:
-  url: https://github.com/ParkerLab/ataqv/archive/{{ version }}.tar.gz
-  sha256: {{ sha256 }}
-
 requirements:
   build:
     - make
+    - {{ stdlib('c') }}
     - {{ compiler('cxx') }}
   host:
     - boost-cpp
@@ -25,14 +26,11 @@ requirements:
     - ncurses
     - zlib
     - coreutils  # required for 'realpath' call in Makefile
-    - python
   run:
     - boost-cpp
     - htslib
-    - ncurses
-    - zlib
     - coreutils
-    - python
+    - python >=3
 
 test:
   commands:
@@ -42,12 +40,13 @@ test:
     - srvarv --help 2>&1 | grep "instance"
 
 about:
-  home: https://parkerlab.github.io/ataqv/
-  license: GPL-3.0-only
+  home: "https://parkerlab.github.io/ataqv"
+  license: "GPL-3.0-only"
+  license_family: GPL3
   license_file: LICENSE
-  summary: ataqv is a toolkit for measuring and comparing ATAC-seq results. It was written to help understand how well ATAC-seq assays have worked, and to make it easier to spot differences that might be caused by library prep or sequencing.
-  dev_url: https://github.com/ParkerLab/ataqv
-  doc_url: https://github.com/ParkerLab/ataqv/blob/master/README.rst
+  summary: "ataqv is a toolkit for measuring and comparing ATAC-seq results. It was written to help understand how well ATAC-seq assays have worked, and to make it easier to spot differences that might be caused by library prep or sequencing."
+  dev_url: "https://github.com/ParkerLab/ataqv"
+  doc_url: "https://github.com/ParkerLab/ataqv/blob/master/README.rst"
 
 extra:
   additional-platforms:
