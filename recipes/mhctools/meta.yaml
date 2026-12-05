@@ -14,24 +14,34 @@ build:
   noarch: python
   entry_points:
     - mhctools = mhctools.cli.script:main
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  script:
+    - wget https://files.pythonhosted.org/packages/fa/fc/2cb8cd91c0608db12b3d504fd4c7b1d61a623157c4513d38aae6b8cf67a9/datacache-1.40.2.tar.gz
+    - tar -xvzf datacache-1.40.2.tar.gz
+    - cd datacache-1.40.2
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - python
+    - python >=3.11
     - pip
     - setuptools
   run:
-    - python
-    - numpy >=1.7
-    - pandas >=0.13.1
-    - varcode >=0.5.9
-    - pyensembl >=1.0.3
+    - python >=3.11
+    - argcomplete >=3
+    - numpy >=2.0.0,<3.0.0
+    - pandas >=3,<4
+    - weirdo >=2.2.0,<3
+    - pepsickle
+    - pytorch >=2
     - sercol >=0.0.2
     - mhcflurry >=2.0.0
-    - mhcnames >=0.3.2
+    - mhcgnomes >=3.83.0
+    - platformdirs >=3.0.0
+    - matplotlib-base
 
 test:
   imports:
@@ -41,16 +51,16 @@ test:
     - mhctools --help
 
 about:
-  home: https://github.com/openvax/mhctools
-  summary: Python interface to running command-line and web-based MHC binding predictors
+  home: "https://github.com/openvax/mhctools"
+  summary: "Python interface to running command-line and web-based MHC binding predictors."
   description: |
     mhctools provides a uniform Python interface to a variety of MHC binding
     prediction tools, including NetMHC, NetMHCpan, NetMHCIIpan, MHCflurry and
     the IEDB web servers.
-  license: Apache-2.0
+  license: "Apache-2.0"
   license_family: APACHE
   license_file: LICENSE
-  dev_url: https://github.com/openvax/mhctools
+  dev_url: "https://github.com/openvax/mhctools"
 
 extra:
   recipe-maintainers:
