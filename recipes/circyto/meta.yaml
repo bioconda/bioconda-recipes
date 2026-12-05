@@ -1,0 +1,68 @@
+{% set name = "circyto" %}
+{% set version = "0.11.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 48519f6d8ca28e5733c97a3002169568a0849d4c2b7712491de5546569bb2ea9
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - circyto = circyto.cli.circyto:app
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.10
+    - typer >=0.9,<1.0
+    - rich >=13.0
+    - pandas >=2.0
+    - numpy >=1.24
+    - scipy >=1.10
+    - anndata >=0.10
+
+test:
+  imports:
+    - circyto
+    - circyto.cli.circyto
+  commands:
+    - circyto --version
+    - circyto --help
+    - circyto doctor
+    - circyto import-circ --help
+    - circyto report --help
+
+about:
+  home: https://github.com/liuifrec/circyto
+  dev_url: https://github.com/liuifrec/circyto
+  doc_url: https://github.com/liuifrec/circyto#readme
+  license: MIT AND GPL-2.0-only
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES.md
+    - circyto/resources/tools/CIRI-full_v2.0/bin/CIRI_v2.0.6/LICENSE.txt
+    - circyto/resources/tools/CIRI-full_v2.0/bin/CIRI_AS_v1.2/LICENSE.txt
+    - circyto/resources/tools/CIRI3/LICENSE.txt
+  summary: Single-cell circRNA detection orchestration, sparse matrices, and multimodal export.
+  description: |
+    Circyto provides protocol-aware workflows for cell-resolved circRNA analysis,
+    native detector-result import, annotation, offline QC reporting, and AnnData
+    export. MuData integration and external detector runtimes are optional.
+    Circyto-authored code is MIT licensed; retained CIRI2/CIRI-AS Perl sources
+    and CIRI3 notices retain their upstream GPL version 2 licenses.
+
+extra:
+  recipe-maintainers:
+    - liuifrec
