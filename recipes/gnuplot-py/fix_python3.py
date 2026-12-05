@@ -3,6 +3,15 @@
 from pathlib import Path
 
 
+persist_setup = (
+    "        if persist:\n            if not test_persist():",
+    "        self.gnuplot = None\n        if persist:\n            if not test_persist():",
+)
+persist_error = (
+    "raise '-persist does not seem to be supported '",
+    "raise RuntimeError('-persist is not supported by this version of gnuplot')",
+)
+
 replacements = {
     "setup.py": [("from __init__ import __version__", "__version__ = '1.8'")],
     "_Gnuplot.py": [
@@ -23,9 +32,11 @@ replacements = {
             "':'.join(subopts),",
         ),
     ],
+    "funcutils.py": [("import Gnuplot, utils", "import Gnuplot\nfrom . import utils")],
     "gp.py": [("string.replace(s, c,", "s.replace(c,")],
-    "gp_macosx.py": [("string.find(response[0],", "response[0].find(")],
-    "gp_unix.py": [("string.find(response[0],", "response[0].find(")],
+    "gp_java.py": [persist_setup, persist_error],
+    "gp_macosx.py": [persist_setup, persist_error, ("string.find(response[0],", "response[0].find(")],
+    "gp_unix.py": [persist_setup, persist_error, ("string.find(response[0],", "response[0].find(")],
     "termdefs.py": [(" is not bytes", " is not str")],
     "utils.py": [
         ("numpy.float_", "numpy.float64"),
@@ -35,9 +46,9 @@ replacements = {
 
 for filename, substitutions in replacements.items():
     path = Path(filename)
-    contents = path.read_text()
+    contents = path.read_text(encoding="utf-8")
     for original, replacement in substitutions:
         if original not in contents:
             raise ValueError(f"Expected Python 2 code {original!r} in {filename}")
         contents = contents.replace(original, replacement)
-    path.write_text(contents)
+    path.write_text(contents, encoding="utf-8")
