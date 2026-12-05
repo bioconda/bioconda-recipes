@@ -13,36 +13,38 @@ build:
   number: 0
   noarch: python
   entry_points:
-    - isovar-uorf-evidence = isovar.cli.isovar_uorf_evidence:run
-    - isovar-audit-bundle = isovar.cli.isovar_audit_bundle:run
     - isovar = isovar.cli.commands:run
-    - isovar-protein-sequences = isovar.cli.isovar_protein_sequences:run
-    - isovar-protein-hypotheses = isovar.cli.isovar_protein_hypotheses:run
-    - isovar-translations = isovar.cli.isovar_translations:run
-    - isovar-reference-contexts = isovar.cli.isovar_reference_contexts:run
-    - isovar-allele-reads = isovar.cli.isovar_allele_reads:run
-    - isovar-allele-counts = isovar.cli.isovar_allele_counts:run
-    - isovar-variant-reads = isovar.cli.isovar_variant_reads:run
-    - isovar-variant-sequences = isovar.cli.isovar_variant_sequences:run
-    - isovar-plot = isovar.cli.isovar_plot:run
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  script:
+    - wget https://files.pythonhosted.org/packages/fa/fc/2cb8cd91c0608db12b3d504fd4c7b1d61a623157c4513d38aae6b8cf67a9/datacache-1.40.2.tar.gz
+    - tar -xvzf datacache-1.40.2.tar.gz
+    - cd datacache-1.40.2
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - python >=3.9
+    - python >=3.11
     - pip
     - setuptools >=77
+    - wget
+    - tar
   run:
-    - python >=3.9
-    - pyensembl >=2.27.2
-    - varcode >=10.13.0
+    - python >=3.11
+    - pyensembl >=2.36.0
+    - varcode >=14.1.0
     - pandas >=0.23.0
     - pysam >=0.15.2
     - python-edlib
     - osteosarc
     - orfdata
+    - oncoref >=1.21.0,<2
+    - argcomplete >=3
+    - matplotlib-base >=3.6,<4
+    - reportlab >=4,<6
+    - biotite >=1.0,<3
 
 test:
   commands:
