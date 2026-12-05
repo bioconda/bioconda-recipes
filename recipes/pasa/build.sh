@@ -1,10 +1,9 @@
 #!/bin/bash
-
 set -o errexit -o nounset
 
-readonly PASAHOME=${PREFIX}/opt/${PKG_NAME}-${PKG_VERSION}
+export PASAHOME=${PREFIX}/opt/${PKG_NAME}-${PKG_VERSION}
 
-mkdir ${PREFIX}/bin
+mkdir -p ${PREFIX}/bin
 mkdir -p ${PASAHOME}
 
 cd ${SRC_DIR}
@@ -16,8 +15,9 @@ sed -i.bak 's#"$transdecoder_dir/\(util\/\)*#"#' scripts/pasa_asmbls_to_training
 # use bioconda cdbtools and slclust instead of the bundled version
 sed -i.bak -e '/cdbtools/s/^/#/' -e '/slclust/s/^/#/' Makefile
 
-make CXX="${CXX}" \
-	CXXFLAGS="${CXXFLAGS} -O3" \
+make CXX="${CXX}" CC="${CC}" \
+	CFLAGS="${CFLAGS} -O3 -Wno-implicit-int"
+	CXXFLAGS="${CXXFLAGS} -O3 -Wno-implicit-int" \
 	INCLUDES="-I${PREFIX}/include" \
 	LIBPATH="-L${PREFIX}/lib" -j4
 
