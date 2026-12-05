@@ -9,7 +9,7 @@ FN=`echo $FN | tr -d \"`  # Strip quotes from filename
 ##readarray is bash4, while OSX only has bash 3
 #readarray URLS < <(yq ".\"$1\".urls[]" "${json}")
 while IFS= read -r value; do
-  URLS+=($value);
+  URLS+=("$value");
 done < <(yq ".\"$1\".urls[]" "${json}")
 MD5=`yq ".\"$1\".md5" "${json}"`
 MD5=`echo $MD5 | tr -d \"`  # Trim any flanking quotes
@@ -17,9 +17,9 @@ MD5=`echo $MD5 | tr -d \"`  # Trim any flanking quotes
 # Use a staging area in the conda dir rather than temp dirs, both to avoid
 # permission issues as well as to have things downloaded in a predictable
 # manner.
-STAGING=$PREFIX/share/"$1"
+STAGING="$PREFIX/share/$1"
 mkdir -p "$STAGING"
-TARBALL=$STAGING/$FN
+TARBALL="$STAGING/$FN"
 
 # Prepare caching of binary package
 CACHE_DIR="${CONDA_PKGS_DIRS:-$HOME/.conda/pkgs}/bioc_data_cache/$1/$MD5"
@@ -51,7 +51,7 @@ GALAXY_BIOARCHIVE_URL=`echo $GALAXY_BIOARCHIVE_URL | sed 's#/$##'`
 GALAXY_DEPOT_URL=`echo $GALAXY_DEPOT_URL | sed -e 's#/$##'`
 
 SUCCESS=0
-for URL in ${URLS[@]}; do
+for URL in "${URLS[@]}"; do
   URL=`echo $URL | tr -d \"`  # Trim any flanking quotes
   URL=`echo $URL | sed -e "s#^BIOCONDUCTOR#$BIOCONDUCTOR_URL# ; s#^GALAXY_BIOARCHIVE#$GALAXY_BIOARCHIVE_URL# ; s#^GALAXY_DEPOT#$GALAXY_DEPOT_URL#"`
   MD5=`echo $MD5 | tr -d \"`  # Trim any flanking quotes
