@@ -1,0 +1,66 @@
+{% set name = "primalscheme3" %}
+{% set version = "3.5.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 178639a93aea332c50fd619f6e5b40b70684fdcfcb5f22f10df1a7cf133b7208
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - primalscheme3 = primalscheme3.cli:app
+    - ps3 = primalscheme3.cli:app
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.11,<3.15
+    - hatchling
+    - pip
+  run:
+    - python >=3.11,<3.15
+    - networkx >=3.1,<4
+    - python-kaleido ==0.2.1
+    - plotly >=5.16.1,<6
+    - tqdm >=4.66.1,<5
+    - typer >=0.27.3,<0.28
+    - dnaio >=1.2.3,<2
+    - matplotlib-base >=3.10.5,<4
+    - primalschemers >=0.3.2,<0.4
+    - numpy >=2.3.0
+    - primalbedtools >=1.0.0
+    - pydantic >=2.12,<3
+    - scipy >=1.17.1
+    - scikit-learn >=1.8,<1.9
+    - joblib >=1.6
+    - threadpoolctl >=3.1
+
+test:
+  imports:
+    - primalscheme3
+  commands:
+    - primalscheme3 --help
+    - primalscheme3 --version
+    - ps3 --help
+    - python -c "import joblib; from primalscheme3.models import load_manifest; _, p = load_manifest('q5_dct_v1'); assert p.is_file(), p; joblib.load(p)"
+
+about:
+  home: https://github.com/artic-network/primalscheme3
+  dev_url: https://github.com/artic-network/primalscheme3
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: LICENSE
+  summary: "Generation of highly multiplexed primer schemes."
+
+extra:
+  identifiers:
+    - doi:10.1101/2024.12.20.629611
+  recipe-maintainers:
+    - ChrisgKent

@@ -1,0 +1,43 @@
+{% set name = "hgnc-release-audit" %}
+{% set version = "0.2.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/vxxqv/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 54533dc20a5f4f48711012c4a13a475f27f76e64629c951e2961ade4efccee59
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('go-nocgo') }}
+    - {{ stdlib('c') }}
+
+test:
+  commands:
+    - hgnc-release-audit --version
+    - hgnc-release-audit audit --help
+    - hgnc-release-audit verify --help
+
+about:
+  home: https://github.com/vxxqv/hgnc-release-audit
+  dev_url: https://github.com/vxxqv/hgnc-release-audit
+  doc_url: https://vxxqv.github.io/hgnc-release-audit/
+  license: MIT AND BSD-3-Clause
+  license_file:
+    - LICENSE
+    - GO-LICENSE
+  summary: Audit annotation drift between pinned local HGNC releases
+
+extra:
+  recipe-maintainers:
+    - vxxqv
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
