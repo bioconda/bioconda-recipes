@@ -3,4 +3,4 @@
 # precedence over TAG for the checkout and yields a post-release dev version.
 BIOCONDA_UTILS_TAG=v5.4.1
 #BIOCONDA_UTILS_REVISION= # TODO remove and bump release once merged
-BIOCONDA_PIXI_VERSION=v0.78.0
+BIOCONDA_PIXI_VERSION=v0.86.0
