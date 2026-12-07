@@ -1,0 +1,45 @@
+{% set name = "donor-split-audit" %}
+{% set version = "0.3.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/vxxqv/{{ name }}/releases/download/v{{ version }}/donor_split_audit-{{ version }}.tar.gz
+  sha256: 6aeeab080710ee5fc33dc6cf056232a9b49268bca87b14870672b1680910c073
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - donor-split-audit = donor_split_audit.cli:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.11
+
+test:
+  imports:
+    - donor_split_audit.cli
+  commands:
+    - donor-split-audit --version
+
+about:
+  home: https://github.com/vxxqv/donor-split-audit
+  doc_url: https://vxxqv.github.io/donor-split-audit/
+  dev_url: https://github.com/vxxqv/donor-split-audit
+  license: MIT
+  license_file: LICENSE
+  summary: Audit identity overlap in exported bioinformatics benchmark splits
+
+extra:
+  recipe-maintainers:
+    - vxxqv
