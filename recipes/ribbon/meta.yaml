@@ -1,0 +1,63 @@
+{% set name = "ribbon" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/zrudnick/ribbon/archive/refs/tags/v{{ version }}.tar.gz
+    # Output of `sha256sum v0.1.0.tar.gz`
+    sha256: 6bdf6c72d8d79c02783be833a8b1e0d6dde1332dde70604f9d16ad020875fec5
+  # Meson subprojects that ribbon's wrap files would otherwise download during the build
+  - url: https://github.com/samtools/htslib/releases/download/1.22/htslib-1.22.tar.bz2
+    sha256: 6250c1df297db477516e60ac8df45ed75a652d1f25b0f37f12f5b17269eafde9
+    folder: subprojects/htslib-1.22
+  - url: https://github.com/odygrd/quill/archive/refs/tags/v10.0.1.tar.gz
+    sha256: ec7c0291d8b6533fc6e01d8e6694c5fcc3c803109b7397197c2c7ebd0107129f
+    folder: subprojects/quill-10.0.1
+  - url: https://github.com/martinus/unordered_dense/archive/refs/tags/v4.8.1.tar.gz
+    sha256: 9f7202ec6d8353932ef865d33f5872e4b7a1356e9032da7cd09c3a0c5bb2b7de
+    folder: subprojects/unordered_dense-4.8.1
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin='x.x') }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - meson
+    - ninja
+    - pkg-config
+    - make
+  host:
+    - zlib
+    - bzip2
+    - xz
+    - libdeflate
+  run:
+    - zlib
+    - bzip2
+    - xz
+    - libdeflate
+
+test:
+  commands:
+    - ribbon --help
+    - ribbon --version
+
+about:
+  home: https://github.com/zrudnick/ribbon
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Transcript assembly from single-cell full-length RNA-seq."
+  dev_url: https://github.com/zrudnick/ribbon
+
+extra:
+  recipe-maintainers:
+    - zrudnick
