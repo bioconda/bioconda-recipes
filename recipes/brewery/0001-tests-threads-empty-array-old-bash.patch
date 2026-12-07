@@ -1,0 +1,17 @@
+diff --git a/tests/scripts/test_threads.sh b/tests/scripts/test_threads.sh
+index 9df47af..2bb75a1 100755
+--- a/tests/scripts/test_threads.sh
++++ b/tests/scripts/test_threads.sh
+@@ -102,10 +102,10 @@ same_everywhere() {
+         local -a bopt=()
+         [[ $b != default ]] && bopt=(--batch-size "$b")
+         base=$TMP/$name.$b.t1.sam
+-        aln "$base" -t 1 "${bopt[@]}" "$@" "$index" "${inputs[@]}"
++        aln "$base" -t 1 ${bopt[@]+"${bopt[@]}"} "$@" "$index" "${inputs[@]}"
+         [[ -z $first ]] && first=$base
+         for t in 2 4; do
+-            aln "$TMP/$name.$b.t$t.sam" -t "$t" "${bopt[@]}" "$@" "$index" "${inputs[@]}"
++            aln "$TMP/$name.$b.t$t.sam" -t "$t" ${bopt[@]+"${bopt[@]}"} "$@" "$index" "${inputs[@]}"
+             diff <(records "$base") <(records "$TMP/$name.$b.t$t.sam") > /dev/null ||
+                 die "$name: --batch-size $b: -t $t != -t 1"
+         done
