@@ -1,7 +1,8 @@
+{% set name = "structure" %}
 {% set version = "2.3.4" %}
 
 package:
-  name: structure
+  name: {{ name }}
   version: {{ version }}
 
 source:
@@ -9,24 +10,40 @@ source:
   md5: 4e0591678cdbfe79347d272b5dceeda1
 
 build:
-  number: 7
+  number: 8
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
     - make
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
   host:
   run:
 
 test:
+  files:
+    - test/mainparams
+    - test/extraparams
+    - test/testdata
   commands:
     - structure | grep -F 'Version {{ version }}'
+    # Short run on synthetic data (20 individuals, 5 loci, K=2).
+    - structure -m test/mainparams -e test/extraparams -i test/testdata -o out
+    - grep -F 'Estimated Ln Prob of Data' out_f
 
 about:
   home: 'https://web.stanford.edu/group/pritchardlab/structure.html'
-  license: MIT
-  summary: "The program structure is a free software package for using multi-locus genotype data to investigate population structure. Its uses include inferring the presence of distinct populations, assigning individuals to populations, studying hybrid zones, identifying migrants and admixed individuals, and estimating population allele frequencies in situations where many individuals are migrants or admixed. It can be applied to most of the commonly-used genetic markers, including SNPS, microsatellites, RFLPs and AFLPs."
+  license: Other
+  summary: "Inference of population structure from multi-locus genotype data."
+  description: |
+    The program structure is a free software package for using multi-locus genotype data to investigate population structure. Its uses include inferring the presence of distinct populations, assigning individuals to populations, studying hybrid zones, identifying migrants and admixed individuals, and estimating population allele frequencies in situations where many individuals are migrants or admixed. It can be applied to most of the commonly-used genetic markers, including SNPS, microsatellites, RFLPs and AFLPs.
 
 extra:
+  additional-platforms:
+    - osx-arm64
+  recipe-maintainers:
+    - ltalignani
   identifiers:
     - biotools:Structure
