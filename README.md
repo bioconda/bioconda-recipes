@@ -47,3 +47,7 @@ The nightly uploader jobs build any recipes that exist on master but were not su
 [nightly_osx-arm64_link]: https://github.com/bioconda/bioconda-recipes/actions/workflows/nightly.yml
 
 [nightly_linux-aarch64_link]: https://app.circleci.com/insights/github/bioconda/bioconda-recipes/workflows/Nightly%20(ARM)/overview?branch=master&reporting-window=last-24-hours
+
+## Related MCP server
+
+- [Europe PMC Life Sciences MCP](https://mcpstamp.com/free-servers/europepmc-life-sciences-mcp/) lets AI agents search open-access life sciences papers, citations, and preprints with zero API keys.
