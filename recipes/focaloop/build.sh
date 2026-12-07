@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euxo pipefail
 
 export FOCALOOP_PORTABLE_ISA=1
-make install-native PREFIX="${PREFIX}" PYTHON="${PYTHON}"
+if [[ "${target_platform:-}" == osx-* || "$(uname -s)" == "Darwin" ]]; then
+    export LDFLAGS="${LDFLAGS:-} -Wl,-headerpad_max_install_names"
+fi
+
+"${PYTHON}" -m pip install . --no-deps --no-build-isolation --no-cache-dir -vv
+
+"${PYTHON}" scripts/build_native.py \
+    --prefix "${PREFIX}" \
+    --target-platform "${target_platform:-}"
+
 if [[ "$(uname -s)" == "Darwin" ]]; then
     for dylib in "${PREFIX}"/share/focaloop/native_cache/*.dylib; do
         if [[ -f "${dylib}" ]]; then
@@ -10,4 +19,3 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
         fi
     done
 fi
-"${PYTHON}" -m pip install . --no-deps --no-build-isolation -vv
