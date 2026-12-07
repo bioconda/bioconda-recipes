@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
+PYTHON_BIN="${PYTHON:-${PREFIX}/bin/python}"
+
 export FOCALOOP_PORTABLE_ISA=1
 if [[ "${target_platform:-}" == osx-* || "$(uname -s)" == "Darwin" ]]; then
     export LDFLAGS="${LDFLAGS:-} -Wl,-headerpad_max_install_names"
 fi
 
-"${PYTHON}" -m pip install . --no-deps --no-build-isolation --no-cache-dir -vv
+"${PYTHON_BIN}" -m pip install . --no-deps --no-build-isolation --no-cache-dir -vv
 
-"${PYTHON}" scripts/build_native.py \
+"${PYTHON_BIN}" scripts/build_native.py \
     --prefix "${PREFIX}" \
     --target-platform "${target_platform:-}"
 

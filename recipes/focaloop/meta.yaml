@@ -2,7 +2,7 @@
 {% set version = "0.5.4" %}
 
 package:
-  name: {{ name|lower }}-suite
+  name: {{ name|lower }}
   version: {{ version }}
 
 source:
@@ -12,51 +12,54 @@ source:
 build:
   number: 0
   skip: true  # [py < 310 or win]
+  run_exports:
+    - {{ pin_subpackage('focaloop', max_pin="x.x") }}
+    - {{ pin_subpackage('focaloop-core', max_pin="x.x") }}
 
 requirements:
-  build:
-    - {{ compiler('c') }}
-    - {{ stdlib('c') }}
-    - make
-    - llvm-openmp  # [osx]
-    - libgomp      # [linux]
   host:
     - python
-    - pip
-    - setuptools >=77
+  run:
+    - python
+    - {{ pin_subpackage('focaloop-core', exact=True) }}
+    - {{ pin_subpackage('focaloop-expression', exact=True) }}
+    - {{ pin_subpackage('focaloop-variation', exact=True) }}
+    - {{ pin_subpackage('focaloop-gene', exact=True) }}
+    - {{ pin_subpackage('focaloop-assembly', exact=True) }}
+    - {{ pin_subpackage('focaloop-chromatin', exact=True) }}
+    - {{ pin_subpackage('focaloop-meta', exact=True) }}
+
+test:
+  imports:
+    - focaloop
+  commands:
+    - focaloop --version
+    - focaloop query --help >/dev/null
 
 outputs:
   - name: focaloop-core
+    script: build_core.sh
     build:
       skip: true  # [py < 310 or win]
       run_exports:
         - {{ pin_subpackage('focaloop-core', max_pin="x.x") }}
-    files:
-      - bin/focaloop
-      - bin/glcore
-      - bin/prep_unitigs_filt_adapt
-      - bin/logan_var_pileup
-      - bin/prep_expr_unitigs
-      - bin/expr_sam_ec_v2
-      - bin/asm_hic_core
-      - bin/asm_trim_core
-      - bin/asm_decon_core
-      - bin/asm_logan_yak_core
-      - bin/chrom_core
-      - bin/meta_depth_stream
-      - share/focaloop
-      - lib/python*/site-packages/focaloop
-      - lib/python*/site-packages/focaloop-*.dist-info
     requirements:
       build:
         - {{ compiler('c') }}
         - {{ stdlib('c') }}
+        - make
         - llvm-openmp  # [osx]
         - libgomp      # [linux]
       host:
         - python
+        - pip
+        - setuptools >=77
+        - llvm-openmp  # [osx]
+        - libgomp      # [linux]
       run:
         - python
+        - llvm-openmp  # [osx]
+        - libgomp      # [linux]
         - numpy >=1.24
         - pandas >=2.0
         - pyarrow >=14
@@ -106,7 +109,7 @@ outputs:
       license: MIT
       license_family: MIT
       license_file: LICENSE
-      summary: "Core Python runtime, CLI, and C99/OpenMP native kernels for the Focaloop adaptive streaming genomics suite"
+      summary: "Core Python runtime, CLI, and C99/OpenMP kernels for Focaloop streaming genomics"
       dev_url: https://github.com/nekrut/focaloop
 
   - name: focaloop-expression
@@ -320,40 +323,6 @@ outputs:
       summary: "MetaLoop adaptive streaming amplicon, shotgun metagenomics, and MAG engine for Focaloop"
       dev_url: https://github.com/nekrut/focaloop
 
-  - name: focaloop
-    build:
-      skip: true  # [py < 310 or win]
-      run_exports:
-        - {{ pin_subpackage('focaloop', max_pin="x.x") }}
-    requirements:
-      run:
-        - {{ pin_subpackage('focaloop-core', exact=True) }}
-        - {{ pin_subpackage('focaloop-expression', exact=True) }}
-        - {{ pin_subpackage('focaloop-variation', exact=True) }}
-        - {{ pin_subpackage('focaloop-gene', exact=True) }}
-        - {{ pin_subpackage('focaloop-assembly', exact=True) }}
-        - {{ pin_subpackage('focaloop-chromatin', exact=True) }}
-        - {{ pin_subpackage('focaloop-meta', exact=True) }}
-    test:
-      imports:
-        - focaloop
-      commands:
-        - focaloop --version
-        - focaloop query --help >/dev/null
-    about:
-      home: https://github.com/nekrut/focaloop
-      license: MIT
-      license_family: MIT
-      license_file: LICENSE
-      summary: "Adaptive streaming genomics suite for expression, variation, annotation, assembly, chromatin, and metagenomics"
-      description: |
-        Focaloop unifies six adaptive byte-budgeted streaming genomics engines
-        (ExpressionLoop, VariationLoop, GeneLoop, AssemblyLoop, ChromatinLoop, and
-        MetaLoop) with Focaloop ChromAlign and Focaloop Query. Install this umbrella
-        package for all engines or install individual lean engine packages
-        (focaloop-expression, focaloop-variation, focaloop-gene, focaloop-assembly,
-        focaloop-chromatin, focaloop-meta) built on focaloop-core.
-      dev_url: https://github.com/nekrut/focaloop
 
 about:
   home: https://github.com/nekrut/focaloop
@@ -364,9 +333,14 @@ about:
   description: |
     Focaloop unifies six adaptive byte-budgeted streaming genomics engines
     (ExpressionLoop, VariationLoop, GeneLoop, AssemblyLoop, ChromatinLoop, and
-    MetaLoop) with Focaloop ChromAlign and Focaloop Query.
+    MetaLoop) with Focaloop ChromAlign and Focaloop Query. Install this umbrella
+    package for all engines or install individual lean engine packages
+    (focaloop-expression, focaloop-variation, focaloop-gene, focaloop-assembly,
+    focaloop-chromatin, focaloop-meta) built on focaloop-core.
   dev_url: https://github.com/nekrut/focaloop
 
 extra:
+  skip-lints:
+    - version_constraints_missing_whitespace
   recipe-maintainers:
     - nekrut
