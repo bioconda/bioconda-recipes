@@ -23,15 +23,16 @@ requirements:
   run:
 
 test:
-  files:
-    - test/mainparams
-    - test/extraparams
-    - test/testdata
   commands:
     - structure | grep -F 'Version {{ version }}'
-    # Short run on synthetic data (20 individuals, 5 loci, K=2).
-    - structure -m test/mainparams -e test/extraparams -i test/testdata -o out
-    - grep -F 'Estimated Ln Prob of Data' out_f
+    # Short run on synthetic data (20 individuals, 5 loci, K=2), generated here
+    # so that the test needs no extra files.
+    - |
+      printf '#define MAXPOPS 2\n#define BURNIN 200\n#define NUMREPS 500\n#define NUMINDS 20\n#define NUMLOCI 5\n#define PLOIDY 2\n#define MISSING -9\n#define ONEROWPERIND 0\n#define LABEL 1\n#define POPDATA 0\n#define POPFLAG 0\n#define LOCDATA 0\n#define PHENOTYPE 0\n#define EXTRACOLS 0\n#define MARKERNAMES 0\n#define RECESSIVEALLELES 0\n#define MAPDISTANCES 0\n#define PHASED 0\n#define PHASEINFO 0\n#define MARKOVPHASE 0\n' > mainparams
+      printf '#define RANDOMIZE 0\n#define SEED 1\n' > extraparams
+      awk 'BEGIN { x = 1; for (i = 1; i <= 20; i++) for (r = 1; r <= 2; r++) { s = "ind" i; for (l = 1; l <= 5; l++) { x = (x * 75 + 74) % 65537; a = (x % 10 < 8) ? 1 : 2; if (i > 10) a += 2; s = s " " a } print s } }' > testdata
+      structure -m mainparams -e extraparams -i testdata -o out
+      grep -F 'Estimated Ln Prob of Data' out_f
 
 about:
   home: 'https://web.stanford.edu/group/pritchardlab/structure.html'
