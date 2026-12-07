@@ -1,0 +1,49 @@
+{% set name = "tsalign" %}
+{% set version = "9.0.1" %}
+{% set sha256 = "bf43448fed6e2882e75b918b7eacd70517047b6b184e0e4b69c748ba29c313b8" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/algbio/tsalign/archive/refs/tags/tsalign-v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    # jemalloc (the CLI's allocator) is C code built by tikv-jemalloc-sys.
+    - {{ compiler('c') }}
+    - make
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - tsalign --help
+    - tsalign align --help
+
+about:
+  home: https://github.com/algbio/tsalign
+  dev_url: https://github.com/algbio/tsalign
+  license: BSD-2-Clause
+  license_family: BSD
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: A sequence-to-sequence aligner that accounts for template switch mutations.
+  description: |
+    tsalign aligns two DNA sequences while allowing for template switch mutations (TSMs)
+    based on the four-point model, and visualises the alignments (`tsalign show`).
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - sebschmi
