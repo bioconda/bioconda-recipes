@@ -1,0 +1,69 @@
+{% set name = "mlvamaps" %}
+{% set version = "0.3.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/microbemarsh/mlvamaps/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 4d096e300d44f387bbed598460d59c23811e92f839ecd3c5513b2fb53e5d570e
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - mlvamaps = mlvamaps.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68
+  run:
+    - python >=3.10
+    - minimap2
+    - ncbi-datasets-cli
+    - deacon
+    - numpy >=1.24
+    - parasail-python >=1.3.4
+    - pysam >=0.22
+    - regex >=2024.5.15
+    - sassy >=0.2.2
+    - pyspoars >=0.1.3,<0.2
+
+test:
+  imports:
+    - mlvamaps
+  commands:
+    - python -c "import spoars"
+    - sassy --help
+    - mlvamaps --help
+    - mlvamaps --version
+    - mlvamaps call --help
+    - mlvamaps build-reference --help
+
+about:
+  home: https://github.com/microbemarsh/mlvamaps
+  summary: MLVA/VNTR genotyping from sequencing reads and assemblies
+  description: |
+    mlvamaps calls microbial MLVA/VNTR loci from Illumina reads, long or
+    amplicon reads, and genome assemblies, using a user-supplied primer
+    panel. Assembly loci are sized by in-silico PCR with the Sassy
+    command-line tool and the MLVA_finder product-size formula. For FASTQ
+    input, one primer-to-primer product per locus is rebuilt from the reads
+    and sized by the same caller, so a passing count is the count an assembly
+    of that product would give. Loci with no rebuildable product get an
+    estimated count with a confidence, and short-read metagenomes are fitted
+    as a strain mixture. Outputs are an MLVA fingerprint, per-locus calls and
+    evidence, known-profile matches and an HTML report; a reference database
+    adds minimap2-based reference classification.
+  license: GPL-3.0-only
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - microbemarsh
