@@ -7,13 +7,15 @@ package:
 source:
   url: https://github.com/RunshengShang/LIA/archive/631b4b84ddaaf0ec8716e1125726c5c9ae0327c2.tar.gz
   sha256: 7ef901a4e70890ada2eb9119b051841eb36acef6fd9d91d4af9a1e020153fc38
+  patches:
+    - conda-macos-linking.patch
 
 build:
   number: 0
   run_exports:
     - {{ pin_subpackage("lia", max_pin="x") }}
-  skip: true  # [not linux64]
-  # The install script sets relative RUNPATHs before hashing the native workers.
+  skip: true  # [not (linux64 or aarch64 or osx)]
+  # Set relative library paths before writing the checksums of the native workers.
   binary_relocation: false
   detect_binary_files_with_prefix: false
 
@@ -22,7 +24,7 @@ requirements:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
-    - patchelf
+    - patchelf  # [linux]
     - python
   host:
     - libboost-headers
@@ -38,12 +40,15 @@ requirements:
     - zstd
 
 test:
-  source_files:
-    - kernel/example/query.fa
-    - kernel/example/target.fa
   commands:
     - lia --version | grep -Fx LIA{{ version }}
-    - lia --query kernel/example/query.fa --target kernel/example/target.fa --output test-result --search-mode Auto --output-format paf --downstream-analysis --threads 2
+    - >-
+      python -c "from pathlib import Path; from random import Random;
+      random = Random(1); sequence = ''.join(random.choices('ACGT', k=8000));
+      insertion = ''.join(random.choices('ACGT', k=1500));
+      Path('query.fa').write_text('>query\n' + sequence + '\n');
+      Path('target.fa').write_text('>target\n' + sequence[:4000] + insertion + sequence[4000:] + '\n')"
+    - lia --query query.fa --target target.fa --output test-result --search-mode Auto --output-format paf --downstream-analysis --threads 2
     - test -s test-result/q1_t1.paf
     - test -s test-result/downstream/primary.chain
 
@@ -57,5 +62,9 @@ about:
   summary: Comparative genome alignment and chain projection
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  notes: The lia launcher runs the packaged Python CLI and compiled workers.
   recipe-maintainers:
     - RunshengShang
