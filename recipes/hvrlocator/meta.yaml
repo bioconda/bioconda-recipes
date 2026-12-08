@@ -1,0 +1,80 @@
+{% set name = "hvrlocator" %}
+{% set version = "0.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/fbcorrea/hvrlocator/archive/refs/tags/{{ version }}.tar.gz
+  sha256: e65d352d288dc3e8942f32a71f87a3027cdf14841f3dc1b311cdd8c51c36fdc8
+  # Tag 0.1, branch main and branch Version-0.2 all point to the same commit, and
+  # setup.py in that commit declares version 0.2 (upstream has no 0.2 tag and no
+  # PyPI release). The release version is the tag, so the declared version is
+  # patched to match it.
+  patches:
+    - 0001-set-version-to-0.1.patch
+
+build:
+  noarch: python
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name|lower, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.9,<3.12
+    - pip
+    - setuptools
+    - wheel
+  run:
+    - python >=3.9,<3.12
+    - biopython
+    - joblib
+    - numpy
+    # rf_model.pkl is a scikit-learn 1.1.3 pickle that newer releases refuse to
+    # load, and scikit-learn 1.1.3 has no Python 3.12 build (hence the python cap).
+    - scikit-learn 1.1.3
+    # external programs hvrlocator.py runs via subprocess
+    - mafft
+    - fastp
+    - vsearch
+    - sra-tools
+
+test:
+  imports:
+    - hvrlocator
+  commands:
+    - hvrlocator --help
+    - hvrlocator sra --help
+    - hvrlocator fasta --help
+    - hvrlocator table --help
+    - python -c "import importlib.metadata as m; assert m.version('hvrlocator') == '{{ version }}'"
+    - test -s "${PREFIX}/share/hvrlocator/ecoli.fa"
+    - test -s "${PREFIX}/share/hvrlocator/rf_model.pkl"
+    # hvrlocator falls back to the reference next to its module
+    - python -c "import os, hvrlocator; assert os.path.isfile(os.path.join(os.path.dirname(hvrlocator.__file__), 'ecoli.fa'))"
+
+about:
+  home: "https://github.com/fbcorrea/hvrlocator"
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE_repository
+    - LICENSE for files .pkl and .fa
+  summary: "Locate the hypervariable regions of the 16S rRNA gene spanned by amplicon sequencing variants or SRA runs"
+  description: |
+    HVRLocator aligns 16S rRNA amplicon sequencing variants (ASVs) or SRA runs to
+    a full-length Escherichia coli 16S rRNA reference and reports which
+    hypervariable regions (V1-V9) the sequences span, together with per-region
+    coverage. For FASTQ input a bundled Random Forest model predicts primer
+    presence from positional quality scores.
+  dev_url: "https://github.com/fbcorrea/hvrlocator"
+  doc_url: "https://github.com/fbcorrea/hvrlocator#readme"
+
+extra:
+  recipe-maintainers:
+    - bernt-matthias
+  identifiers:
+    - doi:10.1093/gigascience/giag040
+    - biotools:hvrlocator

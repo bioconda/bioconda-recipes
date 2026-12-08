@@ -1,0 +1,69 @@
+{% set name = "pybanksy" %}
+{% set version = "1.3.5" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/p/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 24adff98ece5cc94cea7e1fe59919ea87f83de3453c8a4ec63dc6ffe318cb407
+
+build:
+  number: 0
+  noarch: python
+  script:
+    # PyPI "python-igraph" is the legacy name; the installed distribution is "igraph"
+    - sed -i.bak 's/"python-igraph>=/"igraph>=/' pyproject.toml
+    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage("pybanksy", max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.8,<3.14
+    - setuptools >=65.0
+    - wheel
+    - pip
+  run:
+    - python >=3.8,<3.14
+    - anndata >=0.8.0
+    - numpy >=1.21
+    - scipy >=1.7.0
+    - pandas >=1.3.0
+    - scikit-learn >=1.0.0
+    - matplotlib-base >=3.4.0
+    - seaborn >=0.11.0
+    - scanpy >=1.8.0
+    - umap-learn >=0.5.0
+    - python-igraph >=0.9.0
+    - leidenalg >=0.8.0
+    - h5py >=3.0.0
+
+test:
+  imports:
+    - banksy
+    - banksy_utils
+  commands:
+    - pip check
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/prabhakarlab/Banksy_py
+  summary: "BANKSY: Spatial Clustering Algorithm that Unifies Cell-Typing and Tissue Domain Segmentation"
+  description: |
+    It reduces the spatial clustering problem to a previously solved problem--generic graph based
+    clustering--by augmenting transcriptional signatures with transcriptional features averaged
+    over spatial microenvironments.
+  license: GPL-3.0-only
+  license_file: LICENSE.md
+  doc_url: https://github.com/prabhakarlab/Banksy_py/blob/main/README.md
+  dev_url: https://github.com/prabhakarlab/Banksy_py
+
+extra:
+  identifiers:
+    - doi:10.1038/s41588-024-01664-3
+  recipe-maintainers:
+    - nilchia
