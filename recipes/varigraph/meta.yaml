@@ -1,36 +1,20 @@
 {% set name = "varigraph" %}
-{% set version = "1.1_r4" %}
-{% set upstream_version = version | replace("_", "-") %}
+{% set version = "1.1.4" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://github.com/JiaoLab2021/varigraph/releases/download/v{{ upstream_version }}/varigraph-v{{ upstream_version }}-src.tar.gz
-  sha256: 0c9ab1e0a1817dae57f2cfc683bb3ebf083cade99ccce1499c3596cfbe9590b1
+  url: https://github.com/JiaoLab2021/varigraph/releases/download/v{{ version }}/varigraph-v{{ version }}-src.tar.gz
+  sha256: 74c1e8c14e7f301db822aa8bab03b8af3916dac9ce9c6b7a6f8d649c2d66286a
 
 build:
   number: 0
   skip: true  # [not linux]
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
-{% if version == "1.1_r4" %}
-  script: |
-    set -euo pipefail
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_CUDA=ON
-    cmake --build build --target varigraph --parallel "${CPU_COUNT}"
-    install -Dm755 build/varigraph "${PREFIX}/bin/varigraph"
-    install -Dm644 completion/varigraph.bash "${PREFIX}/share/bash-completion/completions/varigraph"
-    mkdir -p "${PREFIX}/etc/conda/activate.d"
-    cat > "${PREFIX}/etc/conda/activate.d/varigraph.sh" <<'EOF'
-    if [ -n "${BASH_VERSION:-}" ] && [ -r "${CONDA_PREFIX:-}/share/bash-completion/completions/varigraph" ]; then
-        . "$CONDA_PREFIX/share/bash-completion/completions/varigraph"
-    fi
-    EOF
-{% else %}
   script: bash ./build.sh --cpu-only
-{% endif %}
 
 requirements:
   build:
@@ -46,7 +30,7 @@ test:
   source_files:
     - test/*
   commands:
-    - varigraph --version 2>&1 | grep -Fx '{{ upstream_version }}'
+    - varigraph --version 2>&1 | grep -Fx '{{ version }}'
     - bash -ec 'exe=$(command -v varigraph); export CONDA_PREFIX="${exe%/bin/varigraph}"; . "$CONDA_PREFIX/etc/conda/activate.d/varigraph.sh"; complete -p varigraph'
 
 about:
