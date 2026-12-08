@@ -8,13 +8,14 @@ package:
   version: {{ version }}
 
 source:
-  - url: https://github.com/skrakau/{{ name }}/releases/download/v{{ version }}/{{ name|lower }}-{{ version }}-linux64-static.tar.gz  # [linux]
-    sha256: {{ sha256_linux64_static }}  # [linux]
-  - url: https://github.com/skrakau/{{ name }}/releases/download/v{{ version }}/{{ name|lower }}-{{ version }}-mac64.tar.gz  # [osx]
-    sha256: {{ sha256_osx }}  # [osx]
+  - url: https://github.com/skrakau/{{ name }}/releases/download/v{{ version }}/{{ name|lower }}-{{ version }}-linux64-static.tar.gz  # [linux64]
+    sha256: {{ sha256_linux64_static }}  # [linux64]
+  - url: https://github.com/skrakau/{{ name }}/releases/download/v{{ version }}/{{ name|lower }}-{{ version }}-mac64.tar.gz  # [osx and x86_64]
+    sha256: {{ sha256_osx }}  # [osx and x86_64]
 
 build:
-  number: 2
+  number: 3
+  skip: true  # [not (linux64 or (osx and x86_64))]
   run_exports:
     - {{ pin_subpackage('pureclip', max_pin="x") }}
 
@@ -27,7 +28,8 @@ requirements:
 
 test:
   commands:
-    - which pureclip
+    - pureclip --version
+    - winextract --version
 
 about:
   home: "https://github.com/skrakau/PureCLIP"
@@ -43,6 +45,3 @@ extra:
   skip-lints:
     - should_be_noarch_generic
     - should_not_be_noarch_source
-  additional-platforms:
-    - linux-aarch64
-    - osx-arm64
