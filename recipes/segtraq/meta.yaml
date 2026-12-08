@@ -1,20 +1,20 @@
-schema_version: 1
-
-context:
-  version: "0.0.9"
+{% set name = "segtraq" %}
+{% set version = "0.0.9" %}
 
 package:
-  name: segtraq
-  version: ${{ version }}
+  name: {{name}}
+  version: {{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/s/segtraq/segtraq-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/s/segtraq/segtraq-{{ version }}.tar.gz
   sha256: 9231c138a40bab5f054e109c7dcee6d4c7b9abe328a436ead66fc57fe342279b
 
 build:
   number: 0
   noarch: python
-  script: ${{ PYTHON }} -m pip install . -vv
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage("segtraq", max_pin="x") }}
 
 requirements:
   host:
@@ -53,17 +53,21 @@ requirements:
     - threadpoolctl >=3.1
     - packaging >=25.0
 
-tests:
-  - python:
-      imports:
-        - segtraq
-      pip_check: true
+
+test:
+  imports:
+    - segtraq
+  commands:
+    - pip check
+  requires:
+    - pip
+    - python
 
 about:
+  home: https://pypi.org/project/segtraq/
   summary: SegTraQ - A Python toolkit for quantitative and visual quality assessment of segmentation and transcript assignment in spatial omics data.
   license: MIT
   license_file: LICENSE
-  homepage: https://pypi.org/project/segtraq/
 
 extra:
   recipe-maintainers:
