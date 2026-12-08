@@ -1,20 +1,20 @@
-schema_version: 1
-
-context:
-  version: "1.0.0"
+{% set name = "segger" %}
+{% set version = "1.0.0" %}
 
 package:
-  name: segger
-  version: ${{ version }}
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/s/segger/segger-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/s/segger/segger-{{ version }}.tar.gz
   sha256: d242acc9ee4b5ec9968c1e8b3084b264c668c9c8ddd9b5c3eb4fd86b642c8253
 
 build:
   number: 0
   noarch: python
-  script: ${{ PYTHON }} -m pip install . -vv
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage("segger", max_pin="x") }}
   python:
     entry_points:
       - segger = segger.cli.main:app
@@ -55,24 +55,22 @@ requirements:
     - cupy-cuda13x
     - rmm-cu13 >=26
 
-tests:
-  - python:
-      imports:
-        - segger
-      pip_check: true
-  - requirements:
-      run:
-        - pip
-        - python
-    script:
-      - segger --help
+test:
+  imports:
+    - segger
+  commands:
+    - pip check
+    - segger --help
+  requires:
+    - pip
+    - python
 
 about:
+  home: https://github.com/dpeerlab/segger
   summary: Segmentation of spatial transcriptomics data
   license: MIT
   license_file: LICENSE
-  homepage: https://github.com/dpeerlab/segger
-  documentation: https://segger-segmentation.readthedocs.io/en/latest/
+  doc_url: https://segger-segmentation.readthedocs.io/en/latest/
 
 extra:
   recipe-maintainers:
