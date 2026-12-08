@@ -1,14 +1,6 @@
-# DRAFT: CLI recipe for HyPhy 3 — single output `hyphy3`.
-#
-# The Python API (nanobind `_hyphy3` module + `hyphy3` wrapper) ships in a
-# separate `python-hyphy3` recipe (follow-up PR). Keeping `python` out of
-# this recipe's host requirements collapses the build to ONE variant per
-# platform: with python in host, conda-build re-ran build.sh once per
-# python version (~4x the full C++ compile — the dominant CI cost).
-#
-# NOTE: upstream tags are `v0.0.x` while CMake declares
-#   project(hyphy3 VERSION 3.0.0). The conda package version tracks the
-#   release tag, not the CMake project version.
+# CLI-only package: the nanobind Python API ships separately as
+# python-hyphy3, so this recipe compiles once per platform instead of
+# once per python variant.
 
 {% set name = "hyphy3" %}
 {% set version = "0.0.3" %}
@@ -21,61 +13,50 @@ package:
 source:
   - url: https://github.com/veg/hyphy-3/archive/refs/tags/v{{ version }}.tar.gz
     sha256: {{ sha256 }}
-  # Eigen is pulled by CMake FetchContent; declare it here instead so the
-  # build needs no network. build.sh points FETCHCONTENT_SOURCE_DIR_EIGEN3
-  # at this tree.
-  - url: https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
-    sha256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
-    folder: eigen-src
 
 build:
   number: 0
   run_exports:
-    # 0.x upstream: minor bumps may break compat, so pin to x.x
-    - {{ pin_subpackage("hyphy3", max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x.x.x") }}
 
 requirements:
   build:
     - ninja
     - cmake
-    # Upstream CMake auto-detects ccache as a compiler launcher; kept for
-    # linux so re-runs within a job reuse objects. macOS is excluded: ccache
-    # aborts there at the first TU with `not an absolute path: "UNKNOWN"` —
-    # the bad value reaches ccache's path-verified config through some
-    # conf/env source on the bioconda image that could not be identified or
-    # reproduced (ccache 4.x does not probe xcodebuild/xcrun).
-    - ccache  # [linux]
     - {{ compiler("cxx") }}
     - {{ stdlib("c") }}
   host:
+    # headers-only; build.sh points upstream's FetchContent at it
+    - eigen
     - llvm-openmp  # [osx]
     - libgomp      # [linux]
   run:
-    - llvm-openmp  # [osx]
     - libgomp      # [linux]
 
 test:
   commands:
-    - hyphy3  # no args prints usage and exits 0
-    - test -x ${PREFIX}/bin/hyphy3-fel
-    - test -x ${PREFIX}/bin/hyphy3-meme
-    - test -x ${PREFIX}/bin/hyphy3-busted
-    - test -x ${PREFIX}/bin/hyphy3-absrel
-    - test -x ${PREFIX}/bin/hyphy3-relax
-    - test -x ${PREFIX}/bin/hyphy3-fubar
-    - test -x ${PREFIX}/bin/hyphy3-prime
-    - test -x ${PREFIX}/bin/hyphy3-forecast
-    - test -x ${PREFIX}/bin/hyphy3-gard
-    - test -x ${PREFIX}/bin/hyphy3-slac
-    - test -x ${PREFIX}/bin/hyphy3-dfel
-    - test -x ${PREFIX}/bin/hyphy3-contrast-fel
-    - test -x ${PREFIX}/bin/hyphy3-mss
-    - test -x ${PREFIX}/bin/hyphy3-ohmic
-    - test -x ${PREFIX}/bin/hyphy3-tree
-    - test -x ${PREFIX}/bin/hyphy3-joint-align
-    - test -x ${PREFIX}/bin/hyphy3-characterize
-    - test -x ${PREFIX}/bin/hyphy3-walrus
-    - test -x ${PREFIX}/bin/hyphy3-expcm
+    # every hyphy3-* name is a symlink to the driver; --help exercises
+    # symlink -> argv[0] dispatch -> exit 0
+    - hyphy3 --help
+    - hyphy3-fel --help
+    - hyphy3-meme --help
+    - hyphy3-busted --help
+    - hyphy3-absrel --help
+    - hyphy3-relax --help
+    - hyphy3-fubar --help
+    - hyphy3-prime --help
+    - hyphy3-forecast --help
+    - hyphy3-gard --help
+    - hyphy3-slac --help
+    - hyphy3-dfel --help
+    - hyphy3-contrast-fel --help
+    - hyphy3-mss --help
+    - hyphy3-ohmic --help
+    - hyphy3-tree --help
+    - hyphy3-joint-align --help
+    - hyphy3-characterize --help
+    - hyphy3-walrus --help
+    - hyphy3-expcm --help
 
 about:
   home: "https://hyphy.org"
@@ -97,6 +78,8 @@ about:
   doc_url: "https://hyphy.org"
 
 extra:
+  recipe-maintainers:
+    - d-callan
   additional-platforms:
     - linux-aarch64
     - osx-arm64
