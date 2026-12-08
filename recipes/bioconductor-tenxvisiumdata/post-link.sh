@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tenxvisiumdata-1.18.0"
+installBiocDataPackage.sh "tenxvisiumdata-1.22.0"

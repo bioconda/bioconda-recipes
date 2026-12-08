@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "spqndata-1.22.0"
+installBiocDataPackage.sh "spqndata-1.26.0"

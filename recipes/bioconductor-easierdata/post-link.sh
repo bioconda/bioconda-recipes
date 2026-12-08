@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "easierdata-1.16.0"
+installBiocDataPackage.sh "easierdata-1.20.0"

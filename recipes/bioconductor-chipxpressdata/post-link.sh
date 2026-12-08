@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "chipxpressdata-1.48.0"
+installBiocDataPackage.sh "chipxpressdata-1.52.0"

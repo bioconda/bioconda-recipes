@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "metamsdata-1.46.0"
+installBiocDataPackage.sh "metamsdata-1.50.0"

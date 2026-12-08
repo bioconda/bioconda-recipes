@@ -1,29 +1,33 @@
-{% set version = "1.2.0" %}
+{% set version = "1.6.0" %}
 {% set name = "RbowtieCuda" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
   version: '{{ version }}'
+
 source:
   url:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
-  md5: d5810006727977aa74b93c7035f261df
+  md5: 0ab7a4380eab9f7377b34173e9828649
+
 build:
   number: 0
   rpaths:
     - lib/R/lib/
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-rbowtiecuda", max_pin="x.x") }}'
+
 # Suggests: knitr, rmarkdown, RUnit, BiocGenerics
 # SystemRequirements: C++20, GNU make, cmake, CUDA Toolkit(>=10), MSVC, libthrust-dev, libcub-dev, gcc, g++
 requirements:
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - automake
     - make
   host:
@@ -34,9 +38,11 @@ requirements:
     - liblzma-devel
   run:
     - r-base
+
 test:
   commands:
     - $R -e "library('{{ name }}')"
+
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: BSD_3_clause + file LICENSE

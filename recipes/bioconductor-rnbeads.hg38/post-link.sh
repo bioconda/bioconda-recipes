@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "rnbeads.hg38-1.42.1"
+installBiocDataPackage.sh "rnbeads.hg38-1.46.0"

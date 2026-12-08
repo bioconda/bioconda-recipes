@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "zebrafishrnaseq-1.30.0"
+installBiocDataPackage.sh "zebrafishrnaseq-1.34.0"

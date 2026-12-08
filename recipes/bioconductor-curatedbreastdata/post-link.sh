@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedbreastdata-2.38.0"
+installBiocDataPackage.sh "curatedbreastdata-2.42.0"

@@ -1,6 +1,6 @@
-{% set version = "1.28.0" %}
+{% set version = "2.0.0" %}
 {% set name = "levi" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -12,7 +12,7 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name }}/bioconductor-{{ name }}_{{ version }}_src_all.tar.gz
-  md5: 74d8db9331c8cdce37ab042625ba064d
+  md5: 7d60d823fcd02f03dc6ac436d024beb0
 
 build:
   number: 0
@@ -21,31 +21,30 @@ build:
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-levi", max_pin="x.x") }}'
 
-# Suggests: rmarkdown, BiocStyle
+# Suggests: testthat, BiocStyle, knitr, rmarkdown, DT (>= 0.4), shinydashboard (>= 0.7.0), shinyjs (>= 1.0), plotly (>= 4.9.0), ggrepel, patchwork, cowplot, gridExtra, htmlwidgets, magick, reticulate, Biobase, DESeq2, Seurat, SingleCellExperiment, S4Vectors, clusterProfiler, org.Hs.eg.db, STRINGdb
 requirements:
 
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - make
 
   host:
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-edger >=5.0.0,<5.1.0
+    - bioconductor-limma >=4.0.0,<4.1.0
+    - bioconductor-matrixgenerics >=1.26.0,<1.27.0
+    - bioconductor-summarizedexperiment >=1.44.0,<1.45.0
     - r-base
-    - r-colorspace >=1.3-2
     - r-dplyr >=0.7.4
-    - r-dt >=0.4
     - r-ggplot2 >=2.2.1
-    - r-httr >=1.3.1
     - r-igraph >=1.2.1
-    - r-knitr
-    - r-rcolorbrewer >=1.1-2
+    - r-matrix
     - r-rcpp >=0.12.18
     - r-reshape2 >=1.4.3
-    - r-rmarkdown
     - r-shiny >=1.0.5
-    - r-shinydashboard >=0.7.0
-    - r-shinyjs >=1.0
-    - r-testthat
+    - r-withr
     - r-xml2 >=1.2.0
     - libblas
     - liblapack
@@ -53,22 +52,20 @@ requirements:
     - liblzma-devel
 
   run:
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-edger >=5.0.0,<5.1.0
+    - bioconductor-limma >=4.0.0,<4.1.0
+    - bioconductor-matrixgenerics >=1.26.0,<1.27.0
+    - bioconductor-summarizedexperiment >=1.44.0,<1.45.0
     - r-base
-    - r-colorspace >=1.3-2
     - r-dplyr >=0.7.4
-    - r-dt >=0.4
     - r-ggplot2 >=2.2.1
-    - r-httr >=1.3.1
     - r-igraph >=1.2.1
-    - r-knitr
-    - r-rcolorbrewer >=1.1-2
+    - r-matrix
     - r-rcpp >=0.12.18
     - r-reshape2 >=1.4.3
-    - r-rmarkdown
     - r-shiny >=1.0.5
-    - r-shinydashboard >=0.7.0
-    - r-shinyjs >=1.0
-    - r-testthat
+    - r-withr
     - r-xml2 >=1.2.0
 
 test:
@@ -78,7 +75,7 @@ test:
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL (>= 2)
-  summary: Landscape Expression Visualization Interface
-  description: The tool integrates data from biological networks with transcriptomes, displaying a heatmap with surface curves to evidence the altered regions.
+  summary: Landscape Expression Visualization and Network Inference
+  description: 'Projects gene expression onto the plane of a biological network and draws it as a landscape: a Gaussian-kernel weighted surface on an absolute scale where 0.5 means no change. Regions of the landscape are tested by permutation, either conditional on the network and layout (node-label shuffling, maximum regional mass) or against biological replication (sample-label permutation, with blocking). Graph-native tests complement the landscape: threshold-free cluster enhancement on network components, Moran and Getis-Ord autocorrelation, Laplacian smoothness, Freedman-Lane residual permutation with covariates and degree-preserving rewiring nulls. Pseudobulk workflows for single-cell RNA-seq permute donors rather than cells. Adapters read DESeq2, edgeR, limma and Seurat results, SummarizedExperiment objects and STRING networks. A Shiny interface covers the interactive visualization.'
   license_file: '{{ environ["PREFIX"] }}/lib/R/share/licenses/GPL-3'
 

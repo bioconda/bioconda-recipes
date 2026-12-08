@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "hapmapsnp5-1.52.0"
+installBiocDataPackage.sh "hapmapsnp5-1.56.0"

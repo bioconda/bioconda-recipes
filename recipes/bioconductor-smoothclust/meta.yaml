@@ -1,17 +1,19 @@
-{% set version = "1.6.0" %}
+{% set version = "1.10.0" %}
 {% set name = "smoothclust" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
   version: '{{ version }}'
+
 source:
   url:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name }}/bioconductor-{{ name }}_{{ version }}_src_all.tar.gz
-  md5: 78350707e08a122ba63a4de9505b0873
+  md5: 2154dbb1ef5a48c0d7462db697d5ebe2
+
 build:
   number: 0
   rpaths:
@@ -19,27 +21,32 @@ build:
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-smoothclust", max_pin="x.x") }}'
   noarch: generic
-# Suggests: BiocStyle, knitr, STexampleData, scuttle, scran, scater, ggspavis, testthat
+
+# Suggests: BiocStyle, knitr, STexampleData, scran, scater, ggspavis, testthat
 requirements:
   host:
-    - bioconductor-biocneighbors >=2.4.0,<2.5.0
-    - bioconductor-spatialexperiment >=1.20.0,<1.21.0
-    - bioconductor-summarizedexperiment >=1.40.0,<1.41.0
+    - bioconductor-biocneighbors >=2.8.0,<2.9.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spatialexperiment >=1.24.0,<1.25.0
+    - bioconductor-summarizedexperiment >=1.44.0,<1.45.0
     - r-base
     - r-matrix
   run:
-    - bioconductor-biocneighbors >=2.4.0,<2.5.0
-    - bioconductor-spatialexperiment >=1.20.0,<1.21.0
-    - bioconductor-summarizedexperiment >=1.40.0,<1.41.0
+    - bioconductor-biocneighbors >=2.8.0,<2.9.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spatialexperiment >=1.24.0,<1.25.0
+    - bioconductor-summarizedexperiment >=1.44.0,<1.45.0
     - r-base
     - r-matrix
+
 test:
   commands:
     - $R -e "library('{{ name }}')"
+
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: MIT + file LICENSE
   summary: smoothclust
-  description: Method for identification of spatial domains and spatially-aware clustering in spatial transcriptomics data. The method generates spatial domains with smooth boundaries by smoothing gene expression profiles across neighboring spatial locations, followed by unsupervised clustering. Spatial domains consisting of consistent mixtures of cell types may then be further investigated by applying cell type compositional analyses or differential analyses.
+  description: Tools for spatial domain analysis in spatial transcriptomics data. Includes spatial smoothing of gene expression profiles for downstream clustering and a boundary density (BD) metric for summarizing spatial domain organization. The smoothing function returns processed expression values for subsequent clustering. BD requires only spatial coordinates and categorical labels, and provides local and sample-level summaries of label transitions.
   license_file: LICENSE
 

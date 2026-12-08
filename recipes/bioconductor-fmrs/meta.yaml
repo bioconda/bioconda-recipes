@@ -1,27 +1,31 @@
-{% set version = "1.20.0" %}
+{% set version = "1.24.0" %}
 {% set name = "fmrs" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
   version: '{{ version }}'
+
 source:
   url:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name }}/bioconductor-{{ name }}_{{ version }}_src_all.tar.gz
-  md5: 8f3867cc9b54ab80e3ad14fff604985e
+  md5: ce0249e3c2f12843423e0df83a7b4a74
+
 build:
   number: 0
   rpaths:
     - lib/R/lib/
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-fmrs", max_pin="x.x") }}'
+
 # Suggests: BiocGenerics, testthat, knitr, utils
 requirements:
   build:
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
     - make
   host:
     - r-base
@@ -33,9 +37,11 @@ requirements:
   run:
     - r-base
     - r-survival
+
 test:
   commands:
     - $R -e "library('{{ name }}')"
+
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL-3

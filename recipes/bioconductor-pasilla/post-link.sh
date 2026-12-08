@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "pasilla-1.38.0"
+installBiocDataPackage.sh "pasilla-1.42.0"

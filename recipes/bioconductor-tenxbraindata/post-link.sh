@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tenxbraindata-1.30.0"
+installBiocDataPackage.sh "tenxbraindata-1.33.0"

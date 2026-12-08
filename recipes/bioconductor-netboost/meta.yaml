@@ -1,6 +1,6 @@
-{% set version = "2.18.1" %}
+{% set version = "2.22.0" %}
 {% set name = "netboost" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -12,7 +12,7 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name }}/bioconductor-{{ name }}_{{ version }}_src_all.tar.gz
-  md5: 44c583290a9a848b8622782fe46bdcc2
+  md5: 513e2191b25116da3dcb62d2ecd12175
 
 build:
   number: 0
@@ -22,19 +22,17 @@ build:
   run_exports: '{{ pin_subpackage("bioconductor-netboost", max_pin="x.x") }}'
 
 # Suggests: knitr, rmarkdown, BiocStyle
-# SystemRequirements: GNU make, Bash, Perl, Gzip
 requirements:
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
-    - automake
+    - {{ stdlib('c') }}
     - make
   host:
-    - bioconductor-impute >=1.84.0,<1.85.0
+    - bioconductor-impute >=1.88.0,<1.89.0
     - r-base
     - r-colorspace
     - r-dynamictreecut
-    - r-r.utils
     - r-rcpp
     - r-rcppparallel
     - r-wgcna
@@ -43,11 +41,10 @@ requirements:
     - zlib
     - liblzma-devel
   run:
-    - bioconductor-impute >=1.84.0,<1.85.0
+    - bioconductor-impute >=1.88.0,<1.89.0
     - r-base
     - r-colorspace
     - r-dynamictreecut
-    - r-r.utils
     - r-rcpp
     - r-rcppparallel
     - r-wgcna
@@ -60,6 +57,6 @@ about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL-3
   summary: Network Analysis Supported by Boosting
-  description: Boosting supported network analysis for high-dimensional omics applications.
+  description: Boosting-supported network analysis for high-dimensional omics data, implementing a three-step dimension reduction technique. A filter combined with the topological overlap measure first identifies the essential edges of the feature network, sparse hierarchical clustering then groups the selected features into modules, and each module is finally summarised by its first principal components. Subsequent analyses are carried out on these low-dimensional module signals instead of the original data, which makes the method well suited to epigenetics, metabolomics, transcriptomics, and other omics studies. The method is described in Schlosser et al. (2021) <doi:10.1109/TCBB.2020.2983010>.
   license_file: '{{ environ["PREFIX"] }}/lib/R/share/licenses/GPL-3'
 

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "muscdata-1.24.0"
+installBiocDataPackage.sh "muscdata-1.28.0"

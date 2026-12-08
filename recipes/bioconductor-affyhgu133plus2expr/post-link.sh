@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "affyhgu133plus2expr-1.44.0"
+installBiocDataPackage.sh "affyhgu133plus2expr-1.48.0"

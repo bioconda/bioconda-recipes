@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "biotmledata-1.34.0"
+installBiocDataPackage.sh "biotmledata-1.38.0"

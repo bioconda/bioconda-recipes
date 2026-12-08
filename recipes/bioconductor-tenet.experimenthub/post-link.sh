@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tenet.experimenthub-1.2.0"
+installBiocDataPackage.sh "tenet.experimenthub-1.6.0"

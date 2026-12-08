@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "dexmadata-1.18.0"
+installBiocDataPackage.sh "dexmadata-1.22.0"

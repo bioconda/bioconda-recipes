@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedovariandata-1.48.0"
+installBiocDataPackage.sh "curatedovariandata-1.52.0"

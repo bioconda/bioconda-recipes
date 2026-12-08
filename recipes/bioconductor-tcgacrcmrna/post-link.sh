@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tcgacrcmrna-1.30.0"
+installBiocDataPackage.sh "tcgacrcmrna-1.34.0"
