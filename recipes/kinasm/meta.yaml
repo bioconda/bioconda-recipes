@@ -1,20 +1,19 @@
 {% set name = "kinasm" %}
-{% set version = "0.2_r57" %}
-{% set upstream_version = version | replace("_", "-") %}
+{% set version = "0.2.57" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://github.com/hchenglab-bioinfo/kinasm/releases/download/v{{ upstream_version }}/kinasm-v{{ upstream_version }}-src.tar.gz
-  sha256: 01d61f92a4be85158b517e3f3ec9670dc0ff09c928b10086bfd3f55d0aaa7589
+  url: https://github.com/hchenglab-bioinfo/kinasm/releases/download/v{{ version }}/kinasm-v{{ version }}-src.tar.gz
+  sha256: 2153fe6a7e24bb22379d4f95378e662ad659876bf69ef2516d7ebc9c49743110
 
 build:
   number: 0
   skip: true  # [not (linux and x86_64)]
   run_exports:
-    - {{ pin_subpackage(name, max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
   script: |
     set -euo pipefail
     export KINASM_JOBS=1
@@ -40,7 +39,7 @@ requirements:
 test:
   commands:
     - export LC_ALL=C
-    - kinasm -v | grep -Fx '{{ upstream_version }}'
+    - kinasm -v | grep -Fx '{{ version }}'
     - printf 'H\tVN:Z:1.0\nS\tn1\tACGT\n' > tiny.gfa
     - printf '>n1\nACGT\n' > expected.fa
     - kinasm gfa2fa -g tiny.gfa -t 1 -o plain.fa
@@ -66,5 +65,3 @@ about:
 extra:
   recipe-maintainers:
     - duzezhen
-  autobump:
-    enable: false
