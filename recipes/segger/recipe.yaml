@@ -1,0 +1,79 @@
+schema_version: 1
+
+context:
+  version: "1.0.0"
+
+package:
+  name: segger
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/s/segger/segger-${{ version }}.tar.gz
+  sha256: d242acc9ee4b5ec9968c1e8b3084b264c668c9c8ddd9b5c3eb4fd86b642c8253
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv
+  python:
+    entry_points:
+      - segger = segger.cli.main:app
+
+requirements:
+  host:
+    - python >=3.13,<3.14
+    - hatchling >=1.27
+    - pip
+  run:
+    - python >=3.13,<3.14
+    - anndata
+    - cyclopts
+    - fastquadtree
+    - geopandas
+    - imagecodecs
+    - numba
+    - numpy
+    - opencv
+    - pandas
+    - polars
+    - pyarrow
+    - scanpy >=1.13
+    - scipy
+    - shapely
+    - scikit-image
+    - scikit-learn
+    - tifffile
+    - tqdm
+    - pytorch ==2.14
+    - torchvision
+    - lightning
+    - pytorch_geometric
+    - cuspa-cu13
+    - cudf-cu13 >=26
+    - cuml-cu13 >=26
+    - cugraph-cu13 >=26
+    - cupy-cuda13x
+    - rmm-cu13 >=26
+
+tests:
+  - python:
+      imports:
+        - segger
+      pip_check: true
+  - requirements:
+      run:
+        - pip
+        - python
+    script:
+      - segger --help
+
+about:
+  summary: Segmentation of spatial transcriptomics data
+  license: MIT
+  license_file: LICENSE
+  homepage: https://github.com/dpeerlab/segger
+  documentation: https://segger-segmentation.readthedocs.io/en/latest/
+
+extra:
+  recipe-maintainers:
+    - nilchia
