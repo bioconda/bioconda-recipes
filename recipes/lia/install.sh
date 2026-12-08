@@ -8,7 +8,7 @@ install -d "$PREFIX/bin" "$workers"
 install -m 0644 "$kernel_dir/lia" "$app_dir/lia"
 cp -R "$kernel_dir/lib" "$kernel_dir/core/licenses" "$app_dir/"
 cp -R "$kernel_dir/runtime/auto-model" "$app_dir/runtime/"
-cp -p "$SRC_DIR"/runtime/linux-x64/* "$workers/"
+cp -p "$kernel_dir"/runtime/linux-x64/* "$workers/"
 
 "$BUILD_PREFIX/bin/python" - "$workers" <<'PY'
 import hashlib
