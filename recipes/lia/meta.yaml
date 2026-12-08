@@ -1,0 +1,61 @@
+{% set version = "1.0.0" %}
+
+package:
+  name: lia
+  version: {{ version }}
+
+source:
+  url: https://github.com/RunshengShang/LIA/archive/631b4b84ddaaf0ec8716e1125726c5c9ae0327c2.tar.gz
+  sha256: 7ef901a4e70890ada2eb9119b051841eb36acef6fd9d91d4af9a1e020153fc38
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage("lia", max_pin="x") }}
+  skip: true  # [not linux64]
+  # The install script sets relative RUNPATHs before hashing the native workers.
+  binary_relocation: false
+  detect_binary_files_with_prefix: false
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - patchelf
+    - python
+  host:
+    - libboost-headers
+    - liblzma-devel
+    - openssl
+    - zlib
+    - zstd
+  run:
+    - liblzma
+    - libzlib
+    - openssl
+    - python >=3.9
+    - zstd
+
+test:
+  source_files:
+    - kernel/example/query.fa
+    - kernel/example/target.fa
+  commands:
+    - lia --version | grep -Fx LIA{{ version }}
+    - lia --query kernel/example/query.fa --target kernel/example/target.fa --output test-result --search-mode Auto --output-format paf --downstream-analysis --threads 2
+    - test -s test-result/q1_t1.paf
+    - test -s test-result/downstream/primary.chain
+
+about:
+  home: https://github.com/RunshengShang/LIA
+  dev_url: https://github.com/RunshengShang/LIA
+  license: GPL-3.0-only
+  license_file:
+    - LICENSE
+    - kernel/core/licenses/miniprot-LICENSE.txt
+  summary: Comparative genome alignment and chain projection
+
+extra:
+  recipe-maintainers:
+    - RunshengShang
