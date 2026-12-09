@@ -1,0 +1,53 @@
+{% set name = "vecme" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "6c68c56c8842eb36dfa50b999df8a7b9ffca50a74450f5bbb4725f7934872cb8" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/sbhattlab/vecme/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  skip: True  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+    - libgomp
+    - cuda-nvcc
+    - cuda-version >=12.8,<13
+  host:
+    - cxxopts
+    - cuda-cudart-dev
+    - cuda-version >=12.8,<13
+  run:
+    - cuda-cudart
+
+test:
+  commands:
+    - vecme --version | grep -qF "{{ version }}"
+    - vecme --help > /dev/null
+
+about:
+  home: https://github.com/sbhattlab/vecme
+  license: LGPL-3.0-only
+  license_family: LGPL
+  license_file: LICENSE
+  summary: "Balanced minimum evolution trees for up to millions of DNA sequences, on GPUs or CPU cores."
+  dev_url: https://github.com/sbhattlab/vecme
+  doc_url: https://github.com/sbhattlab/vecme/tree/main/docs
+
+extra:
+  recipe-maintainers:
+    - Neclow
+    - bhattsamir
