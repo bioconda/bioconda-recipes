@@ -1,5 +1,5 @@
 {% set name = "evehap" %}
-{% set version = "0.1.1" %}
+{% set version = "1.0.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: f02a2c13a4dee6de11392dd2a3d7c2021872e76565706fae1a2b5151c178445b
+  sha256: 7c9b21366b3ec0d3915b26674a4201960e4d98d29e58a4483806198bd845aaca
 
 build:
   noarch: python
@@ -16,16 +16,16 @@ build:
   entry_points:
     - evehap = evehap.cli:main
   run_exports:
-    - {{ pin_subpackage(name, max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - python >=3.8
+    - python >=3.11
     - pip
-    - setuptools >=61.0
+    - setuptools >=77
   run:
-    - python >=3.8
-    - click >=8.0
+    - python >=3.11
+    - click >=8.2
     - pysam >=0.21.0
     - biopython >=1.80
 
@@ -35,19 +35,27 @@ test:
   commands:
     - evehap --help
     - evehap version
+    - test "$(evehap --version)" = "evehap, version {{ version }}"
+    # One real classification: the rCRS the package ships is H2a2a1, called with full coverage
+    - evehap classify "$(python -c "import evehap, pathlib; print(pathlib.Path(evehap.__file__).parent / 'data' / 'reference' / 'rCRS.fasta')")" --tree-type rcrs -q --output-format json > rcrs.json
+    - python -c "import json; (row,) = json.load(open('rcrs.json')); assert row['haplogroup'] == 'H2a2a1' and row['quality'] == 'high', row"
 
 about:
   home: https://github.com/trianglegrrl/eveHap
-  license: PolyForm-Noncommercial-1.0.0
-  license_file: LICENSE
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - evehap/data/NOTICE
   summary: Universal mtDNA haplogroup classifier for ancient and modern DNA
   description: |
     eveHap is a universal mtDNA (mitochondrial DNA) haplogroup classifier.
-    It classifies ancient and modern DNA samples against phylogenetic haplogroup
-    references, supporting multiple input formats (BAM, VCF, FASTA, HSD, microarray)
-    and providing both high-coverage (Kulczynski scoring) and low-coverage
-    (tree traversal) classification methods.
+    It classifies ancient and modern DNA samples against the Phylotree haplogroup
+    tree (rCRS and RSRS rooted, bundled), from BAM, CRAM, VCF, FASTA, HSD and
+    consumer microarray input, with scoring that copes with low coverage and
+    ancient DNA damage. The bundled data's upstream licences are in evehap/data/NOTICE.
   dev_url: https://github.com/trianglegrrl/eveHap
+  doc_url: https://github.com/trianglegrrl/eveHap#readme
 
 extra:
   recipe-maintainers:
