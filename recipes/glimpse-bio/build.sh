@@ -1,27 +1,22 @@
 #!/bin/bash
+set -euxo pipefail
 
-export COMMIT_VERS="${PKG_VERSION}"
-export COMMIT_DATE="$(date -Idate -u)"
+# common.mk builds CXXFLAG itself (C++17, -O3, AVX2/FMA for phase on x86_64, the
+# commit defines), and setting CXXFLAG on the command line would replace all of
+# it, so conda's compiler flags are passed in CXX instead.
+make -j"${CPU_COUNT}" system \
+    CXX="${CXX} ${CXXFLAGS}" \
+    LDFLAG="${LDFLAGS}" \
+    HTSLIB_INC="${PREFIX}/include" \
+    HTSLIB_LIB="-lhts" \
+    BOOST_INC="${PREFIX}/include" \
+    BOOST_LIB_IO="-lboost_iostreams" \
+    BOOST_LIB_PO="-lboost_program_options" \
+    BOOST_LIB_SE="-lboost_serialization" \
+    DYN_LIBS="-lz -pthread" \
+    COMMIT_VERS="${PKG_VERSION}" \
+    COMMIT_DATE="$(date -u +%Y-%m-%d)"
 
-for subdir in chunk concordance split_reference phase ligate
-
-do
-    pushd $subdir
-    # Build the binaries
-    make \
-        -j 4 \
-        DYN_LIBS="-lz -lpthread -lbz2 -llzma -lcurl -lhts -ldeflate -lm" \
-        CXX="$CXX -std=c++17" \
-        CXXFLAG="$CXXFLAGS ${PREFIX} -D__COMMIT_ID__='\"${COMMIT_VERS}\"' -D__COMMIT_DATE__='\"${COMMIT_DATE}\"' -Wno-ignored-attributes -O3 -mavx2 -mfma" \
-        LDFLAG="$LDFLAGS" \
-        HTSLIB_INC="$PREFIX" \
-        HTSLIB_LIB="-lhts" \
-        BOOST_INC="/usr/include"\
-        BOOST_LIB_IO="-lboost_iostreams" \
-        BOOST_LIB_PO="-lboost_program_options" \
-        BOOST_LIB_SE="-lboost_serialization" \
-    ;
-    # Install the binaries
-    install "bin/GLIMPSE2_${subdir}" "${PREFIX}/bin"
-    popd
+for tool in chunk concordance inspect ligate phase split_reference; do
+    install -v -m 0755 "${tool}/bin/GLIMPSE2_${tool}" "${PREFIX}/bin"
 done
