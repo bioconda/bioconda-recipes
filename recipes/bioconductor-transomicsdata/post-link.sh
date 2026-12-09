@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "transomicsdata-1.6.0"
+installBiocDataPackage.sh "transomicsdata-1.10.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "dmrcatedata-2.28.0"
+installBiocDataPackage.sh "dmrcatedata-2.32.0"

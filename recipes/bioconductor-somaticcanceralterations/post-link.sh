@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "somaticcanceralterations-1.46.0"
+installBiocDataPackage.sh "somaticcanceralterations-1.50.0"

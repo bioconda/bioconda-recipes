@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedadipoarray-1.22.0"
+installBiocDataPackage.sh "curatedadipoarray-1.26.0"

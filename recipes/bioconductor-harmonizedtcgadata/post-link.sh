@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "harmonizedtcgadata-1.32.0"
+installBiocDataPackage.sh "harmonizedtcgadata-1.36.0"

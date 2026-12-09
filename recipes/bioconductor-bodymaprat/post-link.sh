@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "bodymaprat-1.26.0"
+installBiocDataPackage.sh "bodymaprat-1.30.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedtcgadata-1.32.1"
+installBiocDataPackage.sh "curatedtcgadata-1.36.0"

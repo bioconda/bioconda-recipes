@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "ptairdata-1.18.0"
+installBiocDataPackage.sh "ptairdata-1.22.0"

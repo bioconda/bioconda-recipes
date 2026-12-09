@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "keggandmetacoredzpathwaysgeo-1.30.0"
+installBiocDataPackage.sh "keggandmetacoredzpathwaysgeo-1.34.0"

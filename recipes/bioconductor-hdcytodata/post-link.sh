@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "hdcytodata-1.30.0"
+installBiocDataPackage.sh "hdcytodata-1.34.0"

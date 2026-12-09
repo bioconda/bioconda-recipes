@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "vectrapolarisdata-1.14.0"
+installBiocDataPackage.sh "vectrapolarisdata-1.18.0"

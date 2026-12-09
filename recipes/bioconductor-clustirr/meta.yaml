@@ -1,6 +1,6 @@
-{% set version = "1.8.0" %}
+{% set version = "1.12.0" %}
 {% set name = "ClustIRR" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -12,7 +12,7 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
-  md5: a813ad57e4542c52f377f34427cbd1e7
+  md5: a9916c92a082aa36648d6e3188d20572
 
 build:
   number: 0
@@ -21,27 +21,30 @@ build:
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-clustirr", max_pin="x.x") }}'
 
-# Suggests: BiocStyle, knitr, testthat, ggplot2, ggrepel, patchwork
-# SystemRequirements: GNU make
+# Suggests: BiocStyle, knitr, testthat, ggrepel, patchwork, htmlwidgets
+# SystemRequirements: GNU make, ncbi-blast+
 requirements:
 
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - automake
     - make
 
   host:
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - bioconductor-msa >=1.46.0,<1.47.0
+    - bioconductor-rblast >=1.10.0,<1.11.0
     - r-base
     - r-bh >=1.66.0
-    - r-blaster
     - r-dplyr
-    - r-future
-    - r-future.apply
     - r-ggforce
     - r-ggplot2
+    - r-ggseqlogo
     - r-igraph
     - r-posterior
+    - r-radanalysis
     - r-rcpp >=0.12.0
     - r-rcppeigen >=0.3.3.3.0
     - r-rcppparallel >=5.0.1
@@ -59,16 +62,18 @@ requirements:
     - liblzma-devel
 
   run:
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - bioconductor-msa >=1.46.0,<1.47.0
+    - bioconductor-rblast >=1.10.0,<1.11.0
     - r-base
     - r-bh >=1.66.0
-    - r-blaster
     - r-dplyr
-    - r-future
-    - r-future.apply
     - r-ggforce
     - r-ggplot2
+    - r-ggseqlogo
     - r-igraph
     - r-posterior
+    - r-radanalysis
     - r-rcpp >=0.12.0
     - r-rcppeigen >=0.3.3.3.0
     - r-rcppparallel >=5.0.1
@@ -88,7 +93,7 @@ test:
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL-3 + file LICENSE
-  summary: Clustering of immune receptor repertoires
+  summary: Clustering of Immune Receptor Repertoires
   description: ClustIRR analyzes repertoires of B- and T-cell receptors. It starts by identifying communities of immune receptors with similar specificities, based on the sequences of their complementarity-determining regions (CDRs). Next, it employs a Bayesian probabilistic models to quantify differential community occupancy (DCO) between repertoires, allowing the identification of expanding or contracting communities in response to e.g. infection or cancer treatment.
   license_file: LICENSE
 

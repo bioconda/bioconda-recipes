@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tenxbusdata-1.24.0"
+installBiocDataPackage.sh "tenxbusdata-1.28.0"

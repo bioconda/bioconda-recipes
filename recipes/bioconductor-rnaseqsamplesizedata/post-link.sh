@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "rnaseqsamplesizedata-1.42.0"
+installBiocDataPackage.sh "rnaseqsamplesizedata-1.46.0"

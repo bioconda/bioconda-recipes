@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "optimalflowdata-1.22.0"
+installBiocDataPackage.sh "optimalflowdata-1.26.0"
