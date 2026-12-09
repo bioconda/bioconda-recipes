@@ -36,9 +36,11 @@ test:
     - evehap --help
     - evehap version
     - test "$(evehap --version)" = "evehap, version {{ version }}"
-    # One real classification: the rCRS the package ships is H2a2a1, called with full coverage
-    - evehap classify "$(python -c "import evehap, pathlib; print(pathlib.Path(evehap.__file__).parent / 'data' / 'reference' / 'rCRS.fasta')")" --tree-type rcrs -q --output-format json > rcrs.json
-    - python -c "import json; (row,) = json.load(open('rcrs.json')); assert row['haplogroup'] == 'H2a2a1' and row['quality'] == 'high', row"
+    # One real classification: the rCRS the package ships is H2a2a1, called with full coverage.
+    # No single quotes: the container test runs these inside bash -c '...'
+    - python -c "import evehap, pathlib; print(pathlib.Path(evehap.__file__).parent.joinpath(\"data\", \"reference\", \"rCRS.fasta\"))" > rcrs.path
+    - evehap classify "$(cat rcrs.path)" --tree-type rcrs -q --output-format json -o rcrs.json
+    - python -c "import json; (row,) = json.load(open(\"rcrs.json\")); assert row[\"haplogroup\"] == \"H2a2a1\", row; assert row[\"quality\"] == \"high\", row"
 
 about:
   home: https://github.com/trianglegrrl/eveHap
