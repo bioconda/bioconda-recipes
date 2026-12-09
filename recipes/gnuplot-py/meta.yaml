@@ -3,35 +3,40 @@ package:
   version: "1.8"
 
 source:
-  url: http://prdownloads.sourceforge.net/gnuplot-py/gnuplot-py-1.8.tar.gz
-  md5: abd6f571e7aec68ae7db90a5217cd5b1
+  url:
+    - https://prdownloads.sourceforge.net/gnuplot-py/gnuplot-py-1.8.tar.gz
+    - https://deb.debian.org/debian/pool/main/p/python-gnuplot/python-gnuplot_1.8.orig.tar.gz
+  sha256: ab339be7847d30a8acfd616f27b5021bfde0999b7bf2d68400fbe62c53106e21
 
 build:
-  number: 2
+  number: 3
   noarch: python
-  script:
-    - 2to3 -w utils.py test.py
-    - sed -i '20s/cStringIO/io/' PlotItems.py
-    - sed -i '22s/StringIO/io/' PlotItems.py
-    - sed -i "40a py_modules=['gp','gp_unix','Errors','PlotItems','utils','_Gnuplot','termdefs']," setup.py
-    - rm -f *.bak
-    - {{ PYTHON }} -m pip install . --no-build-isolation --no-deps --no-cache-dir --use-pep517 -vvv
   run_exports:
     - {{ pin_subpackage('gnuplot-py', max_pin="x") }}
 
 requirements:
   host:
-    - python <3.12
+    - python >=3.6,<3.12
     - pip
+    - setuptools
+    - wheel
     - numpy
   run:
-    - python <3.12
+    - python >=3.6,<3.12
     - numpy
     - gnuplot
 
 test:
   imports:
     - Gnuplot
+    - Gnuplot.funcutils
+  commands:
+    - >-
+      python -c "import Gnuplot; Gnuplot.GnuplotOpts.default_term = 'dumb';
+      plot = Gnuplot.Gnuplot(); plot(\"set output 'smoke.txt'\");
+      plot.title('Synthetic title');
+      plot.plot('x', Gnuplot.Data([0, 1], [1, 2], inline=True)); plot.close()"
+    - test -s smoke.txt
 
 about:
   home: "http://gnuplot-py.sourceforge.net"
