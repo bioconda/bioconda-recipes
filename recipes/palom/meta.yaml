@@ -1,0 +1,68 @@
+{% set name = "palom" %}
+{% set version = "2026.4.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 6d10c81211bfea439807da22ede142ec65bd44eef3495735ae7d5db428bd709b
+
+build:
+  noarch: python
+  number: 0
+  entry_points:
+    - palom-svs = palom.cli.svs:main
+    - palom-svs-helper = palom.cli.helper:main
+    - palom-align-he = palom.cli.align_he:main
+    - palom-pyramid = palom.cli.pyramid_tools:main
+    - palom-rgb-compress = palom.cli.compress_rgb_jpeg:main
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv"
+  run_exports:
+    - {{ pin_subpackage('palom', max_pin='x.x') }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - poetry-core >=2.0.0
+  run:
+    - python >=3.10
+    - scikit-image >=0.18,<0.20
+    - scikit-learn >=0.24
+    - opencv >=4.9
+    - zarr >=2.17,<3
+    - tifffile >=2021.10.12,<=2024.7.2
+    - imagecodecs >=2021.11.11
+    - matplotlib-base >=3.4.3
+    - tqdm >=4.62.3
+    - openslide-python >=1.3
+    - dask >=2021.10.0
+    - numpy <2
+    - yamale >=4,<5
+    - loguru >=0.5.3
+    - ome-types >=0.5
+    - pint >=0.21
+    - fire >=0.6.0
+
+test:
+  imports:
+    - palom
+    - palom.pyramid
+    - palom.reader
+  commands:
+    - palom-pyramid --help
+
+about:
+  home: https://github.com/labsyspharm/palom
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Piecewise alignment for layers of mosaics"
+  doc_url: https://pypi.org/project/palom/
+  dev_url: https://github.com/labsyspharm/palom
+
+extra:
+  recipe-maintainers:
+    - bgruening
