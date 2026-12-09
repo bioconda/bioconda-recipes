@@ -1,0 +1,56 @@
+{% set name = "insilicopcr" %}
+{% set version = "3.1.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # The release's ZIP without a runtime: insilicoPCR and its libraries; Java and BBTools come from conda.
+  url: https://github.com/duceppemo/insilicoPCR/releases/download/v{{ version }}/insilicoPCR-{{ version }}-linux-x64-no-runtime.zip
+  sha256: d0e75e91c8ab3502c69ec937e338057476742a29a79c12a1ab381574612f827e
+
+build:
+  number: 0
+  # The JavaFX libraries in the ZIP (the application's window) are those for Linux x64.
+  skip: True  # [not linux64]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - openjdk >=25
+    - bbmap >=40.04,<41
+
+test:
+  # run_test.sh: a genome with one product, as an assembly and as reads.
+  commands:
+    - insilicoPCR --version
+
+about:
+  home: https://github.com/duceppemo/insilicoPCR
+  dev_url: https://github.com/duceppemo/insilicoPCR
+  doc_url: https://github.com/duceppemo/insilicoPCR/wiki
+  license: GPL-3.0-or-later AND GPL-2.0-only WITH Classpath-exception-2.0 AND Apache-2.0
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - THIRD-PARTY-NOTICES.md
+    - third_party/OpenJFX/LICENSE
+    - third_party/OpenJFX/ASSEMBLY_EXCEPTION
+  summary: In silico PCR and qPCR of primer and probe assays on genome assemblies and raw sequencing reads.
+  description: |
+    insilicoPCR finds the products of PCR and qPCR assays (primer pairs, with or without
+    a probe) in genome assemblies (FASTA) and in raw Illumina reads (FASTQ, with BBTools).
+    It finds the primer and probe sites itself, and judges each by its melting temperature
+    on the template (Primer3's thermodynamic alignment). Every product is reported with its
+    size, site Tms and position, and every assay without a product with why. It runs
+    on the command line (insilicoPCR -i <input> -p <primers> -o <output>) or in a window
+    (insilicoPCR without arguments).
+
+extra:
+  recipe-maintainers:
+    - duceppemo
+  skip-lints:
+    # Not noarch: the JavaFX libraries it holds have native code for Linux x64 only.
+    - should_be_noarch_generic

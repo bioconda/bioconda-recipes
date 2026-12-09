@@ -1,0 +1,61 @@
+{% set version = "0.1.3" %}
+{% set name = "denovocall" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/duzezhen/denovocall/releases/download/v{{ version }}/denovocall-v{{ version }}-src.tar.gz
+  sha256: 129d0d5792cf30d679591f4449df275d67e2d8993113a367ed4fa0419aa24f2a
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -v
+  entry_points:
+    - denovocall = denovocall.cli:run
+    - denovocall-report = denovocall.report:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}.*
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - pysam
+    - python-edlib
+    - minimap2 >=2.27
+    - samtools >=1.16
+    - gzip
+
+test:
+  source_files:
+    - .github/bioconda/test_trio.sh
+    - .github/bioconda/check_workers.py
+  requires:
+    - python {{ python_min }}.*
+  imports:
+    - denovocall.cli
+    - denovocall.report
+  commands:
+    - denovocall -v | grep -Fx 'denovocall {{ version }}'
+    - python -c "from importlib.metadata import version; assert version('denovocall') == '{{ version }}'"
+    - denovocall-report --help
+    - minimap2 --version
+    - samtools --version
+    - gzip --version
+
+about:
+  home: https://github.com/duzezhen/denovocall
+  license: MIT
+  license_file: LICENSE
+  summary: Call small de novo variants in a trio using haplotype assemblies and long reads.
+
+extra:
+  recipe-maintainers:
+    - duzezhen
