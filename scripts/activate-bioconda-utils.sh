@@ -5,3 +5,8 @@ export PIXI_PROJECT_MANIFEST="$PWD/bioconda-utils/pixi.toml"
 bioconda_pixi_hook=$(pixi shell-hook --locked --shell bash) || return
 eval "$bioconda_pixi_hook"
 unset bioconda_pixi_hook
+
+# common.sh previously supplied this SDK default.
+if [[ "$(uname -s)" == Darwin ]]; then
+    export MACOSX_SDK_VERSION="${MACOSX_SDK_VERSION:-11.3}"
+fi
