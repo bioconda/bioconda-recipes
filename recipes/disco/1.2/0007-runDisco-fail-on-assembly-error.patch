@@ -1,0 +1,79 @@
+--- a/runDisco.sh
++++ b/runDisco.sh
+@@ -146,6 +146,11 @@
+ outSimplifyPrefix="${dataOutPath}/assembly/${outPrefix}"
+ 
+ logFile="${dataOutPath}/${outPrefix}.log"
++#Report a failed assembly step and stop, so that the run does not end with exit status 0 and no contigs
++fail() {
++   echo "ERROR: $1 failed. See ${logFile} for details." >&2
++   exit 1
++}
+ #Create edge file list
+ i=0
+ while [ $i -lt $numThreads ]
+@@ -186,10 +191,10 @@
+    exit 1
+ elif [ -z "$readFile1" ] && [ -z "$readFile2" ] && [ -z "$readFileS" ] ; then 
+    if [ "$constructGraph" = "Y" ] ; then
+-      ${exePath}/buildG -pe ${readFileP} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1
++      ${exePath}/buildG -pe ${readFileP} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1 || fail "Graph construction (buildG)"
+    fi
+    if [ "$simplifyGraph" = "Y" ] ; then
+-      ${exePath}/fullsimplify -fpi ${readFileP} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1
++      ${exePath}/fullsimplify -fpi ${readFileP} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1 || fail "Graph simplification (fullsimplify)"
+       `cat ${outSimplifyPrefix}_contigsFinal_*.fasta > ${outSimplifyPrefix}_contigsFinalCombined.fasta`
+       `cat ${outSimplifyPrefix}_scaffoldsFinal_*.fasta > ${outSimplifyPrefix}_scaffoldsFinalCombined.fasta`
+       `cp ${outSimplifyPrefix}_contigsFinalCombined.fasta ${dataOutPath}`
+@@ -197,10 +202,10 @@
+    fi
+ elif [ -z "$readFile1" ] && [ -z "$readFile2" ] && [ -z "$readFileP" ] ; then
+    if [ "$constructGraph" = "Y" ] ; then
+-      ${exePath}/buildG -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1
++      ${exePath}/buildG -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1 || fail "Graph construction (buildG)"
+    fi
+    if [ "$simplifyGraph" = "Y" ] ; then
+-      ${exePath}/fullsimplify -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1
++      ${exePath}/fullsimplify -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1 || fail "Graph simplification (fullsimplify)"
+       `cat ${outSimplifyPrefix}_contigsFinal_*.fasta > ${outSimplifyPrefix}_contigsFinalCombined.fasta`
+       `cat ${outSimplifyPrefix}_scaffoldsFinal_*.fasta > ${outSimplifyPrefix}_scaffoldsFinalCombined.fasta`
+       `cp ${outSimplifyPrefix}_contigsFinalCombined.fasta ${dataOutPath}`
+@@ -208,10 +213,10 @@
+    fi
+ elif [ -z "$readFileS" ] && [ -z "$readFileP" ] ; then
+    if [ "$constructGraph" = "Y" ] ; then
+-      ${exePath}/buildG -pe ${readFile1},${readFile2} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1
++      ${exePath}/buildG -pe ${readFile1},${readFile2} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1 || fail "Graph construction (buildG)"
+    fi
+    if [ "$simplifyGraph" = "Y" ] ; then
+-      ${exePath}/fullsimplify -fp ${readFile1},${readFile2} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1
++      ${exePath}/fullsimplify -fp ${readFile1},${readFile2} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1 || fail "Graph simplification (fullsimplify)"
+       `cat ${outSimplifyPrefix}_contigsFinal_*.fasta > ${outSimplifyPrefix}_contigsFinalCombined.fasta`
+       `cat ${outSimplifyPrefix}_scaffoldsFinal_*.fasta > ${outSimplifyPrefix}_scaffoldsFinalCombined.fasta`
+       `cp ${outSimplifyPrefix}_contigsFinalCombined.fasta ${dataOutPath}`
+@@ -219,10 +224,10 @@
+    fi
+ elif [ -z "$readFile1" ] && [ -z "$readFile2" ] ; then
+    if [ "$constructGraph" = "Y" ] ; then
+-      ${exePath}/buildG -pe ${readFileP} -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1
++      ${exePath}/buildG -pe ${readFileP} -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1 || fail "Graph construction (buildG)"
+    fi
+    if [ "$simplifyGraph" = "Y" ] ; then
+-      ${exePath}/fullsimplify -fpi ${readFileP} -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1
++      ${exePath}/fullsimplify -fpi ${readFileP} -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1 || fail "Graph simplification (fullsimplify)"
+       `cat ${outSimplifyPrefix}_contigsFinal_*.fasta > ${outSimplifyPrefix}_contigsFinalCombined.fasta`
+       `cat ${outSimplifyPrefix}_scaffoldsFinal_*.fasta > ${outSimplifyPrefix}_scaffoldsFinalCombined.fasta`
+       `cp ${outSimplifyPrefix}_contigsFinalCombined.fasta ${dataOutPath}`
+@@ -231,10 +236,10 @@
+ elif [ -z "$readFileP" ] ; then
+    if [ "$constructGraph" = "Y" ] ; then
+       
+-      ${exePath}/buildG -pe ${readFile1},${readFile2} -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1
++      ${exePath}/buildG -pe ${readFile1},${readFile2} -se ${readFileS} -f $outGraphPrefix -p ${asmParaFileP} -t ${numThreads} -m ${maxMem}  > ${logFile} 2>&1 || fail "Graph construction (buildG)"
+    fi
+    if [ "$simplifyGraph" = "Y" ] ; then
+-      ${exePath}/fullsimplify -fp ${readFile1},${readFile2} -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1
++      ${exePath}/fullsimplify -fp ${readFile1},${readFile2} -fs ${readFileS} -e ${edgeFiles} -crd ${containedReads} -simPth ${exePath} -p ${asmParaFileP} -p2 ${asmParaFileP2} -p3 ${asmParaFileP3} -o $outSimplifyPrefix -t ${numThreads} -log DEBUG4 >> ${logFile} 2>&1 || fail "Graph simplification (fullsimplify)"
+       `cat ${outSimplifyPrefix}_contigsFinal_*.fasta > ${outSimplifyPrefix}_contigsFinalCombined.fasta`
+       `cat ${outSimplifyPrefix}_scaffoldsFinal_*.fasta > ${outSimplifyPrefix}_scaffoldsFinalCombined.fasta`
+       `cp ${outSimplifyPrefix}_contigsFinalCombined.fasta ${dataOutPath}`
