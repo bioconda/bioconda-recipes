@@ -1,5 +1,5 @@
 {% set name = "spacca" %}
-{% set version = "0.1.2" %}
+{% set version = "0.1.4" %}
 
 package:
   name: {{ name }}
@@ -8,17 +8,21 @@ package:
 source:
   # GitHub release tarball (repo name keeps its original capitalisation)
   url: https://github.com/sebastian-gregoricchio/SPACCa/archive/refs/tags/{{ version }}.tar.gz
-  sha256: b129e3d206fc4b9431a76fe5124a7cda53ec33180f59e43ed4fffad469af8e15
+  sha256: 756c38a8b53627428a7088472ba791a95360ba1412869db0a7409f2b80634047
 
 build:
   number: 0
   # Pure Snakemake workflow (no compiled code) -> architecture independent
   noarch: generic
+  # Copy the workflow, its configuration templates and resources into $PREFIX/share/spacca
+  script: |
+    mkdir -p "${PREFIX}/share/{{ name }}"
+    cp -r workflow config resources "${PREFIX}/share/{{ name }}/"
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
-  # No host/build section is needed: build.sh only copies files into $PREFIX.
+  # No host/build section is needed: the build script only copies files into $PREFIX.
   run:
     # --- workflow engine -------------------------------------------------
     - snakemake-minimal >=7.24.0
@@ -40,7 +44,8 @@ requirements:
     - macs2
     - macs3
     # --- coverage / signal / QC plots -----------------------------------
-    - deeptools >=3.5.2
+    # bigwigAverage (group-averaged bigWigs) needs >= 3.5.2; 3.5.4 fixes averaging bigWigs with different chromosomes
+    - deeptools >=3.5.4
     - bedtools
     - ucsc-bedgraphtobigwig
     - ucsc-fatotwobit
