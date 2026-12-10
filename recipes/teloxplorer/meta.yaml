@@ -11,8 +11,11 @@ source:
 
 build:
   number: 0
-  skip: true  # [win or py < 310 or py >= 314]
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  skip: true  # [win or py < 311 or py >= 314]
+  script:
+    # Bioconda's macOS 10.9 SDK lacks the sized-delete symbol used by Clang 19+.
+    - export CXXFLAGS="${CXXFLAGS} -fno-sized-deallocation"  # [osx]
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
   entry_points:
