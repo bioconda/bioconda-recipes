@@ -14,6 +14,9 @@ build:
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
   script:
+    # Use the installed Xcode SDK for Rust on Intel macOS.
+    - SDKROOT="$(env -u SDKROOT xcrun --sdk macosx --show-sdk-path)"  # [osx and x86_64]
+    - export SDKROOT CONDA_BUILD_SYSROOT="$SDKROOT"  # [osx and x86_64]
     - cp "$BUILD_PREFIX/share/doc/rust/COPYRIGHT-library.html" RUST-STANDARD-LIBRARY-LICENSES.html
     - cargo install -v --locked --no-track --root "$PREFIX" --path .
 
