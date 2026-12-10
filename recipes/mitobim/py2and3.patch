@@ -1,0 +1,537 @@
+README.md --- Text
+ 7 --------                                                    7 --------
+ 8                                                             8 
+ 9 1.9.1 (stable - relies on MIRA 4.0.2)                       9 1.9.1 (stable - relies on MIRA 4.0.2)
+10 This version is archived on Zenodo: [![DOI](https://zenodo 10 This version is archived on Zenodo: [![DOI](https://zenodo
+.. .org/badge/6140198.svg)](https://zenodo.org/badge/latestdo .. .org/badge/DOI/10.5281/zenodo.1408102.svg)](https://doi.or
+.. i/6140198)                                                 .. g/10.5281/zenodo.1408102)
+11                                                            11 
+12 1.6 (stable - relies on MIRA 3.4.1.1)                      12 1.6 (stable - relies on MIRA 3.4.1.1)
+13                                                            13 
+
+misc_scripts/circules.py --- 1/12 --- Python
+3 import sys,warnings                                         3 import sys,warnings
+4 import argparse                                             4 import argparse
+5                                                             5 
+6 VERSION="0.5"                                               6 VERSION="0.6"
+7 DESCRIPTION='''                                             7 DESCRIPTION='''
+8                                                             8 
+9 circules - checks for circularity in nucleotide sequences   9 circules - checks for circularity in nucleotide sequences
+
+misc_scripts/circules.py --- 2/12 --- Python
+27     l = str(end - start)
+28 
+29     #writing out clipped sequence
+30     print("clip points: %i - %i - length: %s -> writing sequence to '%s.circular.%s.fasta'\n" %(start, end, l, prefix, l))
+31     sequence = seq_seq[start:end]
+32     out = open(prefix+'.circular.'+l+'.fasta','w')
+33     out.write(">%s_ciruclar_%s\n%s\n" %(seq_header, str(l), sequence))
+
+misc_scripts/circules.py --- 3/12 --- Python
+43                                                            43 
+44 def roll_over(seq_seq, new_start, prefix):                 44 def roll_over(seq_seq, new_start, prefix):
+45                                                            45 
+46     print "new start coordinate: %s -> writing sequence to 46     print("new start coordinate: %s -> writing sequence to
+..  '%s.roll.%s.fasta'\n" %(new_start, prefix, new_start)     ..  '%s.roll.%s.fasta'\n" %(new_start, prefix, new_start))
+47     sequence = seq_seq[new_start-1:]+seq_seq[:new_start-1] 47     sequence = seq_seq[new_start-1:]+seq_seq[:new_start-1]
+48     out = open(prefix+'.rolled.'+str(new_start)+'.fasta',  48     out = open(prefix+'.rolled.'+str(new_start)+'.fasta', 
+.. 'w')                                                       .. 'w')
+49     out.write(">%s_s%s_l%s\n%s\n" %(prefix, new_start, len 49     out.write(">%s_s%s_l%s\n%s\n" %(prefix, new_start, len
+.. (sequence), sequence))                                     .. (sequence), sequence))
+50         out.close()                                        50     out.close()
+51                                                            51 
+52 parser = argparse.ArgumentParser(description=DESCRIPTION,  52 parser = argparse.ArgumentParser(description=DESCRIPTION, 
+.. prog='circules.py',                                        .. prog='circules.py',
+53     formatter_class=argparse.RawDescriptionHelpFormatter,  53         formatter_class=argparse.RawDescriptionHelpFormatt
+..                                                            .. er,
+54     epilog='''   examples:                                 54         epilog='''   examples:
+55     # check for circularity using a k-mer length of 31 - r 55         # check for circularity using a k-mer length of 31
+.. eturns suggestion(s) for clipping points in putative circu ..  - returns suggestion(s) for clipping points in putative c
+.. lar sequences.                                             .. ircular sequences.
+56     circules.py -f test.fasta -k 31                        56         circules.py -f test.fasta -k 31
+57                                                            57 
+58     # check for circularity using k-mer lengths 31-51, ste 58         # check for circularity using k-mer lengths 31-51,
+.. psize 2bp - returns suggestion(s) for clipping points in p ..  stepsize 2bp - returns suggestion(s) for clipping points 
+.. utative circular sequences.                                .. in putative circular sequences.
+59     circules.py -f test.fasta -k 31-51 -s 2                59         circules.py -f test.fasta -k 31-51 -s 2
+60                                                            60 
+61     # check for circularity using a k-mer length of 31. If 61         # check for circularity using a k-mer length of 31
+..  length of suggested circular sequence is within +/- 1 per .. . If length of suggested circular sequence is within +/- 1
+.. cent of the expected length (15000 bp)                     ..  percent of the expected length (15000 bp)
+62     # the clipped sequence will be written to a file calle 62         # the clipped sequence will be written to a file c
+.. d 'mytest.circular.fasta'. In addition a file 'mytest.for- .. alled 'mytest.circular.fasta'. In addition a file 'mytest.
+.. testing.fasta' will be written. It contains                .. for-testing.fasta' will be written. It contains
+63     # a 1000 bp sequence obtained by joining the first/las 63         # a 1000 bp sequence obtained by joining the first
+.. t 500 bp of the proposed clipped circular sequence for add .. /last 500 bp of the proposed clipped circular sequence for
+.. itional evaluation if required.                            ..  additional evaluation if required.
+64     circules.py -f test.fasta -k 31 -l 15000 -p mytest     64         circules.py -f test.fasta -k 31 -l 15000 -p mytest
+65                                                            65 
+66     # check for circularity using a k-mer length of 41. Ex 66         # check for circularity using a k-mer length of 41
+.. tract if candidate is found in length range 9000 - 11000.  .. . Extract if candidate is found in length range 9000 - 110
+..                                                            .. 00.
+67     circules.py -f test.fasta -k 41 -k 10000 --length_tole 67         circules.py -f test.fasta -k 41 -k 10000 --length_
+.. rance_percent 10                                           .. tolerance_percent 10
+68                                                            68 
+69     # clip sequence at specific clip points                69         # clip sequence at specific clip points
+70     circules.py -f test.fasta -c 32,15430                  70         circules.py -f test.fasta -c 32,15430
+71                                                            71 
+72     # roll circular sequence to new startposition, e.g. 46 72         # roll circular sequence to new startposition, e.g
+..                                                            .. . 46
+73     circules.py -f test.fasta -n 46                        73         circules.py -f test.fasta -n 46
+74                                                            74 
+75     ''')                                                   75         ''')
+76                                                            76 
+77 parser.add_argument("-f", "--fasta", help="fasta file cont 77 parser.add_argument("-f", "--fasta", help="fasta file cont
+.. aining the sequence to be evaluate.", metavar="<FILE>", ac .. aining the sequence to be evaluate.", metavar="<FILE>", ac
+.. tion="store")                                              .. tion="store")
+78 parser.add_argument("-k", "--kmer", help="kmer size. singl 78 parser.add_argument("-k", "--kmer", help="kmer size. singl
+   e number (default = 31) or range (e.g. 31-35).", type=str,    e number (default = 31) or range (e.g. 31-35).", type=str,
+    default='31', action="store")                                 default='31', action="store")
+
+misc_scripts/circules.py --- 4/12 --- Python
+89 args = parser.parse_args()
+90 
+91 if len(sys.argv) < 2:   #if the script is called without any arguments display the usage
+92     print()
+93     print("%s\n" %DESCRIPTION)
+94     parser.print_usage()
+95     print()
+96     sys.exit(1)
+97 
+98 if '-' in args.kmer:
+
+misc_scripts/circules.py --- 5/12 --- Python
+113         seqs[current]+=l.strip().upper()                  113         seqs[current]+=l.strip().upper()
+114                                                           114 
+115 if len(seqs) > 1:                                         115 if len(seqs) > 1:
+116     print "\nThe file '%s' contains %i sequences. The cir 116     print("\nThe file '%s' contains %i sequences. The cir
+... cules script is currently designed to only handle a singl ... cules script is currently designed to only handle a singl
+... e fasta sequence at a time - Sorry!\n" %(args.fasta, len( ... e fasta sequence at a time - Sorry!\n" %(args.fasta, len(
+... seqs))                                                    ... seqs)))
+117     sys.exit()                                            117     sys.exit()
+118                                                           118 
+119 print "%s\n" %DESCRIPTION                                 119 print("%s\n" %DESCRIPTION)
+120                                                           120 
+121 print "\n###########################\n\nProcessing sequen 121 print("\n###########################\n\nProcessing sequen
+... ce of length %s" %len(seqs[seqs.keys()[0]])               ... ce of length %s" %len(seqs[list(seqs.keys())[0]]))
+122                                                           122 
+123 if args.newstart_roll:                                    123 if args.newstart_roll:
+124     print "\n####################\n## Result output ##\n# 124     print("\n####################\n## Result output ##\n#
+... ###################\n"                                    ... ###################\n")
+125     print "\n'Rolling' circular sequence to new start coo 125     print("\n'Rolling' circular sequence to new start coo
+... rdinate .."                                               ... rdinate ..")
+126     roll_over(seqs[seqs.keys()[0]], args.newstart_roll, a 126     roll_over(seqs[list(seqs.keys())[0]], args.newstart_r
+... rgs.prefix)                                               ... oll, args.prefix)
+127     print ""                                              127     print("")
+128     sys.exit()                                            128     sys.exit()
+129                                                           129 
+130                                                           130 
+131 if args.extract_by_coordinates:                           131 if args.extract_by_coordinates:
+132     if not ',' in args.extract_by_coordinates:            132     if not ',' in args.extract_by_coordinates:
+133         print "Expecting clipping coordinates delimited b 133         print("Expecting clipping coordinates delimited b
+... y comma (','), e.g. '-c 50,1567'"                         ... y comma (','), e.g. '-c 50,1567'")
+134         sys.exit()                                        134         sys.exit()
+135     print "\n####################\n## Result output ##\n# 135     print("\n####################\n## Result output ##\n#
+... ###################\n"                                    ... ###################\n")
+136     print "\nExtracting sequence by coordinates .."       136     print("\nExtracting sequence by coordinates ..")
+137     clips = args.extract_by_coordinates.split(",")        137     clips = args.extract_by_coordinates.split(",")
+138     write_clipped(seqs.keys()[0], seqs[seqs.keys()[0]], c 138     write_clipped(list(seqs.keys())[0], seqs[list(seqs.ke
+... lips[0], clips[1], args.prefix)                           ... ys())[0]], clips[0], clips[1], args.prefix)
+139     print ""                                              139     print("")
+140     sys.exit()                                            140     sys.exit()
+141                                                           141 
+142 for k in range(kmers[0],kmers[1],kmers[2]):               142 for k in range(kmers[0],kmers[1],kmers[2]):
+143     clips = {}                                            143     clips = {}
+144     repeats = {}                                          144     repeats = {}
+145     for s in seqs:                                        145     for s in seqs:
+146         print "\nCollecting %s-mers .." %k,               146         print("\nCollecting %s-mers .." %k, end=' ')
+147         i=0                                               147         i=0
+148         while i <= (len(seqs[s])-k):                      148         while i <= (len(seqs[s])-k):
+149             kmer = str(seqs[s][i:i+k])                    149             kmer = str(seqs[s][i:i+k])
+150 #            print i,kmer,                                150 #                       print i,kmer,
+151             if not kmer[-1] in 'acgtACGT':                151             if not kmer[-1] in 'acgtACGT':
+152 #                print "\tlast base of current kmer is am 152 #                               print "\tlast base of cur
+... biguous - jumping ahead by %s bases" %k                   ... rent kmer is ambiguous - jumping ahead by %s bases" %k
+153 #                i+=k                                     153 #                               i+=k
+154                 skip = k                                  154                 skip = k
+155                 ok = False                                155                 ok = False
+156                 while ok == False:                        156                 while ok == False:
+157                     i+=skip                               157                     i+=skip
+158                     kmer = str(seqs[s][i:i+k])            158                     kmer = str(seqs[s][i:i+k])
+159                     skip = 0                              159                     skip = 0
+160 #                    print "%i %s" %(i, kmer)             160 #                                       print "%i %s" %(i
+...                                                           ... , kmer)
+161                     for pos in reversed(range(len(kmer))) 161                     for pos in reversed(list(range(len(km
+... :                                                         ... er)))):
+162 #                        print pos,kmer[pos]              162 #                                               print pos
+...                                                           ... ,kmer[pos]
+163                         if not kmer[pos] in 'acgtACGT':   163                         if not kmer[pos] in 'acgtACGT':
+164 #                            print "%i\tambiguous" %pos   164 #                                                       p
+...                                                           ... rint "%i\tambiguous" %pos
+165                             skip = pos+1                  165                             skip = pos+1
+166                             break                         166                             break
+167                     if skip == 0:                         167                     if skip == 0:
+
+misc_scripts/circules.py --- 6/12 --- Python
+170             if not kmer in dic:                           170             if not kmer in dic:
+171                 dic[kmer] = []                            171                 dic[kmer] = []
+172             dic[kmer].append(i)                           172             dic[kmer].append(i)
+173 #            print "\tok"                                 173 #                       print "\tok"
+174             i+=1                                          174             i+=1
+175         print "Done!"                                     175         print("Done!")
+176                                                           176 
+177                                                           177 
+178     print "Evaluating %s-mers .." %k,                     178     print("Evaluating %s-mers .." %k, end=' ')
+179                                                           179 
+180     for s in seqs:                                        180     for s in seqs:
+181         test = {}                                         181         test = {}
+
+misc_scripts/circules.py --- 7/12 --- Python
+203                                                           203 
+204             i+=1                                          204             i+=1
+205                                                           205 
+206         print "Done!\n"                                   206         print("Done!\n")
+207                                                           207 
+208     if repeats:                                           208     if repeats:
+209                                                           209 
+210         print "\n###################\n## Repeat report ## 210         print("\n###################\n## Repeat report ##
+... \n###################"                                    ... \n###################")
+211         tandem = {}                                       211         tandem = {}
+212         for kmer in repeats:                              212         for kmer in repeats:
+213             repeats[kmer] = sorted(list(set(repeats[kmer] 213             repeats[kmer] = sorted(list(set(repeats[kmer]
+... )))                                                       ... )))
+214 #            print "\n%s %s" %(kmer,repeats[kmer])        214 #                       print "\n%s %s" %(kmer,repeats[km
+...                                                           ... er])
+215                                                           215 
+216         #find blocks                                      216         #find blocks
+217             block = False                                 217             block = False
+
+misc_scripts/circules.py --- 8/12 --- Python
+223                     dists[neighbour_dist] = 0             223                     dists[neighbour_dist] = 0
+224                 dists[neighbour_dist]+=1                  224                 dists[neighbour_dist]+=1
+225                                                           225 
+226 #                print "%s vs %s" %(repeats[kmer][i],repe 226 #                               print "%s vs %s" %(repeat
+... ats[kmer][i+1])                                           ... s[kmer][i],repeats[kmer][i+1])
+227                 if neighbour_dist <= k:                   227                 if neighbour_dist <= k:
+228                     if not block:                         228                     if not block:
+229                         blocks[0].append(repeats[kmer][i] 229                         blocks[0].append(repeats[kmer][i]
+    )                                                             )
+
+misc_scripts/circules.py --- 9/12 --- Python
+274                 block_start_end_coordinates = {}
+275 
+276                 minstep = int(sorted(tandem[m[0]][2])[0])
+277                 coordinates = list(range(m[0],m[1]+1))
+278 
+279                 if minstep >= k:
+280                     m[1]+=k-1
+
+misc_scripts/circules.py --- 10/12 --- Python
+295                 motif = seqs[s][m[0]:m[1]+1]              295                 motif = seqs[s][m[0]:m[1]+1]
+296                 if not motif in motifs_by_regions:        296                 if not motif in motifs_by_regions:
+297                     motifs_by_regions[motif] = []         297                     motifs_by_regions[motif] = []
+298                 print "\nmotif '%s', found multiple times 298                 print("\nmotif '%s', found multiple times
+...  in the following region(s) (start - end coordinate):" %s ...  in the following region(s) (start - end coordinate):" %s
+... eqs[s][m[0]:m[1]+1]                                       ... eqs[s][m[0]:m[1]+1])
+299                                                           299 
+300                                                           300 
+301                 for b in sorted(block_start_end_coordinat 301                 for b in sorted(block_start_end_coordinat
+... es):                                                      ... es):
+302 #                    print b,block_start_end_coordinates[ 302 #                                       print b,block_sta
+... b]                                                        ... rt_end_coordinates[b]
+303                     start = block_start_end_coordinates[b 303                     start = block_start_end_coordinates[b
+... ][0]                                                      ... ][0]
+304                     end = block_start_end_coordinates[b][ 304                     end = block_start_end_coordinates[b][
+... 1]                                                        ... 1]
+305                     print "%i - %i (%i x)" %(start, end,  305                     print("%i - %i (%i x)" %(start, end, 
+... (end-start)/(m[1]-m[0]+1))                                ... (end-start)/(m[1]-m[0]+1)))
+306 #                    print seqs[s][start:end+1]           306 #                                       print seqs[s][sta
+...                                                           ... rt:end+1]
+307 #                    print len(seqs[s])                   307 #                                       print len(seqs[s]
+...                                                           ... )
+308                     motifs_by_regions[motif].append([star 308                     motifs_by_regions[motif].append([star
+... t,end])                                                   ... t,end])
+309                                                           309 
+310                                                           310 
+311     print "\n########################\n## Circularity rep 311     print("\n########################\n## Circularity rep
+... ort ##\n########################"                         ... ort ##\n########################")
+312     nothing = True                                        312     nothing = True
+313     if len(clips) >=  1:                                  313     if len(clips) >=  1:
+314         print "\nFound %i candidate(s) for circularity su 314         print("\nFound %i candidate(s) for circularity su
+... pported by duplicated %i-mers:" %(len(clips), k)          ... pported by duplicated %i-mers:" %(len(clips), k))
+315         for l in sorted(clips):                           315         for l in sorted(clips):
+316             print "\t- suggested clip points %i - %i (len 316             print("\t- suggested clip points %i - %i (len
+... gth %s; supported by %i duplicted %i-mers); extract by ad ... gth %s; supported by %i duplicted %i-mers); extract by ad
+... ding '-l %i' or '-c %s,%s' to your command" %(int(clips[l ... ding '-l %i' or '-c %s,%s' to your command" %(int(clips[l
+... ][0][0]), int(clips[l][0][1]), l, len(clips[l])/2, k, l,  ... ][0][0]), int(clips[l][0][1]), l, len(clips[l])/2, k, l, 
+... clips[l][0][0], clips[l][0][1])                           ... clips[l][0][0], clips[l][0][1]))
+317         nothing = False                                   317         nothing = False
+318                                                           318 
+319                                                           319 
+
+misc_scripts/circules.py --- 11/12 --- Python
+326                 if motifs_by_regions[m][i][1] == len(seqs[s]):
+327                     primes.append(i)
+328             if len(primes) == 2:
+329                 print("\nFound motif '%s' at terminal positions (see 'Repeat report' above), which could indicate circularity." %m)
+330                 start_clip = motifs_by_regions[m][primes[0]][1]
+331                 end_clip = motifs_by_regions[m][primes[1]][1]
+332                 print("\t- suggested clip points: %s - %s (length %s); extract the clipped sequence by adding '-c %s,%s' to your command" %(start_clip, end_clip, end_clip-start_clip, start_clip, end_clip))
+333                 print("\n\tThis will remove the repeated motif from the 5' end of the sequence.\n\tThe correct length can currently not be determined unambiguously because of the repeat. Longer reads could resolve this.\n")
+334                 sys.exit()
+335 
+336     if nothing:
+337         print("\nDid not find any candidates for circularity using k = %s\n" %k)
+338         sys.exit()
+339 
+340     print("")
+341 
+342 
+343 
+344 if args.extract_by_length:
+345     print("\n####################\n## Result output ##\n####################\n")
+346     print("Extracting by expected length ..")
+347 
+348     if args.length_tolerance_absolute:
+349         minlength = args.extract_by_length - args.length_tolerance_absolute
+
+misc_scripts/circules.py --- 12/12 --- Python
+355         minlength = args.extract_by_length                355         minlength = args.extract_by_length
+356         maxlength = minlength                             356         maxlength = minlength
+357                                                           357 
+358     print "specified length: %s (tolerance: %s - %s) - Ev 358     print("specified length: %s (tolerance: %s - %s) - Ev
+... aluating candidate lengths" %(args.extract_by_length, min ... aluating candidate lengths" %(args.extract_by_length, min
+... length, maxlength)                                        ... length, maxlength))
+359     for l in sorted(clips):                               359     for l in sorted(clips):
+360         if l <= maxlength and l >= minlength:             360         if l <= maxlength and l >= minlength:
+361             pass                                          361             pass
+362         else:                                             362         else:
+363             del(clips[l])                                 363             del(clips[l])
+364                                                           364 
+365     if clips:                                             365     if clips:
+366         print "\nFound candidates in the expected length  366         print("\nFound candidates in the expected length 
+... range"                                                    ... range")
+367         for s in seqs:                                    367         for s in seqs:
+368             for l in sorted(clips):                       368             for l in sorted(clips):
+369                 write_clipped(s, seqs[s], clips[l][0][0], 369                 write_clipped(s, seqs[s], clips[l][0][0],
+...  clips[l][0][1], args.prefix)                             ...  clips[l][0][1], args.prefix)
+370                                                           370 
+371                 #writing out clipped sequence             371                 #writing out clipped sequence
+372 #                print "length: %s - clip points: %i - %i 372 #                               print "length: %s - clip 
+...  -> writing sequence to '%s.circular.%s.fasta'\n" %(str(l ... points: %i - %i -> writing sequence to '%s.circular.%s.fa
+... ), int(clips[l][0][0]), int(clips[l][0][1]), args.prefix, ... sta'\n" %(str(l), int(clips[l][0][0]), int(clips[l][0][1]
+...  str(l))                                                  ... ), args.prefix, str(l))
+373 #                sequence = seqs[s][int(clips[l][0][0]):i 373 #                               sequence = seqs[s][int(cl
+... nt(clips[l][0][1])]                                       ... ips[l][0][0]):int(clips[l][0][1])]
+374 #                out = open(args.prefix+'.circular.'+str( 374 #                               out = open(args.prefix+'.
+... l)+'.fasta','w')                                          ... circular.'+str(l)+'.fasta','w')
+375 #                out.write(">%s_ciruclar_%s\n%s\n" %(s, s 375 #                               out.write(">%s_ciruclar_%
+... tr(l), sequence))                                         ... s\n%s\n" %(s, str(l), sequence))
+376 #                out.close()                              376 #                               out.close()
+377                                                           377 
+378 #                #writing out file for testing circularit 378 #                               #writing out file for tes
+... y                                                         ... ting circularity
+379 #                out = open(args.prefix+'.'+str(l)+'.for- 379 #                               out = open(args.prefix+'.
+... testing.fasta','w')                                       ... '+str(l)+'.for-testing.fasta','w')
+380 #                clip_from = int(clips[l][0][0])          380 #                               clip_from = int(clips[l][
+...                                                           ... 0][0])
+381 #                clip_to = int(clips[l][0][1])            381 #                               clip_to = int(clips[l][0]
+...                                                           ... [1])
+382 #                sequence = seqs[s][clip_to-500:clip_to]+ 382 #                               sequence = seqs[s][clip_t
+... seqs[s][clip_from:clip_from+500]                          ... o-500:clip_to]+seqs[s][clip_from:clip_from+500]
+383 #                out.write(">test_%s\n%s\n" %(str(l),sequ 383 #                               out.write(">test_%s\n%s\n
+... ence))                                                    ... " %(str(l),sequence))
+384 #                out.close()                              384 #                               out.close()
+385     else:                                                 385     else:
+386         print "\nDid not find any candidates in the speci 386         print("\nDid not find any candidates in the speci
+    fied length range\n"                                          fied length range\n")
+
+misc_scripts/downsample.py --- 1/7 --- Python
+ 1 #!/usr/bin/python                                           1 #!/usr/bin/python
+ 2                                                             2 
+ 3                                                             3 
+ 4 """downsample                                               4 """downsample
+ 5                                                             5 
+ 6 Author: Christoph Hahn (christoph.hahn@uni-graz.at)         6 Author: Christoph Hahn (christoph.hahn@uni-graz.at)
+ 7 February 2017                                               7 February 2017
+ 8                                                             8 
+ 9 Extract a random subsample of ~ x % reads from fastq data.  9 Extract a random subsample of ~ x % reads from fastq data.
+10                                                            10 
+11 The choice is based on a random number generator. For each 11 The choice is based on a random number generator. For each
+..  fastq read, a random number between 1-100 will be generat ..  fastq read, a random number between 1-100 will be generat
+.. ed. If the random number is smaller than the desired propo .. ed. If the random number is smaller than the desired propo
+.. rtion in percent, the read will be kept, otherwise it will .. rtion in percent, the read will be kept, otherwise it will
+..  be discarded. So to extract ~15 % of the reads any read t ..  be discarded. So to extract ~15 % of the reads any read t
+.. hat gets a random number of <=15 will be kept, which will  .. hat gets a random number of <=15 will be kept, which will 
+.. result in roughly 15% of the reads.                        .. result in roughly 15% of the reads.
+12                                                            12 
+13 Subsamples can be taken from several fastq files at the sa 13 Subsamples can be taken from several fastq files at the sa
+.. me time. We allow to input paired end data in two separate .. me time. We allow to input paired end data in two separate
+..  files. If so specified subsamples will be taken so that t ..  files. If so specified subsamples will be taken so that t
+.. he pairs will remain intact and the ouptut will be given i .. he pairs will remain intact and the ouptut will be given i
+.. n interleaved format.                                      .. n interleaved format.
+14                                                            14 
+15 Input fastq files can be compressed with gzipped. Mixed co 15 Input fastq files can be compressed with gzipped. Mixed co
+.. mpressed / non-compressed input is possible except in the  .. mpressed / non-compressed input is possible except in the 
+.. case of paired end data. In this case both read files need .. case of paired end data. In this case both read files need
+..  to be either compressed or non-compressed.                ..  to be either compressed or non-compressed.
+16                                                            16 
+17 Examples:                                                  17 Examples:
+18 # sample ~20 % of reads from three files                   18 # sample ~20 % of reads from three files
+19 downsample.py -s 20 -r test.fastq.gz -r test2.fastq -r tes 19 downsample.py -s 20 -r test.fastq.gz -r test2.fastq -r tes
+.. t3.fastq.gz > test.subsample_20.fastq                      .. t3.fastq.gz > test.subsample_20.fastq
+20                                                            20 
+21 # sample ~30 % of reads from two files, and interleave rea 21 # sample ~30 % of reads from two files, and interleave rea
+.. ds from the two files on the fly                           .. ds from the two files on the fly
+22 downsample.py -s 30 --interleave -r test_R1.fastq.gz -r te 22 downsample.py -s 30 --interleave -r test_R1.fastq.gz -r te
+.. st_R2.fastq.gz > test.interleaved.subsample_30.fastq       .. st_R2.fastq.gz > test.interleaved.subsample_30.fastq
+23                                                            23 
+24 # sample ~40 % of reads from three files, defining a seed  24 # sample ~40 % of reads from three files, defining a seed 
+.. for the random number generator, to allow replication of t .. for the random number generator, to allow replication of t
+.. he process.                                                .. he process.
+25 downsample.py -s 20 --rand -421039 -r test.fastq.gz -r tes 25 downsample.py -s 20 --rand -421039 -r test.fastq.gz -r tes
+.. t2.fastq -r test3.fastq.gz > test.subsample_40.fastq       .. t2.fastq -r test3.fastq.gz > test.subsample_40.fastq
+26                                                            26 
+27 # sample ~20 % of reads from two files, compressing result 27 # sample ~20 % of reads from two files, compressing result
+.. s on the fly.                                              .. s on the fly.
+28 downsample.py -s 20 -r test.fastq.gz -r test2.fastq | gzip 28 downsample.py -s 20 -r test.fastq.gz -r test2.fastq | gzip
+..  > test.subsample_20.fastq.gz                              ..  > test.subsample_20.fastq.gz
+29                                                            29 
+30 """                                                        30 """
+..                                                            31 
+..                                                            32 from __future__ import print_function
+31                                                            33 
+32 import sys                                                 34 import sys
+33 # import re                                                35 # import re
+
+misc_scripts/downsample.py --- 2/7 --- Python
+38     import sys                                             40     import sys
+39     import argparse                                        41     import argparse
+40                                                            42 
+41         VERSION="0.1"                                      43     VERSION="0.2"
+42         DESCRIPTION='''                                    44     DESCRIPTION='''
+43         downsample.py - version: v.%s                      45     downsample.py - version: v.%s
+44                                                            46 
+45         ''' %VERSION                                       47     ''' %VERSION
+46                                                            48 
+47         parser = argparse.ArgumentParser(description=DESCR 49     parser = argparse.ArgumentParser(description=DESCRIPTI
+.. IPTION, prog='downsample.py',                              .. ON, prog='downsample.py',
+48         formatter_class=argparse.RawDescriptionHelpFormatt 50     formatter_class=argparse.RawDescriptionHelpFormatter,
+.. er,                                                        .. 
+49         epilog='''   examples:                             51     epilog='''   examples:
+50         # sample ~20 % of reads from three files           52     # sample ~20 % of reads from three files
+51         downsample.py -s 20 -r test.fastq.gz -r test2.fast 53     downsample.py -s 20 -r test.fastq.gz -r test2.fastq -r
+.. q -r test3.fastq.gz                                        ..  test3.fastq.gz
+52                                                            54 
+53         # sample ~30 % of reads from two files, and interl 55     # sample ~30 % of reads from two files, and interleave
+.. eave reads in output                                       ..  reads in output
+54         downsample.py -s 30 --interleave -r test_R1.fastq. 56     downsample.py -s 30 --interleave -r test_R1.fastq.gz -
+.. gz -r test_R2.fastq.gz                                     .. r test_R2.fastq.gz
+55                                                            57 
+56     # sample ~40 % of reads from three files, defining a s 58     # sample ~40 % of reads from three files, defining a s
+.. eed for the random number generator, to allow replication  .. eed for the random number generator, to allow replication 
+.. of the process.                                            .. of the process.
+57     downsample.py -s 20 --rand -421039 -r test.fastq.gz -r 59     downsample.py -s 20 --rand -421039 -r test.fastq.gz -r
+..  test2.fastq -r test3.fastq.gz > test.subsample_40.fastq   ..  test2.fastq -r test3.fastq.gz > test.subsample_40.fastq
+58                                                            60 
+59     # sample ~20 % of reads from two files, compressing re 61     # sample ~20 % of reads from two files, compressing re
+.. sults on the fly.                                          .. sults on the fly.
+60     downsample.py -s 20 -r test.fastq.gz -r test2.fastq |  62     downsample.py -s 20 -r test.fastq.gz -r test2.fastq | 
+.. gzip > test.subsample_20.fastq.gz                          .. gzip > test.subsample_20.fastq.gz
+61                                                            63 
+62     #sample ~5% of reads from a single file that contains  64     #sample ~5% of reads from a single file that contains 
+.. interleaved read data                                      .. interleaved read data
+63     downsample.py -s 5 --interleave -r test.interleaved.fa 65     downsample.py -s 5 --interleave -r test.interleaved.fa
+.. stq.gz | gzip > test.interleaved.subsample_5.fastq.gz      .. stq.gz | gzip > test.interleaved.subsample_5.fastq.gz
+64                                                            66 
+65         ''')                                               67     ''')
+66                                                            68 
+67         parser.add_argument("-r", "--reads", help="Readfil 69     parser.add_argument("-r", "--reads", help="Readfile (f
+.. e (flag can be used repeatadly to process several files",  .. lag can be used repeatadly to process several files", meta
+.. metavar="<FILE>", action="append")                         .. var="<FILE>", action="append")
+68         parser.add_argument("-s", "--sample", help="Desire 70     parser.add_argument("-s", "--sample", help="Desired si
+   d size of subsample in percent (1-100; default = 50)", typ    ze of subsample in percent (1-100; default = 50)", type=in
+   e=int, metavar="<INT>", action="store", default=50)           t, metavar="<INT>", action="store", default=50)
+
+misc_scripts/downsample.py --- 3/7 --- Python
+72 74     parser.add_argument("--version", action="version", version=VERSION)
+73 75 
+74 76     if not parser.parse_args().reads or len(sys.argv) == 1:
+75 77         print()
+76 78         parser.print_usage()
+77 79         print()
+78 80         sys.exit(1)
+79 81 
+80 82     return parser.parse_args()
+
+misc_scripts/downsample.py --- 4/7 --- Python
+100 102     import random
+101 103 
+102 104     if (random.randint(1,100) <= percent):
+103 105         print(string, end=' ')
+104 106 
+105 107 def sample_interleave(file1, file2, percent):
+106 108 
+
+misc_scripts/downsample.py --- 5/7 --- Python
+113             break                                         115             break
+114         out+=re.sub(r" 1:n.*", "/1",line)                 116         out+=re.sub(r" 1:n.*", "/1",line)
+115                                                           117 
+116         for i in xrange(3):                               118         for i in range(3):
+117             out+=re.sub(r" 2:n.*","/2",file1.readline())  119             out+=re.sub(r" 2:n.*","/2",file1.readline())
+118                                                           120 
+119         for i in xrange(4):                               121         for i in range(4):
+120             out+=re.sub(r" 2:n.*","/2",file2.readline())  122             out+=re.sub(r" 2:n.*","/2",file2.readline())
+121                                                           123 
+122         decide(out, percent)                              124         decide(out, percent)
+
+misc_scripts/downsample.py --- 6/7 --- Python
+131         if line.strip() == "":                            133         if line.strip() == "":
+132             break                                         134             break
+133         out+=line                                         135         out+=line
+134         for i in xrange(step-1):                          136         for i in range(step-1):
+135                 out+=fi.readline()                        137             out+=fi.readline()
+136                                                           138 
+137         decide(out, percent)                              139         decide(out, percent)
+
+misc_scripts/downsample.py --- 7/7 --- Python
+162                 f1.close()                                164         f1.close()
+163                 f2.close()                                165         f2.close()
+164                                                           166 
+165     else: #that is all other cases                        167     else: #that is all other cases
+166             if args.interleave:                           168         if args.interleave:
+167             sys.stderr.write("you indicated interleaved i 169             sys.stderr.write("you indicated interleaved i
+... nput file(s) -> stepsize = 8 lines\n")                    ... nput file(s) -> stepsize = 8 lines\n")
+168             step = 8                                      170             step = 8
+169             else:                                         171         else:
+170             sys.stderr.write("you indicated single end da 172             sys.stderr.write("you indicated single end da
+... ta -> stepsize = 4 lines\n")                              ... ta -> stepsize = 4 lines\n")
+171             step = 4                                      173             step = 4
+172                                                           174 
+173                 for readsfile in args.reads:              175         for readsfile in args.reads:
+174                         if readsfile[-2:] == "gz":        176             if readsfile[-2:] == "gz":
+
+misc_scripts/interleave-fastqgz-MITOBIM.py --- Python
+16         line = f1.readline()                               16         line = f1.readline()
+17         if line.strip() == "":                             17         if line.strip() == "":
+18             break                                          18             break
+19         print re.sub(r" 1:N.*", "/1",line.strip())         19         print(re.sub(r" 1:N.*", "/1",line.strip()))
+20                                                            20 
+21         for i in xrange(3):                                21         for i in range(3):
+22             print re.sub(r" 2:N.*","/2",f1.readline().stri 22             print(re.sub(r" 2:N.*","/2",f1.readline().stri
+.. p())                                                       .. p()))
+23                                                            23 
+24         for i in xrange(4):                                24         for i in range(4):
+25             print re.sub(r" 2:N.*","/2",f2.readline().stri 25             print(re.sub(r" 2:N.*","/2",f2.readline().stri
+.. p())                                                       .. p()))
+26                                                            26 
+27 if __name__ == '__main__':                                 27 if __name__ == '__main__':
+28     try:                                                   28     try:
+29         file1 = sys.argv[1]                                29         file1 = sys.argv[1]
+30         file2 = sys.argv[2]                                30         file2 = sys.argv[2]
+31     except:                                                31     except:
+32         print __doc__                                      32         print(__doc__)
+33         sys.exit(1)                                        33         sys.exit(1)
+34                                                            34 
+35     if file1[-2:] == "gz":                                 35     if file1[-2:] == "gz":
+
