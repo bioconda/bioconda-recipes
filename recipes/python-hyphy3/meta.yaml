@@ -1,7 +1,6 @@
-# Python API for HyPhy 3 — merge AFTER the `hyphy3` CLI package publishes
-# (host `hyphy3` for pin_compatible must resolve from the channel).
-# The module statically links the C++ core, so it is still compiled here,
-# but build.sh builds ONLY the `_hyphy3` target.
+# Python API for HyPhy 3. The module statically links the C++ core, so it
+# is still compiled here, but build.sh builds ONLY the `_hyphy3` target —
+# the module is fully self-contained (no runtime dep on the hyphy3 CLI pkg).
 
 {% set name = "python-hyphy3" %}
 {% set version = "0.0.3" %}
@@ -17,8 +16,6 @@ source:
 
 build:
   number: 0
-  run_exports:
-    - {{ pin_subpackage(name, max_pin="x.x.x") }}
 
 requirements:
   build:
@@ -36,13 +33,8 @@ requirements:
     - libgomp      # [linux]
     - python
     - nanobind
-    # resolves this package's runtime pin against the built hyphy3
-    - hyphy3
   run:
-    - {{ pin_compatible("hyphy3") }}
     - {{ pin_compatible("python") }}
-    # nanobind/eigen conversions return numpy arrays at runtime
-    - numpy
     - libgomp      # [linux]
 
 test:
@@ -58,9 +50,9 @@ about:
   description: |
     Python bindings for HyPhy 3, a ground-up C++ rewrite of HyPhy providing
     site- and branch-level selection analyses and more. This package
-    provides the `hyphy3` Python module (nanobind bindings); the
-    command-line binaries (`hyphy3`, `hyphy3-*`) are in the `hyphy3`
-    package, which this one requires at runtime.
+    provides the `hyphy3` Python module (nanobind bindings, statically
+    linked); the command-line binaries (`hyphy3`, `hyphy3-*`) are in the
+    separate `hyphy3` package.
   dev_url: "https://github.com/veg/hyphy-3"
   doc_url: "https://hyphy.org"
 

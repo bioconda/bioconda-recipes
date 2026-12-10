@@ -8,7 +8,6 @@ export CCACHE_SLOPPINESS="pch_defines,time_macros"
 # bioconda's CMAKE_ARGS hands CMake bare tool names; CMake absolutizes
 # relative -D paths against SRC_DIR -> "No such file" (exit 127) at the
 # archiver step. Re-resolve through PATH so the overrides win.
-# HYPHY3_STANDALONE_SYMLINKS avoids building the 18 standalone executables;
 # eigen comes from the conda eigen package (headers-only).
 cmake -S . -B build -G Ninja \
     ${CMAKE_ARGS} \
@@ -21,7 +20,6 @@ cmake -S . -B build -G Ninja \
     -DCMAKE_C_COMPILER_RANLIB="$(command -v "${GCC_RANLIB:-${RANLIB}}")" \
     -DCMAKE_CXX_COMPILER_RANLIB="$(command -v "${GCC_RANLIB:-${RANLIB}}")" \
     -DHYPHY3_BUILD_TESTS=OFF \
-    -DHYPHY3_STANDALONE_SYMLINKS=ON \
     -DFETCHCONTENT_SOURCE_DIR_EIGEN3="${PREFIX}/include/eigen3" \
     -DPython_EXECUTABLE="${PYTHON}"
 
@@ -51,4 +49,4 @@ cmake --build build --target _hyphy3 --parallel "${JOBS}"
 install -d "${SP_DIR}"
 cp python/_hyphy3*.so "${SP_DIR}/"
 cp -r python/hyphy3 "${SP_DIR}/"
-rm -rf "${SP_DIR}/hyphy3/__pycache__" "${SP_DIR}/hyphy3/tests"
+rm -rf "${SP_DIR}/hyphy3/__pycache__"
