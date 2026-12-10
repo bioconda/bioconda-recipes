@@ -1,0 +1,48 @@
+{% set name = "cpgisle" %}
+{% set version = "0.3.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/bx-dojo/cpgisle/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: a5131d5534c7ba2038f4c6b5bbef3b4b0ff63dad50846ede5e2d372dc3908ac2
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - cpgisle --version
+    - cpgisle detect ucsc --help
+
+about:
+  home: https://github.com/bx-dojo/cpgisle
+  dev_url: https://github.com/bx-dojo/cpgisle
+  doc_url: https://github.com/bx-dojo/cpgisle/blob/main/docs/USAGE.md
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Fast, multithreaded CpG island detection (UCSC, Gardiner-Garden & Frommer, Takai & Jones, CpGcluster, HMM) with shore/shelf annotation
+  description: |
+    cpgisle detects CpG islands with several published algorithms behind one
+    command line, annotates CpG shores, shelves and open sea, merges and
+    clusters islands, and profiles GC/CpG content. It reads FASTA (plain or
+    compressed, indexed or not) and 2bit, and writes BED, UCSC table, TSV,
+    GFF3, JSON and bedGraph. Output is identical for any thread count.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
