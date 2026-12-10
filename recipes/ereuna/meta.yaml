@@ -1,0 +1,64 @@
+{% set name = "ereuna" %}
+{% set version = "0.1.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/iKaiao/Ereuna/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: a77679aa7becbeb9503da8277810093794ef11cc46fa2cffc39bec413b3d8907
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script:
+    - cp "$BUILD_PREFIX/share/doc/rust/COPYRIGHT-library.html" RUST-STANDARD-LIBRARY-LICENSES.html
+    - cargo install -v --locked --no-track --root "$PREFIX" --path .
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+  run:
+    - openjdk 17.*
+    - trimmomatic 0.40.*
+    - bowtie2
+    - subread >=2.0.2
+    - font-ttf-dejavu-sans-mono
+
+test:
+  commands:
+    - ereuna --version | grep -Fx "ereuna {{ version }}"
+    - ereuna rnaseq --help
+    - command -v trimmomatic
+    - java -version
+    - bowtie2-align-s --version
+    - command -v bowtie2-align-l
+    - command -v bowtie2-build-s
+    - command -v bowtie2-build-l
+    - command -v bowtie2-inspect-s
+    - command -v bowtie2-inspect-l
+    - featureCounts -v
+    - test -n "$(find "$PREFIX/share" -name TruSeq3-PE.fa -print)"
+
+about:
+  home: https://github.com/iKaiao/Ereuna
+  dev_url: https://github.com/iKaiao/Ereuna
+  doc_url: https://github.com/iKaiao/Ereuna/wiki
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES.md
+    - RUST-STANDARD-LIBRARY-LICENSES.html
+  summary: Paired-end bacterial RNA-seq differential-expression workflow
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - iKaiao
