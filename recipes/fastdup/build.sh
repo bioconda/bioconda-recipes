@@ -9,6 +9,7 @@ export CXXFLAGS="${CXXFLAGS} -O3"
 
 osx_cmake_args=()
 if [[ "${target_platform}" == "osx-64" ]]; then
+    export CXXFLAGS="${CXXFLAGS} -fno-sized-deallocation"
     osx_cmake_args=("-DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path)"
                     "-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0")
 fi
