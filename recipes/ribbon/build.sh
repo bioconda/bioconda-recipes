@@ -3,13 +3,13 @@
 set -xe
 
 # meta.yaml unpacks the subproject sources into subprojects/; add the meson.build
-# files that ribbon's wraps would have copied in (patch_directory = packagefiles/<name>)
-cp subprojects/packagefiles/htslib/meson.build subprojects/htslib-1.22/
+# that ribbon's wrap would have copied in (patch_directory = packagefiles/<name>)
 cp subprojects/packagefiles/unordered_dense/meson.build subprojects/unordered_dense-4.8.1/
 
 # MESON_ARGS (set by the conda compilers) holds the prefix and -Dbuildtype=release;
+# system_htslib: link Bioconda's htslib instead of building the bundled copy;
 # nodownload: fail instead of fetching anything during the build
-meson setup build ${MESON_ARGS} --wrap-mode=nodownload
+meson setup build ${MESON_ARGS} -Dsystem_htslib=true --wrap-mode=nodownload
 ninja -C build -v -j "${CPU_COUNT}"
 
 # ribbon's meson.build does not install the executable, so copy it
