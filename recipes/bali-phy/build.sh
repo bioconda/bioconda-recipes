@@ -28,6 +28,7 @@ meson setup \
     --prefix="$PREFIX" \
     --buildtype=release \
     --wrap-mode=nodownload \
+    -Dallocator=jemalloc \
     -Db_ndebug=true \
     builddir .
 
