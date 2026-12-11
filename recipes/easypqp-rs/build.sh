@@ -11,10 +11,27 @@ export CARGO_PROFILE_RELEASE_DEBUG=false
 cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
 
 # Command line tool from the workspace's `easypqp-cli` crate. Built first so
-# that the Python extension below reuses the compiled dependencies.
-cargo build --release --bin easypqp-insilico -j "${CPU_COUNT}"
+# that the Python extension below reuses the compiled dependencies. The binary
+# does not necessarily end up in ./target/release (e.g. in the bioconda build
+# container it did not), so ask cargo where it actually put it.
+cargo build --release --bin easypqp-insilico -j "${CPU_COUNT}" \
+    --message-format=json-render-diagnostics > cargo-build.json
+
+BIN="$("${PYTHON}" - <<'EOF'
+import json
+
+for line in open("cargo-build.json"):
+    if not line.startswith("{"):
+        continue
+    message = json.loads(line)
+    if message.get("reason") == "compiler-artifact" and message.get("executable"):
+        print(message["executable"])
+EOF
+)"
+test -x "${BIN}"
+
 mkdir -p "${PREFIX}/bin"
-install -m 755 target/release/easypqp-insilico "${PREFIX}/bin/easypqp-insilico"
+install -m 755 "${BIN}" "${PREFIX}/bin/easypqp-insilico"
 
 # PyO3 extension module `easypqp_rs` (maturin, see pyproject.toml at the root).
 "${PYTHON}" -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
