@@ -26,10 +26,21 @@ esac
 # `C_OPTS="$CXXFLAGS" make` loses to the makefile's own `C_OPTS=` line, and the
 # argument form `make C_OPTS=...` would also override the `C_OPTS += -DHAS_GSL`
 # the GSL block appends. Patching the line keeps the `+=` accumulations intact.
-# The Makefile's O_OPTS (-O3) come after these flags and take precedence.
+# ${MARCH} goes after ${CXXFLAGS}: conda's CXXFLAGS carry their own -march
+# (nocona on linux-64, core2 on osx-64) and the last -march on the line wins.
 sed -i.bak \
-    "s|^C_OPTS=-fPIC\$|C_OPTS=-fPIC ${MARCH} -std=c++14 -Wno-narrowing ${CXXFLAGS} ${CPPFLAGS}|" \
+    "s|^C_OPTS=-fPIC\$|C_OPTS=-fPIC -std=c++14 -Wno-narrowing ${CXXFLAGS} ${CPPFLAGS} ${MARCH}|" \
     Makefile
+
+# The Makefile's O_OPTS come last on the compile line and default to
+# `-O3 -march=native`, which would override ${MARCH} and tune the package for
+# whatever CPU the CI runner has: users on older CPUs would then get SIGILL.
+# Keep -O3, drop -march=native, and fail if the line was not found.
+sed -i.bak "s|^O_OPTS = -O3 -march=native\$|O_OPTS = -O3|" Makefile
+grep -q '^O_OPTS = -O3$' Makefile || {
+    echo "ERROR: could not strip -march=native from the Makefile's O_OPTS" >&2
+    exit 1
+}
 
 # Give the linker conda's flags (rpath into $PREFIX/lib above all). The MAC_ARM
 # and MAC_x86 blocks reset LD_OPTS outright, so patch those lines too.
