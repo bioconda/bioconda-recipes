@@ -1,0 +1,67 @@
+{% set name = "ribbon" %}
+{% set version = "0.1.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/zrudnick/ribbon/archive/refs/tags/v{{ version }}.tar.gz
+    # Output of `sha256sum v0.1.1.tar.gz`
+    sha256: 957c8a6a5f9ce159ea9cd3613b74cd3c0b2da6b4d1d354c3fd5387077398e45c
+  # Meson subprojects that ribbon's wrap files would otherwise download during the build;
+  # htslib comes from Bioconda instead (see build.sh)
+  - url: https://github.com/odygrd/quill/archive/refs/tags/v10.0.1.tar.gz
+    sha256: ec7c0291d8b6533fc6e01d8e6694c5fcc3c803109b7397197c2c7ebd0107129f
+    folder: subprojects/quill-10.0.1
+  - url: https://github.com/martinus/unordered_dense/archive/refs/tags/v4.8.1.tar.gz
+    sha256: 9f7202ec6d8353932ef865d33f5872e4b7a1356e9032da7cd09c3a0c5bb2b7de
+    folder: subprojects/unordered_dense-4.8.1
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin='x.x') }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - meson
+    - ninja
+    - pkg-config
+  host:
+    - htslib
+    - zlib
+    - bzip2
+    - xz
+    - libdeflate
+  run:
+    - zlib
+    - bzip2
+    - xz
+    - libdeflate
+
+test:
+  commands:
+    - ribbon --help
+    - ribbon --version
+
+about:
+  home: https://github.com/zrudnick/ribbon
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    # third-party code compiled into the binary: ribbon's licenses/ folder and the
+    # LICENSE files of the downloaded subprojects
+    - licenses/
+    - subprojects/quill-10.0.1/LICENSE
+    - subprojects/unordered_dense-4.8.1/LICENSE
+  summary: "Transcript assembly from full-length scRNA-seq."
+  dev_url: https://github.com/zrudnick/ribbon
+
+extra:
+  recipe-maintainers:
+    - zrudnick
