@@ -1,0 +1,60 @@
+{% set name = "fair-phyloflow" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # Verify the tagged release archive so package builds use the reviewed source.
+  url: https://github.com/LukaIvkovicc/FAIR-PhyloFlow/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 03b90c9756478e401540c518e1acd660b227100288f09cf6fd996997d55915ad
+
+build:
+  noarch: python
+  number: 0
+  # A 0.x minor version may introduce breaking changes for downstream users.
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+
+requirements:
+  host:
+    - python >=3.11,<3.15
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.11,<3.15
+    - typer >=0.12.0
+    - pydantic >=2.7.0
+    - pyyaml >=6.0.1
+    - jinja2 >=3.1.4
+    - pandas >=2.2.2
+    - biopython >=1.83
+    - rich >=13.7.1
+
+test:
+  imports:
+    - fair_phyloflow
+    - fair_phyloflow.cli
+  source_files:
+    - examples/demo_project
+  files:
+    - run_plan_smoke.py
+  commands:
+    - fair-phyloflow --help
+    - fair-phyloflow plan --help
+    # Reporting relies on this template being included in the installed wheel.
+    - python -c "from importlib.resources import files; assert files('fair_phyloflow').joinpath('templates/report.html.j2').is_file()"
+    - python run_plan_smoke.py
+
+about:
+  home: https://github.com/LukaIvkovicc/FAIR-PhyloFlow
+  summary: Decision-aware phylogenomics with reproducible workflows and transparent provenance
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - LukaIvkovicc
