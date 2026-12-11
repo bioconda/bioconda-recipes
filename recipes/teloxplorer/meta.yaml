@@ -1,5 +1,5 @@
 {% set name = "teloxplorer" %}
-{% set version = "0.5.0" %}
+{% set version = "0.5.1" %}
 
 package:
   name: {{ name }}
@@ -7,11 +7,11 @@ package:
 
 source:
   url: https://github.com/hhuili/TeloXplorer/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: c5f16dfadc0c8bd86ba541dec47d555f6205053be391f33a7e030540bccc39f6
+  sha256: 1ebb914143a738c2ed0ccc8860c8f0dfc895f8dbd09f4ee30564898de86fb33c
 
 build:
   number: 0
-  skip: true  # [win or py < 310 or py >= 314]
+  skip: true  # [win or py < 311 or py >= 314]
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
@@ -26,7 +26,7 @@ requirements:
     - make
   host:
     - cmake >=3.15
-    - python >=3.10,<3.14
+    - python
     - pip
     - scikit-build-core >=0.5.1
     - pybind11 >=2.10.0
@@ -35,8 +35,7 @@ requirements:
     - llvm-openmp  # [osx]
     - libgomp      # [linux]
   run:
-    - python >=3.10,<3.14
-    - click >=8.0
+    - python
     - numpy
     - pandas
     - pysam >=0.19.1
@@ -47,7 +46,7 @@ requirements:
     - telox-pyabpoa ==1.5.6.post1
     - natsort >=8.0.0
     - polyleven
-    - typer >=0.16.0
+    - typer >=0.29.0
     - minimap2
     - samtools
     - seqtk
@@ -64,6 +63,7 @@ test:
   commands:
     - telox --version
     - telox --help
+    - telox asm --help
     - telogrep --help
     - command -v minimap2
     - python -c "import telox.telox_tvr as t; assert t.pyabpoa.__name__ == 'telox_pyabpoa'"
