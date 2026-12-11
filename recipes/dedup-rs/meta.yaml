@@ -20,7 +20,11 @@ requirements:
     - {{ compiler('rust') }}
     - {{ stdlib('c') }}
     - cargo-bundle-licenses
-    - clangdev
+    # bindgen (via hts-sys) needs libclang. On macOS, take libclang alone, at the version
+    # of the clang compiler (19), whose builtin headers it uses: clangdev pulls in llvmdev,
+    # whose lib/libLLVM.dylib replaces the one conda-forge's rustc loads and breaks rustc.
+    - clangdev       # [linux]
+    - libclang 19.*  # [osx]
     - make
     - cmake
 
