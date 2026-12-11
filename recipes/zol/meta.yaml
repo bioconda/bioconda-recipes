@@ -1,5 +1,5 @@
 {% set name = "zol" %}
-{% set version = "1.8.0" %}
+{% set version = "1.8.1" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/Kalan-Lab/zol/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: e0f75f15f0d342f9645310bd54fe4f17f6da921c900d87b57ab2e54d1b484557
+  sha256: 934358afedcae8b91adc370437f305b9d0ffdc1a230af55efbe21d42c20a680e
   folder: zol_folder
 
 build:
@@ -21,8 +21,8 @@ build:
     - cd "${SRC_DIR}/zol_folder"
     - "{{ PYTHON }} -m pip install 'gravis @ https://github.com/raufs/gravis/archive/refs/tags/v0.1.1.tar.gz#sha256=d8a8b09a23522ab746eea740adc05f22cb6a1d5190c1b64ee4f304e62b37268b' --no-deps --no-build-isolation -vv"
     - "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
-    - ${CXX} ${CXXFLAGS} -std=c++14 -o "${PREFIX}/bin/runRBH" src/zol/orthologs/runRBH.cpp ${LDFLAGS}
-    - ${CXX} ${CXXFLAGS} -std=c++14 -o "${PREFIX}/bin/splitDiamondResults" src/zol/orthologs/splitDiamondResults.cpp ${LDFLAGS}
+    - ${CXX} ${CXXFLAGS} -std=c++14 -fno-sized-deallocation -o "${PREFIX}/bin/runRBH" src/zol/orthologs/runRBH.cpp ${LDFLAGS}
+    - ${CXX} ${CXXFLAGS} -std=c++14 -fno-sized-deallocation -o "${PREFIX}/bin/splitDiamondResults" src/zol/orthologs/splitDiamondResults.cpp ${LDFLAGS}
     - mkdir -p "${PREFIX}/share/${PKG_NAME}-${PKG_VERSION}/db" "${PREFIX}/etc/conda/activate.d" "${PREFIX}/etc/conda/deactivate.d"
     - printf '%s\n' 'Default conda space for downloading annotation databases.' > "${PREFIX}/share/${PKG_NAME}-${PKG_VERSION}/db/README.txt"
     - printf 'export ZOL_DATA_PATH="${CONDA_PREFIX}/share/%s/db"\nexport ZOL_EXEC_PATH="${CONDA_PREFIX}/bin"\n' "${PKG_NAME}-${PKG_VERSION}" > "${PREFIX}/etc/conda/activate.d/zol.sh"
@@ -35,7 +35,7 @@ requirements:
   host:
     - python
     - pip
-    - setuptools
+    - setuptools >=77
   run:
     - python
     - curl

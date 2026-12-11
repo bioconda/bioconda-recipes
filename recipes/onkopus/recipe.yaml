@@ -2,6 +2,7 @@ schema_version: 1
 
 context:
   version: "0.7.0"
+  python_min: "3.9"
 
 package:
   name: onkopus
@@ -13,15 +14,17 @@ source:
 
 build:
   number: 0
-  skip: match(python, "<3.9")
   script: ${{ PYTHON }} -m pip install . -vv
+  noarch: python
 
 requirements:
   host:
-    - python
+    - python ${{ python_min }}.*
     - pip
+    - setuptools
+    - adagenes
   run:
-    - python
+    - python >=${{ python_min }}
     - requests
     - numpy
     - matplotlib-base
@@ -35,6 +38,8 @@ requirements:
 
 tests:
   - python:
+      python_version:
+        - ${{ python_min }}.*
       imports:
         - onkopus
       pip_check: true
