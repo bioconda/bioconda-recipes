@@ -52,10 +52,16 @@ test:
     - test -s "${PREFIX}/share/hvrlocator/ecoli_rf_model.npz"
     - python -c "import hvrlocator as h; p = h.data_file_path(h.MODEL_FILE); assert p, 'model not found'; h.load_rf_model(p)"
     # and found at run time by data_file_path(): an alignment to the reference
-    # covering V4 exactly, handed to the fasta subcommand
-    - python -c "from Bio import SeqIO; r = str(next(SeqIO.parse('${PREFIX}/share/hvrlocator/ecoli.fa', 'fasta')).seq); n = len(r); seq = '-' * 480 + r[480:812] + '-' * (n - 812); open('asvs.fa', 'w').write(f'>asv1\n{seq}\n>asv2\n{seq}\n')"
+    # covering V4 exactly, handed to the fasta subcommand.
+    # NOTE: no squared brackets in any test command. conda-build re-parses the
+    # test commands of the packaged recipe and drops every line whose last
+    # character sequence is "[...]" (it mistakes it for a preprocessor
+    # selector), which silently mangles long one-liners that the YAML emitter
+    # wrapped at such a position. Use dict.get()/enumerate() instead of
+    # indexing.
+    - python -c "from Bio import SeqIO; ref = str(next(SeqIO.parse('${PREFIX}/share/hvrlocator/ecoli.fa', 'fasta')).seq); seq = ''.join(c if 480 <= i < 812 else '-' for i, c in enumerate(ref)); open('asvs.fa', 'w').write(f'>asv1\n{seq}\n>asv2\n{seq}\n')"
     - hvrlocator fasta -f asvs.fa -o out -t 0.6
-    - python -c "import csv; row = next(csv.DictReader(open('out/hvrlocator_output.txt'), delimiter='\t')); assert row['Cov_V4'] == '1.00', row['Cov_V4']; assert row['Coverage_based_HV_region_start'] == 'V4', row['Coverage_based_HV_region_start']"
+    - python -c "import csv; row = next(csv.DictReader(open('out/hvrlocator_output.txt'), delimiter='\t')); assert row.get('Cov_V4') == '1.00', row; assert row.get('Coverage_based_HV_region_start') == 'V4', row.get('Coverage_based_HV_region_start')"
 
 about:
   home: "https://github.com/fbcorrea/hvrlocator"
