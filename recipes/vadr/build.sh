@@ -20,7 +20,8 @@ patch fasta/src/defs.h fasta-mods/vadr-fasta-defs.patch
 
 # build fasta specific to vadr
 cd fasta/src
-make -f ../make/Makefile.vadr_install all CC="${CC} ${CPPFLAGS} ${CFLAGS}" LDFLAGS="${LDFLAGS}" LIB_M='-lm'
+# FASTA uses pre-C23 function declarations; GCC 15 defaults to C23
+make -f ../make/Makefile.vadr_install all CC="${CC} ${CPPFLAGS} ${CFLAGS} -std=gnu17" LDFLAGS="${LDFLAGS}" LIB_M='-lm'
 cd ../
 cp {bin/*36,bin/map_db,scripts/*.pl,misc/*.pl} ${PREFIX}/bin
 cp -R {doc,data,seq} ${PREFIX}/share
@@ -38,7 +39,7 @@ mkdir -p ${VADR_DIR} ${VADRMODELDIR}
 cp -r ./ ${VADR_DIR}/
 
 # Install SARS-CoV-2 model (~15mb)
-VADRMODELDIR="${VADRMODELDIR}" BIOCONDA_BUILD=1 bash -c '${PREFIX}/bin/download-vadr-models.sh sarscov2'
+VADRMODELDIR="${VADRMODELDIR}" VADRVERSION="${PKG_VERSION}" BIOCONDA_BUILD=1 bash -c '${PREFIX}/bin/download-vadr-models.sh sarscov2'
 
 # Setup the VADR env variables
 mkdir -p ${PREFIX}/etc/conda/activate.d ${PREFIX}/etc/conda/deactivate.d
