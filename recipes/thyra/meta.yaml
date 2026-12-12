@@ -1,0 +1,72 @@
+{% set name = "thyra" %}
+{% set version = "4.10.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/t/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: d8fb60c888cce375af7aa56e3254fd4d362a65503e98b3258f36255188d4b62c
+
+build:
+  entry_points:
+    - thyra = thyra.__main__:cli
+    - thyra-check-ontology = thyra.tools.check_ontology:main
+    - thyra-example-data = thyra.tools.make_example_data:main
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage("thyra", max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.12,<3.15
+    - hatchling
+    - pip
+  run:
+    - python >=3.12,<3.15
+    - dask-core >=2026.3.0,<2026.8
+    - click >=8.1,<9
+    - defusedxml >=0.7.1
+    - geopandas >=0.9.0
+    - numpy >=2.0.0,<3
+    - pandas >=2.0.0,<4
+    - pyimzml >=1.4.0
+    - scipy >=1.7.0
+    - shapely >=2.0.0
+    - spatialdata >=0.8.0,<0.9
+    - ome-zarr >=0.16.0,<0.19
+    - tqdm >=4.50.0
+    - zarr >=3.4.0,<3.5
+    - imagecodecs >=2024.1.1
+    - anndata >=0.13.2,<0.14
+    - psutil >=5.0.0
+    - pydantic >=2.7,<3
+    - tifffile >=2026.5.2
+    - xarray >=2024.10.0
+    - pillow >=10.1
+
+test:
+  imports:
+    - thyra
+  commands:
+    - pip check
+    - thyra --help
+    - thyra-check-ontology --help
+    - thyra-example-data --help
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/M4i-Imaging-Mass-Spectrometry/thyra
+  summary: Convert mass spectrometry imaging (MSI) data into the open SpatialData/Zarr format
+  doc_url: https://M4i-Imaging-Mass-Spectrometry.github.io/thyra/
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - nilchia
