@@ -104,37 +104,23 @@ jobs:
               rm -f "$conda_bld"/$n/*.conda
           done
 
+          # handle-merged-pr reads images/ alongside packages/ in linux-packages.
+          # Clear both before export so package preparation preserves the images.
+          rm -rf /tmp/artifacts
           bioconda-utils build recipes config.yml \
-            --docker --mulled-build-and-test \
+            --docker --container-export /tmp/artifacts/images \
             --git-range origin/"$GITHUB_BASE_REF"...HEAD
 
       - name: Prepare artifacts
         run: |
           source scripts/activate-bioconda-utils.sh
           conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
-          (
-          rm -rf /tmp/artifacts
           mkdir -p /tmp/artifacts/packages
           cd "$conda_bld" || exit 0
           find . -name .cache | xargs rm -rf || true
           for n in index.html channeldata.json linux-64 osx-64 noarch; do
             cp -rv $n /tmp/artifacts/packages || true
           done
-          if command -V docker >/dev/null; then
-            mkdir -p /tmp/artifacts/images
-            cd /tmp/artifacts/images
-            docker image ls --format='{{.Repository}}:{{.Tag}}' | \
-              { grep biocontainers || true ; } | \
-              xargs -n1 -P4 bash -c '
-                test -n "${1+x}" || exit 0
-                echo "Start compressing docker image ${1} ..."
-                docker save "${1}" | pigz -1 -c > "${1##*/}.tar.gz"
-                echo "Finished compressing docker image ${1} ."
-                ' --
-            # There's no : allowed in artifact names, replace it with ---
-            for f in /tmp/artifacts/images/*:* ; do mv -- "$f" "${f//:/---}"; done
-          fi
-          ) || true
 
       - name: Archive packages
         uses: actions/upload-artifact@v6
