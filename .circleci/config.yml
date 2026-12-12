@@ -63,7 +63,7 @@ jobs: # a basic unit of work in a run
 
             if command -V docker >/dev/null; then
               bioconda-utils build recipes config.yml \
-                  --lint --docker --mulled-build-and-test \
+                  --lint --docker --container-test \
                   --git-range origin/master...HEAD
             else
               bioconda-utils build recipes config.yml \
@@ -82,18 +82,6 @@ jobs: # a basic unit of work in a run
             for n in index.html channeldata.json linux-aarch64 linux-64 osx-64 osx-arm64 noarch; do
               cp -rv $n /tmp/artifacts/packages || true
             done
-            if command -V docker >/dev/null; then
-              mkdir -p /tmp/artifacts/images
-              cd /tmp/artifacts/images
-              docker image ls --format='{{.Repository}}:{{.Tag}}' | \
-                { grep biocontainers || true ; } | \
-                xargs -n1 -P4 bash -c '
-                  test -n "${1+x}" || exit 0
-                  echo "Start compressing docker image ${1} ..."
-                  docker save "${1}" | gzip -c > "${1##*/}.tar.gz"
-                  echo "Finished compressing docker image ${1} ."
-                  ' --
-            fi
             ) || true
 
       - store_artifacts:
@@ -194,7 +182,7 @@ jobs: # a basic unit of work in a run
             echo '============'
             bioconda-utils build recipes config.yml \
               --worker-offset << parameters.runner >> --n-workers 20 \
-              --docker --mulled-build-and-test \
+              --docker --container-test \
               --anaconda-upload \
               --record-build-failures \
               --skiplist-leaves
@@ -226,7 +214,7 @@ jobs: # a basic unit of work in a run
 
             # build and push all leftover packages
             bioconda-utils build recipes config.yml \
-                --docker --mulled-build-and-test \
+                --docker --container-test \
                 --anaconda-upload \
                 --lint --exclude bioconda-repodata-patches
 

@@ -1,0 +1,100 @@
+{% set name = "summit" %}
+{% set version = "1.0.1" %}
+# The commit of the release tag and the tracked-source digest that SUMMIT's CMakeLists.txt computes for it in a git
+# checkout. The release tarball has no .git; the contextual GxE reference needs both. Update version, commit,
+# tree_sha256 and sha256 together for each release: `git rev-parse vX.Y.Z^{commit}` gives the commit and
+# `python source_tree_sha256.py DIR` on the unpacked tarball gives tree_sha256 (build.sh stops on a mismatch).
+{% set commit = "cdd08116b18176f9109883577ce3030477d1bcb9" %}
+{% set tree_sha256 = "5583d78c5f45559730fdedd5bbdf94ad1cbbf3d859aded4d8e9a5098d670ad0b" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/sriramlab/SUMMIT/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 3572522d1fa07498a34619b317ea4f5786896bddc861ac4145a40384f2f325ad
+
+build:
+  number: 0
+  # conda-forge's bed-reader has builds for Python 3.12 and older only. Python 3.10's zipfile writes the contextual
+  # GxE artifacts with ZIP version 20, which SUMMIT's canonical-layout check rejects (3.11 and later write 45).
+  skip: true  # [win or py < 311 or py > 312]
+  script_env:
+    - SUMMIT_SOURCE_COMMIT={{ commit }}
+    - SUMMIT_SOURCE_TREE_SHA256={{ tree_sha256 }}
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.21
+    - ninja
+    - llvm-openmp  # [osx]
+  host:
+    - python
+    - pip
+    - scikit-build-core >=0.5
+    - nanobind >=2.2
+    - openblas >=0.3.31
+    - libopenblas >=0.3.31
+    - libblas * *openblas
+    - libcblas * *openblas
+    - llvm-openmp  # [osx]
+  run:
+    - python
+    - numpy >=1.25
+    - pandas >=2.0,<4
+    - scipy >=1.11
+    - tqdm >=4.64
+    - bed-reader >=1.0
+    - psutil
+    - threadpoolctl >=3.2
+    - pgenlib >=0.94,<1
+    # SUMMIT links OpenBLAS directly; NumPy must use the same OpenBLAS (one BLAS runtime per process).
+    - libopenblas >=0.3.31
+    - libblas * *openblas
+    - libcblas * *openblas
+
+test:
+  requires:
+    - pip
+  imports:
+    - summit
+    - summit.gwldcore
+    - summit.winldcore
+    - summit.gxeldcore
+  commands:
+    - pip check
+    - summit --version | grep -qx "summit {{ version }}"
+    - summit --help > /dev/null
+    - summit pgs --help > /dev/null
+    - summit reference --help > /dev/null
+    - summit admixed-ld --help > /dev/null
+    # No square brackets here: conda-build reads a stored test line ending in a bracketed term as a selector.
+    - python -c "from summit import gxeldcore as g; b = g.build_info(); assert (b.get('source_commit'), b.get('source_tree_sha256')) == ('{{ commit }}', '{{ tree_sha256 }}'), b"
+
+about:
+  home: https://github.com/sriramlab/SUMMIT
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Heritability, genetic correlation and gene-environment interaction from GWAS summary statistics and LD scores.
+  description: |
+    SUMMIT estimates SNP heritability and genetic correlation from GWAS summary
+    statistics with genome-wide LD scores computed from reference genotypes. It also
+    fits partitioned and batch analyses, cohorts with related individuals, admixed
+    cohorts (SUMMIT-MIX), gene-environment interaction models (SUMMIT-GxE), PCGC for
+    binary traits, quantitative epistasis and GxE polygenic scores.
+  doc_url: https://github.com/sriramlab/SUMMIT/wiki
+  dev_url: https://github.com/sriramlab/SUMMIT
+
+extra:
+  additional-platforms:
+    - osx-arm64
+  identifiers:
+    - doi:10.1101/gr.279207.124
+  recipe-maintainers:
+    - bronsonj98
