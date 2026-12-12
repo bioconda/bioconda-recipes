@@ -1,0 +1,57 @@
+{% set name = "red-threads" %}
+{% set version = "2.1.0" %}
+{% set sha256 = "4df360c829f0c47637c3b7ce633e46df587e0ae5ea58d460b020cd0107691a51" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/cnag-aat/Red/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - make
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+  host:
+    - llvm-openmp  # [osx]
+  run:
+    - llvm-openmp  # [osx]
+
+test:
+  commands:
+    - 'Red 2>&1 | grep "Version: {{ version }}"'
+    - 'Red 2>&1 | grep -- "-ksm"'
+
+about:
+  home: https://github.com/cnag-aat/Red
+  dev_url: https://github.com/cnag-aat/Red
+  doc_url: https://github.com/cnag-aat/Red/blob/v{{ version }}/README.md
+  license: Custom OSS
+  license_family: PUBLIC-DOMAIN
+  summary: "Multi-threaded Red (REpeat Detector): de-novo repeat detection and masking."
+  description: |
+    A fork of Red 2.0 (Girgis 2015) that processes a single multi-FASTA genome
+    in parallel (per sequence and per 1-Mb segment) instead of one file per
+    sequence, with an exact two-state Viterbi decoder. It fixes a Red 2.0 bug
+    that made the k-mer table, and so the output, depend on the number of
+    threads, adds -hrd (hard-masking) and -ksm (keep the input's soft-masking),
+    creates missing output directories and exits non-zero on write errors.
+    Installs the same `Red` command as the `red` package, so the two cannot
+    be installed in the same environment.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1186/s12859-015-0654-5
+  recipe-maintainers:
+    - talioto
