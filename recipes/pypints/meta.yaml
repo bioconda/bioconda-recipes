@@ -1,26 +1,28 @@
 {% set name = "pyPINTS" %}
-{% set version = "1.1.15" %}
+{% set version = "1.3.0" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name|lower }}
+  version: {{ version }}
 
 source:
-  url: "https://files.pythonhosted.org/packages/ea/29/fa53484cb5b13f992a15dba043222105b5a18340756f8d16b6b4c27b9876/pypints-1.1.15.tar.gz"
-  sha256: 3938adbaa5517d0984eaca2388d9ec121063ad560bcd5a82477c176a5dbebeef
+  url: https://pypi.org/packages/source/p/pypints/pypints-{{ version }}.tar.gz
+  sha256: a439f47a46e3ccbc181a90e0f4adb85fed3449474235cae72abacd10b826e30f
 
 build:
   number: 0
-  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv"
   noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
-    - {{ pin_subpackage('pypints', max_pin="x") }}
+    - {{ pin_subpackage(name|lower, max_pin="x") }}
 
 requirements:
   host:
-    - pip
     - python
+    - pip
+    - setuptools
   run:
+    - python
     - bedtools
     - biopython
     - matplotlib-base
@@ -29,7 +31,6 @@ requirements:
     - pybedtools
     - pybigwig
     - pysam
-    - python
     - requests
     - samtools
     - scipy
@@ -41,12 +42,13 @@ test:
     - pints
 
 about:
-  home: "https://pints.yulab.org"
-  license: GPL-3.0-only
+  home: "https://github.com/hyulab/PINTS"
+  license: "GPL-3.0-only"
   license_family: GPL3
   license_file: LICENSE
-  summary: "Peak Identifier for Nascent Transcripts Starts (PINTS)"
+  summary: "Peak Identifier for Nascent Transcripts Starts (PINTS)."
   dev_url: "https://github.com/hyulab/PINTS"
+  doc_url: "https://pints.yulab.org"
 
 extra:
   identifiers:

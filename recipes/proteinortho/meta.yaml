@@ -1,6 +1,6 @@
 {% set name = "proteinortho" %}
-{% set version = "6.3.5" %}
-{% set sha256 = "1b477657c44eeba304d3ec6d5179733d4c2b3857ad92dcbfe151564790328ce0" %}
+{% set version = "6.3.8" %}
+{% set sha256 = "3e1c8ea935d39e52e58dcacbba2ac61a5f03b61a2544cb6f2851ef7b621ca27e" %}
 
 package:
   name: {{ name }}
@@ -20,23 +20,28 @@ requirements:
     - make
     - {{ compiler('cxx') }}
     - {{ compiler('fortran') }}
+    - {{ stdlib('c') }}
     - cmake
   host:
     - llvm-openmp  # [osx]
     - libgomp      # [linux]
-    - liblapack
-    - blis
+    - liblapacke
+    - libblas
   run:
     - llvm-openmp  # [osx]
     - libgomp      # [linux]
     - perl
+    - perl-dbi
+    - perl-dbd-sqlite
     - python
     - diamond >=0.9.29
-    - liblapack
-    - blis
+    - liblapacke
+    - libblas
  
 test:
   commands:
+    - perl -MDBI -e 'print $DBI::VERSION'
+    - perl -MDBD::SQLite -e 'print $DBD::SQLite::VERSION'
     - proteinortho --version
     - proteinortho -test
     - proteinortho_clustering -test
@@ -59,4 +64,5 @@ extra:
     - usegalaxy-eu:proteinortho_summary
     - usegalaxy-eu:proteinortho_grab_proteins
   additional-platforms:
+    - osx-arm64
     - linux-aarch64

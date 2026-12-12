@@ -1,4 +1,4 @@
-{% set version = "1.3.6" %}
+{% set version = "1.6.5" %}
 
 package:
   name: dfast
@@ -6,51 +6,52 @@ package:
 
 source:
   url: https://github.com/nigyta/dfast_core/archive/{{ version }}.tar.gz
-  sha256: 5db7422c6bc3f306dcdf68ea454e57a43b218369e89dd1c1ebdffcbc02982b51 
+  sha256: 2a9e78a83d4a5e95b959fc6b93cdcca067d7e3703d5eb3e51d7353bccea062b1
 
 build:
   number: 0
-  binary_relocation: False # [osx]
+  # DFAST 1.6 bundles no executables (MGA and CRT were removed), so the package is noarch.
+  noarch: generic
   run_exports:
     - {{ pin_subpackage("dfast", max_pin="x.x") }}
 
 requirements:
-  build:
-    - {{ compiler('c') }}
-    - {{ compiler('cxx') }}
-    - python >=3.7
-    - biopython >=1.67
-  host:
-    - zlib
   run:
-    - zlib
-    - python >=3.7
+    - python >=3.10
     - biopython
-    - openjdk
+    - diced >=0.1.4  # CRISPR prediction
+    - prodigal  # CDS prediction (default)
     - aragorn
-    - barrnap
-    - blast >=2.6.0
+    - blast >=2.13
+    - rpsbproc >=0.5
     - ghostx
-    - hmmer >=3.1b2
-    - metagene_annotator >=1.0
-    - plasmidfinder >=2.1.6
+    - diamond  # --aligner diamond
+    - hmmer >=3.1b2  # hmmscan, nhmmer and hmmbuild (rRNA prediction)
+    - last >=1180  # lastal -G <genetic code>
+    - defense-finder  # --modules defense (the models are downloaded by dfast_file_downloader.py --modules defense)
+  # Not dependencies (optional, see README): metagene_annotator (--use_mga; linux-64 only),
+  # integron_finder >=2.0.6 (--modules integron; requires hmmer <=3.3.2, which is not available for
+  # linux-aarch64 and osx-arm64), PlasmidFinder 3.x (PyPI) and MobileElementFinder
+  # (installed by dfast_file_downloader.py --modules mge).
 
 test:
+  imports:
+    - diced
   commands:
     - dfast --version
+    - dfast_file_downloader.py -h
+    - prodigal -v
 
 about:
-  home: 'https://dfast.nig.ac.jp'
-  license: "GPLv3"
-  license_family: GPL
+  home: "https://dfast.nig.ac.jp"
+  license: "GPL-3.0-only"
+  license_family: GPL3
   license_file: "docs/LICENSE"
   summary: "DDBJ Fast Annotation and Submission Tool - Prokaryotic genome annotation pipeline"
   dev_url: "https://github.com/nigyta/dfast_core"
+  doc_url: "https://github.com/nigyta/dfast_core/blob/{{ version }}/README.md"
 
 extra:
   identifiers:
     - biotools:dfast
     - doi:10.1093/bioinformatics/btx713
-  skip-lints:
-    #We ship some custom last binaries
-    - should_be_noarch_generic

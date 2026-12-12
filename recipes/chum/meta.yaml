@@ -1,0 +1,54 @@
+{% set name = "chum" %}
+{% set version = "0.4.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/fg-labs/{{ name }}/archive/{{ version }}.tar.gz
+  sha256: fe50a85c941d9b1cc2750b3bf903f9a31f64f1a7599947bd444d10a3544913f5
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    # bindgen only needs libclang. On osx, clangdev's llvmdev puts an unversioned libLLVM.dylib
+    # (LLVM 19) in BUILD_PREFIX/lib, where conda-forge rust >= 1.99 resolves its own
+    # @rpath/libLLVM.dylib (LLVM 23) and aborts with an LLVM version mismatch.
+    - clangdev  # [not osx]
+    - libclang  # [osx]
+    - pkg-config
+    - make
+    - cmake
+  run:
+    - blast >=2.0
+    - viennarna >=2.0
+
+test:
+  commands:
+    - {{ name }} --help
+
+about:
+  home: "https://github.com/fg-labs/{{ name }}"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Evaluate the effectiveness of baits in a hybrid selection panel."
+  dev_url: "https://github.com/fg-labs/{{ name }}"
+  doc_url: "https://github.com/fg-labs/{{ name }}/blob/{{ version }}/README.md"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - clintval

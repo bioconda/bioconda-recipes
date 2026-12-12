@@ -1,0 +1,52 @@
+{% set name = "scanpro" %}
+{% set version = "0.5.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/s/scanpro/scanpro-{{ version }}.tar.gz
+  sha256: b6e4dcfb4d19b8eccdaebd02d0edb46505ebc3b2ec183a17061e28ebbc9e5cf2
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('scanpro', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - setuptools
+    - wheel
+    - numpy
+    - pip
+  run:
+    - python >=3.9
+    - pandas
+    - statsmodels
+    - matplotlib-base
+    - numpy
+    - seaborn
+    - patsy
+
+test:
+  imports:
+    - scanpro
+  commands:
+    - pip check
+  requires:
+    - pip
+
+about:
+  home: https://github.com/loosolab/scanpro
+  dev_url: https://github.com/loosolab/scanpro
+  summary: Single-Cell Analysis of Proportions
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - yalayoubi

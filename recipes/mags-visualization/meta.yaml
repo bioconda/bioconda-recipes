@@ -1,0 +1,55 @@
+
+{% set name = "mags-visualization" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/usegalaxy-eu/MAGs-visualization/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 8472478c6cb7011cef5ddca9a09b05c56b775cb6d67d7187b8bf789a12fb86c3
+
+build:
+  noarch: python
+  number: 0
+  script:
+    - python -m pip install . --no-deps -vv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9,<3.13
+    - pip
+    - setuptools >=61
+    - wheel
+  run:
+    - python >=3.9,<3.13
+    - pandas
+    - numpy
+    - matplotlib-base >=3.6
+    - seaborn
+    - plotly <7
+    - python-kaleido =0.2.1
+
+test:
+  imports:
+      - mags_visualization
+      - mags_visualization.sankey_taxa
+      - mags_visualization.overview
+  commands:
+    - mags-visualization --help
+    - mags-visualization overview-figure --help
+
+about:
+  home: https://github.com/usegalaxy-eu/MAGs-visualization
+  summary: "Visualization toolkit for MAG quality, taxonomy, clustering, abundance patterns and functional annotation."
+  license: GPL-3.0
+  license_family: GPL3
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - alexandrah1704
+    - paulzierep

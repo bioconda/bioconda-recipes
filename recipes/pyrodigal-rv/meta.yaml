@@ -1,0 +1,43 @@
+{% set name = "pyrodigal-rv" %}
+{% set version = "0.1.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/pyrodigal_rv-{{ version }}.tar.gz
+  sha256: 959ac979d906120e3ff1647d210d0855268cb0bfcea84e38314c6cfa84d84747
+
+build:
+  script: {{ PYTHON }} -m pip install . --ignore-installed  --use-pep517 --no-deps -vvv
+  noarch: python
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python
+    - setuptools >=46.4
+    - wheel >=0.23
+    - packaging >=19.1
+    - pycparser
+    - pip
+  run:
+    - python
+    - pyrodigal >=3.1,<4
+    - importlib-resources # [py<39]
+
+test:
+  imports:
+    - pyrodigal_rv
+  commands:
+    - python -m unittest -vv pyrodigal_rv.tests
+
+about:
+  home: https://github.com/LanderDC/pyrodigal-rv
+  summary: A Pyrodigal extension to predict genes in RNA viruses.
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: COPYING
