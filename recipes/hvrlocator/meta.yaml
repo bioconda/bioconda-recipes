@@ -1,5 +1,5 @@
 {% set name = "hvrlocator" %}
-{% set version = "0.1" %}
+{% set version = "0.2" %}
 
 package:
   name: {{ name|lower }}
@@ -7,13 +7,7 @@ package:
 
 source:
   url: https://github.com/fbcorrea/hvrlocator/archive/refs/tags/{{ version }}.tar.gz
-  sha256: e65d352d288dc3e8942f32a71f87a3027cdf14841f3dc1b311cdd8c51c36fdc8
-  # Tag 0.1, branch main and branch Version-0.2 all point to the same commit, and
-  # setup.py in that commit declares version 0.2 (upstream has no 0.2 tag and no
-  # PyPI release). The release version is the tag, so the declared version is
-  # patched to match it.
-  patches:
-    - 0001-set-version-to-0.1.patch
+  sha256: 20d89059d14842d7e81fec20a15abf661155b023f9ac17772246527759156624
 
 build:
   noarch: python
@@ -23,37 +17,51 @@ build:
 
 requirements:
   host:
-    - python >=3.9,<3.12
+    - python >=3.9
     - pip
     - setuptools
     - wheel
   run:
-    - python >=3.9,<3.12
+    - python >=3.9
+    # imports of hvrlocator.py; the npz model needs nothing but numpy, and
+    # scipy and matplotlib from install_requires are only used by the model
+    # training and export scripts, which are not run here
     - biopython
-    - joblib
     - numpy
-    # rf_model.pkl is a scikit-learn 1.1.3 pickle that newer releases refuse to
-    # load, and scikit-learn 1.1.3 has no Python 3.12 build (hence the python cap).
-    - scikit-learn 1.1.3
-    # external programs hvrlocator.py runs via subprocess
-    - mafft
+    # external programs hvrlocator.py runs via subprocess: fastp and vsearch for
+    # the fastq subcommand (vsearch only for paired-end data), mafft for fastq
+    # and sra, fastq-dump (sra-tools) for sra
     - fastp
-    - vsearch
+    - mafft
     - sra-tools
+    - vsearch
 
 test:
   imports:
     - hvrlocator
   commands:
     - hvrlocator --help
-    - hvrlocator sra --help
+    - hvrlocator fastq --help
     - hvrlocator fasta --help
+    - hvrlocator sra --help
     - hvrlocator table --help
     - python -c "import importlib.metadata as m; assert m.version('hvrlocator') == '{{ version }}'"
+    # data files shipped with the source, installed into share/hvrlocator
     - test -s "${PREFIX}/share/hvrlocator/ecoli.fa"
-    - test -s "${PREFIX}/share/hvrlocator/rf_model.pkl"
-    # hvrlocator falls back to the reference next to its module
-    - python -c "import os, hvrlocator; assert os.path.isfile(os.path.join(os.path.dirname(hvrlocator.__file__), 'ecoli.fa'))"
+    - test -s "${PREFIX}/share/hvrlocator/ecoli.tsv"
+    - test -s "${PREFIX}/share/hvrlocator/ecoli_rf_model.npz"
+    - python -c "import hvrlocator as h; p = h.data_file_path(h.MODEL_FILE); assert p, 'model not found'; h.load_rf_model(p)"
+    # and found at run time by data_file_path(): an alignment to the reference
+    # covering V4 exactly, handed to the fasta subcommand.
+    # NOTE: no squared brackets in any test command. conda-build re-parses the
+    # test commands of the packaged recipe and drops every line whose last
+    # character sequence is "[...]" (it mistakes it for a preprocessor
+    # selector), which silently mangles long one-liners that the YAML emitter
+    # wrapped at such a position. Use dict.get()/enumerate() instead of
+    # indexing.
+    - python -c "from Bio import SeqIO; ref = str(next(SeqIO.parse('${PREFIX}/share/hvrlocator/ecoli.fa', 'fasta')).seq); seq = ''.join(c if 480 <= i < 812 else '-' for i, c in enumerate(ref)); open('asvs.fa', 'w').write(f'>asv1\n{seq}\n>asv2\n{seq}\n')"
+    - hvrlocator fasta -f asvs.fa -o out -t 0.6
+    - python -c "import csv; row = next(csv.DictReader(open('out/hvrlocator_output.txt'), delimiter='\t')); assert row.get('Cov_V4') == '1.00', row; assert row.get('Coverage_based_HV_region_start') == 'V4', row.get('Coverage_based_HV_region_start')"
 
 about:
   home: "https://github.com/fbcorrea/hvrlocator"
@@ -61,14 +69,15 @@ about:
   license_family: MIT
   license_file:
     - LICENSE_repository
-    - LICENSE for files .pkl and .fa
-  summary: "Locate the hypervariable regions of the 16S rRNA gene spanned by amplicon sequencing variants or SRA runs"
+    - LICENSE for files .pkl, .npz and .fa
+  summary: "Locate the hypervariable regions of the 16S rRNA gene spanned by amplicon sequencing variants, FASTQ files or SRA runs"
   description: |
-    HVRLocator aligns 16S rRNA amplicon sequencing variants (ASVs) or SRA runs to
-    a full-length Escherichia coli 16S rRNA reference and reports which
-    hypervariable regions (V1-V9) the sequences span, together with per-region
-    coverage. For FASTQ input a bundled Random Forest model predicts primer
-    presence from positional quality scores.
+    HVRLocator aligns 16S rRNA amplicon sequencing variants (ASVs) or the reads of
+    FASTQ files and SRA runs to a full-length Escherichia coli 16S rRNA reference
+    and reports which hypervariable regions (V1-V9) the sequences span, together
+    with per-region coverage. FASTQ input is quality filtered with fastp, merged
+    with vsearch when it is paired-end, and a bundled Random Forest model predicts
+    primer presence from positional quality scores.
   dev_url: "https://github.com/fbcorrea/hvrlocator"
   doc_url: "https://github.com/fbcorrea/hvrlocator#readme"
 
