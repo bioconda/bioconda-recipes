@@ -5,11 +5,17 @@ schedules:
       include:
         - master
     always: true
+
 pr: none
+
 trigger:
   branches:
     exclude:
       - "*"
+
+variables:
+  TTY_COMPATIBLE: 1
+  TTY_INTERACTIVE: 0
 
 jobs:
   - job: "build_and_push_linux"
@@ -23,41 +29,28 @@ jobs:
       - script: |
           git checkout master
 
-      - bash: echo "##vso[task.prependpath]/opt/mambaforge/bin"
-        displayName: Add conda to PATH
-
-      - bash: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{common,install-and-set-up-conda,configure-conda}.sh
-        displayName: Fetch bioconda install script
-
-      - script: bash install-and-set-up-conda.sh
-        displayName: Install bioconda-utils
-
-      # We reconfigure conda to use the right channel setup.
-      - script: bash configure-conda.sh
-        displayName: Configure conda
+      - bash: bash scripts/setup-bioconda-utils.sh
+        displayName: Set up pinned bioconda-utils
 
       - bash: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
-          conda-build --token $ANACONDA_TOKEN --user bioconda --quiet recipes/bioconda-repodata-patches
+          source scripts/activate-bioconda-utils.sh
+          conda build --token $ANACONDA_TOKEN --user bioconda --quiet recipes/bioconda-repodata-patches
         env:
           ANACONDA_TOKEN: $(ANACONDA_TOKEN)
         displayName: Rebuild and push the bioconda-repodata-patches package
 
       - bash: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
+          source scripts/activate-bioconda-utils.sh
 
           export OSTYPE="linux-gnu"
           export CI="true"
 
           # build and push all leftover packages
           bioconda-utils build recipes config.yml \
-              --docker --mulled-test --anaconda-upload --mulled-upload-target biocontainers \
-              --prelint --exclude bioconda-repodata-patches
+              --docker --container-build --anaconda-upload --container-upload-target biocontainers \
+              --lint --exclude bioconda-repodata-patches
         env:
           QUAY_OAUTH_TOKEN: $(QUAY_OAUTH_TOKEN)
           ANACONDA_TOKEN: $(ANACONDA_TOKEN)
@@ -75,33 +68,20 @@ jobs:
       - script: |
           git checkout master
 
-      - bash: echo "##vso[task.prependpath]/opt/mambaforge/bin"
-        displayName: Add conda to PATH
-
-      - bash: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{common,install-and-set-up-conda,configure-conda}.sh
-        displayName: Fetch bioconda install script
-
-      - script: bash install-and-set-up-conda.sh
-        displayName: Install bioconda-utils
-
-      # We reconfigure conda to use the right channel setup.
-      - script: bash configure-conda.sh
-        displayName: Configure conda
+      - bash: bash scripts/setup-bioconda-utils.sh
+        displayName: Set up pinned bioconda-utils
 
       - bash: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
+          source scripts/activate-bioconda-utils.sh
           export OSTYPE="darwin"
           export CI="true"
 
-          # Get MACOSX vars
-          source common.sh
+          run_conda_forge_build_setup
 
           bioconda-utils build recipes config.yml \
               --anaconda-upload \
-              --prelint
+              --lint
         env:
           QUAY_OAUTH_TOKEN: $(QUAY_OAUTH_TOKEN)
           ANACONDA_TOKEN: $(ANACONDA_TOKEN)

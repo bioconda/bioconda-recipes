@@ -7,8 +7,8 @@ mkdir -p "${TARGET}" "${PREFIX}/bin"
 cp -R insilicoPCR.jar lib run-insilicoPCR.sh VERSIONS.txt "${TARGET}/"
 chmod +x "${TARGET}/run-insilicoPCR.sh"
 
-# The environment's Java, BLAST+ and BBTools, even when it is not activated (a full path, a workflow manager):
-# insilicoPCR runs the blastn, makeblastdb and bbduk.sh it finds first on PATH.
+# The environment's Java and BBTools, even when it is not activated (a full path, a workflow manager):
+# insilicoPCR runs the bbduk.sh it finds first on PATH.
 cat > "${PREFIX}/bin/insilicoPCR" <<EOF
 #!/usr/bin/env bash
 BIN="\$(cd "\$(dirname "\$(readlink -f "\${BASH_SOURCE[0]}")")" && pwd)"
