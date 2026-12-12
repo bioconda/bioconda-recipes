@@ -1,54 +1,59 @@
 {% set name = "eggNOG-mapper" %}
-{% set version = "2.1.15" %}
+{% set version = "3.0.0-beta6" %}
 
 package:
   name: {{ name|lower }}
-  version: {{ version }}
+  version: {{ version|replace("-beta", "b") }}
 
 source:
   url: https://github.com/eggnogdb/eggnog-mapper/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: e2fa4402c15cfdcb85d9055450b974a100a2f74697a2c5b739a287c5182fa23b
+  sha256: dd01913f7790b2342b7a94b3695254d537986c7226fdb6a42a13e1b3589f5b38
   patches:
-    - relax-python-metadata.patch
+    - exclude-tests-package.patch
+    - fix-data-dir-precedence.patch
 
 build:
-  number: 1
-  noarch: python
-  script:
-    - sed -i.bak "s/eggnogmapper.bin/#eggnogmapper.bin/g" setup.cfg
-    - rm -rf *.bak
-    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage('eggnog-mapper', max_pin="x") }}
 
 requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
   host:
+    - python
     - pip
-    - python >=3.7,<3.12
+    - setuptools >=61.0
+    - cython >=3.0
   run:
-    - python >=3.7,<3.12
-    - biopython >=1.76
+    - python
+    - biopython >=1.79
     - psutil >=5.7.0
     - xlsxwriter >=1.4.3
-    - diamond >=2.0.11,<2.1
+    - diamond >=2.1
     - hmmer
     - mmseqs2
     - prodigal
-    - easel
     - wget
 
 test:
   requires:
     - pip
-  commands:
-    - emapper.py --help
-    - download_eggnog_data.py --help
-    - download_eggnog_data.py -sfy
-    - hmm_mapper.py --help
-    - hmm_server.py --help
-    - hmm_worker.py --help
+    - pytest
   imports:
     - eggnogmapper
+    - eggnogmapper.annotator._codec
+    - eggnogmapper.annotator._collect_inner
+  commands:
+    - emapper.py --help
+    - emapper.py --version
+    - download_eggnog_data.py --help
+    - create_dbs.py --help
+    - hmm_server.py --help
+    - hmm_worker.py --help
 
 about:
   home: "https://github.com/eggnogdb/eggnog-mapper"
@@ -60,6 +65,9 @@ about:
   dev_url: "https://github.com/eggnogdb/eggnog-mapper"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   container:
     # need wget with more options than the busybox one
     extended-base: True
