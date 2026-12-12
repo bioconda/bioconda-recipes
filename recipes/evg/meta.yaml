@@ -1,0 +1,62 @@
+{% set name = "evg" %}
+{% set version = "1.3.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/JiaoLab2021/EVG/releases/download/v{{ version }}/EVG-v{{ version }}-src.tar.gz
+  sha256: 25d6f036a8c0025594f9899500958eca8f8ca8347ad21e1f0af118551ce6d429
+
+build:
+  number: 0
+  skip: true  # [not linux]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script: bash ./build.sh
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.15
+    - make
+  host:
+    - zlib
+    - bzip2
+    - xz
+    - libdeflate
+  run:
+    - python >=3.9
+    - htslib
+    - bwa
+    - samtools
+    - gzip
+    - gawk
+
+test:
+  commands:
+    - EVG --version | grep -Fx '{{ version }}'
+    - graphvcf --version
+    - fastAQ --version
+    - evg-install-tools -h
+    - printf '>chr1\nAC\nGT\n' > reads.fa
+    - fastAQ convert -i reads.fa -o converted.fa
+    - printf '>chr1\nACGT\n' | diff - converted.fa
+
+about:
+  home: https://github.com/JiaoLab2021/EVG
+  license: MIT AND BSD-3-Clause AND CC0-1.0
+  license_file:
+    - LICENSE
+    - external/htslib/LICENSE
+    - external/htslib/htscodecs/LICENSE.md
+  summary: Ensemble pipeline for graph-based variant genotyping from sequencing reads
+
+extra:
+  recipe-maintainers:
+    - duzezhen
+  identifiers:
+    - doi:10.1186/s13059-024-03239-1
