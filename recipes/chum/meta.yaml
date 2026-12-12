@@ -1,5 +1,5 @@
 {% set name = "chum" %}
-{% set version = "0.3.0" %}
+{% set version = "0.4.1" %}
 
 package:
   name: {{ name }}
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://github.com/fg-labs/{{ name }}/archive/{{ version }}.tar.gz
-  sha256: 763c8f3c76afcca031f5e7e6e1eece79584e54288965ed76110ab068fb6fcdb9
+  sha256: fe50a85c941d9b1cc2750b3bf903f9a31f64f1a7599947bd444d10a3544913f5
 
 build:
-  number: 1
+  number: 0
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
@@ -21,7 +21,11 @@ requirements:
     - {{ compiler('rust') }}
     - {{ stdlib('c') }}
     - cargo-bundle-licenses
-    - clangdev
+    # bindgen only needs libclang. On osx, clangdev's llvmdev puts an unversioned libLLVM.dylib
+    # (LLVM 19) in BUILD_PREFIX/lib, where conda-forge rust >= 1.99 resolves its own
+    # @rpath/libLLVM.dylib (LLVM 23) and aborts with an LLVM version mismatch.
+    - clangdev  # [not osx]
+    - libclang  # [osx]
     - pkg-config
     - make
     - cmake

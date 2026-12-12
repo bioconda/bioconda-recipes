@@ -2,9 +2,15 @@ name: PR Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+
 concurrency:
   group: build-${{ github.event.pull_request.number || github.head_ref }}
   cancel-in-progress: true
+
+env:
+  TTY_COMPATIBLE: 1
+  TTY_INTERACTIVE: 0
+
 jobs:
   lint:
     name: Lint
@@ -23,32 +29,7 @@ jobs:
           fallback-base-ref: master
           fallback-fetch-all: true
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{install-and-set-up-conda,configure-conda,common}.sh
-
-      - name: Restore cache
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: /opt/mambaforge
-          key: ${{ runner.os }}--master--${{ hashFiles('install-and-set-up-conda.sh', 'common.sh', 'configure-conda.sh') }}
-
-      - name: Set up bioconda-utils
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: bash install-and-set-up-conda.sh
-
-      # This script can be used to reconfigure conda to use the right channel setup.
-      # This has to be done after the cache is restored, because
-      # the channel setup is not cached as it resides in the home directory.
-      # We could use a system-wide (and therefore cached) channel setup,
-      # but mamba does not support that at the time of implementation
-      # (it ignores settings made with --system).
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Perform lint
         env:
@@ -57,15 +38,13 @@ jobs:
           CI: "true"
         run: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
-          source common.sh
+          source scripts/activate-bioconda-utils.sh
           echo '============'
           conda info --all
           conda config --show-sources
-          python -c 'import bioconda_utils.utils as u ; import pathlib as p ; print(*(f"{f}:\n{p.Path(f).read_text()}" for f in u.load_conda_build_config().exclusive_config_files), sep="\n")'
+          bioconda-utils diagnostics
           echo '============'
-          bioconda-utils lint --loglevel debug --git-range origin/"$GITHUB_BASE_REF" HEAD
+          bioconda-utils lint --loglevel debug --git-range origin/"$GITHUB_BASE_REF"...HEAD
           conda clean -y --all
 
   build-linux:
@@ -107,32 +86,7 @@ jobs:
           fallback-base-ref: master
           fallback-fetch-all: true
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{install-and-set-up-conda,configure-conda,common}.sh
-
-      - name: Restore cache
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: /opt/mambaforge
-          key: ${{ runner.os }}--master--${{ hashFiles('install-and-set-up-conda.sh', 'common.sh', 'configure-conda.sh') }}
-
-      - name: Set up bioconda-utils
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: bash install-and-set-up-conda.sh
-
-      # This script can be used to reconfigure conda to use the right channel setup.
-      # This has to be done after the cache is restored, because
-      # the channel setup is not cached as it resides in the home directory.
-      # We could use a system-wide (and therefore cached) channel setup,
-      # but mamba does not support that at the time of implementation
-      # (it ignores settings made with --system).
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Build and test
         env:
@@ -141,46 +95,32 @@ jobs:
           CI: "true"
         run: |
           set -e
+          source scripts/activate-bioconda-utils.sh
 
+          conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
           # Clean up lingering build artifacts
           for n in linux-64 osx-64 noarch; do
-              rm -f /opt/mambaforge/envs/bioconda/conda-bld/$n/*.tar.bz2
-              rm -f /opt/mambaforge/envs/bioconda/conda-bld/$n/*.conda
+              rm -f "$conda_bld"/$n/*.tar.bz2
+              rm -f "$conda_bld"/$n/*.conda
           done
 
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
-          source common.sh
-
+          # handle-merged-pr reads images/ alongside packages/ in linux-packages.
+          # Clear both before export so package preparation preserves the images.
+          rm -rf /tmp/artifacts
           bioconda-utils build recipes config.yml \
-            --docker --mulled-test \
-            --git-range origin/"$GITHUB_BASE_REF" HEAD
+            --docker --container-export /tmp/artifacts/images \
+            --git-range origin/"$GITHUB_BASE_REF"...HEAD
 
       - name: Prepare artifacts
         run: |
-          (
-          rm -rf /tmp/artifacts
+          source scripts/activate-bioconda-utils.sh
+          conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
           mkdir -p /tmp/artifacts/packages
-          cd /opt/mambaforge/envs/bioconda/conda-bld || exit 0
-          find -name .cache | xargs rm -rf || true
+          cd "$conda_bld" || exit 0
+          find . -name .cache | xargs rm -rf || true
           for n in index.html channeldata.json linux-64 osx-64 noarch; do
             cp -rv $n /tmp/artifacts/packages || true
           done
-          if command -V docker >/dev/null; then
-            mkdir -p /tmp/artifacts/images
-            cd /tmp/artifacts/images
-            docker image ls --format='{{.Repository}}:{{.Tag}}' | \
-              { grep biocontainers || true ; } | \
-              xargs -n1 -P4 bash -c '
-                test -n "${1+x}" || exit 0
-                echo "Start compressing docker image ${1} ..."
-                docker save "${1}" | pigz -1 -c > "${1##*/}.tar.gz"
-                echo "Finished compressing docker image ${1} ."
-                ' --
-            # There's no : allowed in artifact names, replace it with ---
-            for f in /tmp/artifacts/images/*:* ; do mv -- "$f" "${f//:/---}"; done
-          fi
-          ) || true
 
       - name: Archive packages
         uses: actions/upload-artifact@v6
@@ -211,42 +151,7 @@ jobs:
           fallback-base-ref: master
           fallback-fetch-all: true
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{install-and-set-up-conda,configure-conda,common}.sh
-
-      # This is required so actions/cache below will restore properly
-      # See: https://github.com/actions/cache/issues/629#issuecomment-1189184648
-      - name: Make gtar SUDO
-        run: |
-          echo -e '#!/bin/sh\nexec sudo /usr/local/bin/gtar.orig "$@"\n' > gtar;
-          cat gtar;
-          sudo mv -v /usr/local/bin/gtar /usr/local/bin/gtar.orig;
-          sudo cp -v gtar /usr/local/bin/gtar;
-          sudo chmod +x /usr/local/bin/gtar;
-
-      - name: Restore cache
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: /opt/mambaforge
-          key: ${{ runner.os }}--master--${{ hashFiles('install-and-set-up-conda.sh', 'common.sh', 'configure-conda.sh') }}
-
-      - name: Set up bioconda-utils
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: bash install-and-set-up-conda.sh
-
-      # This script can be used to reconfigure conda to use the right channel setup.
-      # This has to be done after the cache is restored, because
-      # the channel setup is not cached as it resides in the home directory.
-      # We could use a system-wide (and therefore cached) channel setup,
-      # but mamba does not support that at the time of implementation
-      # (it ignores settings made with --system).
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Build and Test
         env:
@@ -255,26 +160,27 @@ jobs:
           CI: "true"
         run: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
-          source common.sh
+          source scripts/activate-bioconda-utils.sh
           # Sets up OSX SDK
           run_conda_forge_build_setup
 
+          conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
           # Clean up lingering build artifacts
           for n in linux-64 osx-64 noarch; do
-              rm -f /opt/mambaforge/envs/bioconda/conda-bld/$n/*.tar.bz2
+              rm -f "$conda_bld"/$n/*.tar.bz2
           done
 
           bioconda-utils build recipes config.yml \
-            --git-range origin/"$GITHUB_BASE_REF" HEAD
+            --git-range origin/"$GITHUB_BASE_REF"...HEAD
 
       - name: Prepare artifacts
         run: |
+              source scripts/activate-bioconda-utils.sh
+              conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
               (
               rm -rf /tmp/artifacts
               mkdir -p /tmp/artifacts/packages
-              cd /opt/mambaforge/envs/bioconda/conda-bld || exit 0
+              cd "$conda_bld" || exit 0
               find . -name .cache | xargs rm -rf || true
               for n in index.html channeldata.json linux-64 osx-64 noarch; do
                 cp -rv $n /tmp/artifacts/packages || true
@@ -311,21 +217,8 @@ jobs:
   #             echo "skip_build=true" >> $GITHUB_OUTPUT
   #         fi
 
-  #     - name: set path
-  #       run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-  #     - name: Fetch conda install script
+  #     - uses: ./.github/actions/setup-bioconda-utils
   #       if: steps.additional_platforms.outputs.skip_build != 'true'
-  #       run: |
-  #         wget https://raw.githubusercontent.com/bioconda/bioconda-common/master/{install-and-set-up-conda,configure-conda,common}.sh
-
-  #     - name: Set up bioconda-utils
-  #       if: steps.additional_platforms.outputs.skip_build != 'true'
-  #       run: bash install-and-set-up-conda.sh
-
-  #     - name: Configure conda
-  #       if: steps.additional_platforms.outputs.skip_build != 'true'
-  #       run: bash configure-conda.sh
 
   #     - name: Build and Test
   #       if: steps.additional_platforms.outputs.skip_build != 'true'
@@ -335,9 +228,7 @@ jobs:
   #         CI: "true"
   #       run: |
   #         set -xe
-  #         eval "$(conda shell.bash hook)"
-  #         conda activate bioconda
-  #         source common.sh
+  #         source scripts/activate-bioconda-utils.sh
   #         # Sets up OSX SDK
   #         run_conda_forge_build_setup
 
@@ -347,16 +238,18 @@ jobs:
   #         git fetch origin "$GITHUB_BASE_REF"
 
   #         bioconda-utils build recipes config.yml \
-  #           --lint --git-range origin/"$GITHUB_BASE_REF" HEAD
+  #           --lint --git-range origin/"$GITHUB_BASE_REF"...HEAD
 
   #     - name: Prepare artifacts
   #       if: steps.additional_platforms.outputs.skip_build != 'true'
   #       run: |
+  #             source scripts/activate-bioconda-utils.sh
+  #             conda_bld=$(python -c 'from conda_build.config import Config; print(Config().croot)')
   #             (
   #             rm -rf /tmp/artifacts
   #             mkdir -p /tmp/artifacts/packages
-  #             cd /opt/mambaforge/envs/bioconda/conda-bld || exit 0
-  #             find -name .cache | xargs rm -rf || true
+  #             cd "$conda_bld" || exit 0
+  #             find . -name .cache | xargs rm -rf || true
   #             for n in index.html channeldata.json osx-arm64 noarch; do
   #               cp -rv $n /tmp/artifacts/packages || true
   #             done

@@ -1,0 +1,69 @@
+{% set name = "hirepeat" %}
+{% set version = "0.3.0" %}
+{% set sha256 = "2d7e322b337376276d772a623adb9a4ef2ba2f842477f0daf45be0b4cee8335f" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/AnantMaheshwari/HiRepEat/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  skip: true  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - zlib
+  run:
+    - python >=3.11
+    - biopython
+    - matplotlib-base
+    - networkx
+    - numpy
+    - scipy
+    - tesorter >=1.5.1,<2
+    - hmmer
+
+test:
+  commands:
+    - HiRepEat --help
+    - test -x ${PREFIX}/share/{{ name }}/external/FASTAN/FasTAN
+    - test -x ${PREFIX}/share/{{ name }}/external/FASTAN/FastLTR
+    - test -x ${PREFIX}/share/{{ name }}/external/alntools/taco
+    - test -x ${PREFIX}/share/{{ name }}/seq/extract_ltrs
+    - test -x ${PREFIX}/share/{{ name }}/seq/aln_info
+    - 'FasTAN_out=$(${PREFIX}/share/{{ name }}/external/FASTAN/FasTAN 2>&1 || true); echo "$FasTAN_out" | grep -q "Usage"'
+    - 'taco_out=$(${PREFIX}/share/{{ name }}/external/alntools/taco 2>&1 || true); echo "$taco_out" | grep -q "taco"'
+    - >-
+      PYTHONPATH=${PREFIX}/share/{{ name }} python -c
+      "from algorithms.c_libs import KmerLib, WFALib, _ALGO_DIR;
+      KmerLib(_ALGO_DIR / 'kmer_seed.so'); WFALib(_ALGO_DIR / 'wfa_align.so')"
+
+about:
+  home: https://github.com/AnantMaheshwari/HiRepEat
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Hierarchical Repeat Eater: de novo discovery, clustering and classification of LTR retrotransposons."
+  description: |
+    HiRepEat detects LTR retrotransposons with FastLTR after iterative FasTAN
+    tandem-repeat compression, clusters them by k-mer seeding and WFA
+    alignment, builds consensus sequences, classifies them with TEsorter,
+    and iteratively collapses detected elements to uncover nested insertions.
+  dev_url: https://github.com/AnantMaheshwari/HiRepEat
+  doc_url: https://github.com/AnantMaheshwari/HiRepEat/blob/v{{ version }}/README.md
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+  recipe-maintainers:
+    - AnantMaheshwari
