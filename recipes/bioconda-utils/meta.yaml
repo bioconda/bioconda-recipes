@@ -1,6 +1,6 @@
 {% set name = "bioconda-utils" %}
-{% set version = "5.3.0" %}
-{% set sha256 = "1805b4aac9d6fc1e284a0f16daa1aab360937876851a7196c466c091fb850226" %}
+{% set version = "5.4.1" %}
+{% set sha256 = "37c36d596c47a98829f7a641c8f0d48046454532e246bad3a2ba6f2a1921d13b" %}
 
 package:
   name: {{ name }}
@@ -11,7 +11,7 @@ source:
   sha256: {{ sha256 }}
 
 build:
-  number: 0
+  number: 2
   noarch: python
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir --use-pep517 -vvv
   entry_points:
@@ -25,75 +25,81 @@ requirements:
   host:
     - python =3.13
     - pip
-    - setuptools <82
+    - setuptools =81
     - setuptools-scm >=8
   run:
     # Keep in sync with
     # https://github.com/bioconda/bioconda-utils/blob/master/bioconda_utils/bioconda_utils-requirements.txt
     # (The '.*' is removed as the '=' already does that)
     - conda-forge-pinning =2026.01.07.13.16.30
-    - setuptools <82
+    - setuptools =81
     - python =3.13
-    - conda =26.7
-    - conda-libmamba-solver =26.7
-    - conda-build =26.7
-    - conda-index =0.12
+    - setuptools-scm >=8
+    - conda >=26.9.4,<26.10
+    - conda-libmamba-solver =26.10
+    - conda-build =26.9
+    - conda-index =0.13
     - conda-package-streaming =0.13
-    - mamba =2.5
-    - typer =0.26
-    - colorlog =6
-    - tqdm =4.67
-    - yaspin =3
+    - mamba =2.10
+    - zstandard >=0.23,<1
+    - msgpack-python >=1.2.4,<2
+    - typer =0.29
+    - rich =15
     - ruamel.yaml =0.18
-    - pyaml =26.2
-    - networkx =3.6
-    - pandas =3.0
+    - pyyaml =6
+    - packaging
+    - networkx =3.7
     - libblas * *openblas
-    - boltons =25.0
     - jsonschema =4.26
     - jinja2 =3.1
-    - anaconda-client =1.14
+    - anaconda-client =1.16
     - galaxy-tool-util =26
-    - involucro >=1.2,<2
-    - skopeo =1.22
+    - involucro >=1.3,<2
+    - skopeo =1.25
     - findutils
     - git =2
     - regex =2026
-    - aiohttp =3.13
-    - aiohttp-jinja2
-    - aiohttp-session
-    - aiohttp-security
+    - aiohttp =3.14
     - aiofiles =25
-    - aioftp =0.27
+    - aioftp =0.28
     - backoff =2.2
-    - cachetools =7.0
-    - gitpython =3.1
-    - gidgethub =5
-    - pyjwt >=2.4.0
-    - beautifulsoup4 =4
-    - requests =2.33
+    - cachetools =8.0
+    - gidgethub =6
+    - requests =2.34
+    - urllib3 =2
     - pygithub
     - diskcache =5
     - platformdirs =4
-    - tabulate =0.10
     - psutil
-    - py-rattler-build >=0.67.0,<0.68
+    - py-rattler-build >=0.81.0,<0.82
+    # v5.4.1 was locked and tested with rattler-build 0.77; 5.4.2 bumps the
+    # CLI to 0.81 together with the rattler build code changes.
+    - rattler-build =0.77
     - conda-smithy >=2026.8.5,<2027
+    - yarl =1.25.*
 
 test:
   imports:
     - bioconda_utils
+    - bioconda_utils.conda.shards
   commands:
     - bioconda-utils --help
     - bioconda-utils lint --help
     - bioconda-utils build --help
-    #- >
-      #CONDA_AGGRESSIVE_UPDATE_PACKAGES=
-      #CONDA_AUTO_UPDATE_CONDA=0
-      #"${PREFIX}/bin/mamba" install --prefix="${PREFIX}" --dry-run --satisfied-skip-solve
-      #--file="$( python -c
-      #'from os.path import dirname, join; import bioconda_utils; print(join(dirname(bioconda_utils.__file__), "bioconda_utils-requirements.txt"))'
-      #)" 2>&1 | grep -qF 'All requested packages already installed'
+    - rattler-build --version
+    # Import every module, so an undeclared runtime import is caught even if
+    # it was never added to bioconda_utils-requirements.txt.
+    - python -c "import importlib, pkgutil, bioconda_utils; [importlib.import_module(m.name) for m in pkgutil.walk_packages(bioconda_utils.__path__, bioconda_utils.__name__ + '.')]"
+    # Every dependency in the shipped bioconda_utils-requirements.txt must
+    # already be installed. Use conda, not mamba: mamba 2.x does not support
+    # --satisfied-skip-solve.
+    - >
+      CONDA_AGGRESSIVE_UPDATE_PACKAGES=
+      CONDA_AUTO_UPDATE_CONDA=0
+      "${PREFIX}/bin/conda" install --prefix="${PREFIX}" --dry-run
+      --satisfied-skip-solve --offline -c conda-forge -c bioconda
+      --file="$(python -c 'from os.path import dirname, join; import bioconda_utils; print(join(dirname(bioconda_utils.__file__), "bioconda_utils-requirements.txt"))')"
+      2>&1 | grep -qF 'All requested packages already installed'
 
 about:
   home: "https://bioconda.github.io/contributor/build-system.html"
