@@ -1,0 +1,61 @@
+{% set name = "starna" %}
+{% set version = "1.1.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/sebastian-gregoricchio/STARna/archive/refs/tags/{{ version }}.tar.gz
+  sha256: 0b9a2afe25be2d84a63f03e1db5a5db3061ef2f7e2afc8495cb032af0161dbd3
+
+build:
+  number: 0
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - python >=3.8
+    - snakemake-minimal >=7.24.0
+    - numpy >=1.22
+    - pandas
+    - cutadapt
+    - fastqc
+    - multiqc >=1.23
+    - star
+    - samtools
+
+test:
+  commands:
+    - snakemake --version
+    - STAR --version
+    - samtools --version
+    - cutadapt --version
+    - fastqc --version
+    - multiqc --version
+
+about:
+  home: https://github.com/sebastian-gregoricchio/STARna
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: LICENSE
+  summary: "Snakemake pipeline for mapping and read counting of RNA-seq data using STAR"
+  description: |
+    STARna is a Snakemake pipeline for the mapping and gene-level read
+    counting of RNA-seq data using STAR. It trims reads (cutadapt), builds the
+    STAR genome index when needed, maps and quantifies (STAR --quantMode
+    GeneCounts), runs QC (FastQC and samtools flagstat) aggregated with
+    MultiQC, and merges the per-sample gene counts (unstranded, forward and
+    reverse) into combined count tables.
+  doc_url: https://github.com/sebastian-gregoricchio/STARna/wiki
+  dev_url: https://github.com/sebastian-gregoricchio/STARna
+
+extra:
+  notes: |
+    This package installs only the software needed by STARna. The workflow
+    itself (Snakefile and config template) is on GitHub:
+    https://github.com/sebastian-gregoricchio/STARna
+  recipe-maintainers:
+    - sebastian-gregoricchio
