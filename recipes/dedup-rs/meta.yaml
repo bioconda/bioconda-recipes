@@ -1,0 +1,54 @@
+{% set name = "dedup-rs" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/apeltzer/dedup-rs/archive/refs/tags/{{ version }}.tar.gz
+  sha256: e7697f8a2c67b43567d6d1bd737f2e5d00852f8e2dfb4213fd6b3c2a8e565e7d
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    # bindgen (via hts-sys) needs libclang. On macOS, take libclang alone, at the version
+    # of the clang compiler (19), whose builtin headers it uses: clangdev pulls in llvmdev,
+    # whose lib/libLLVM.dylib replaces the one conda-forge's rustc loads and breaks rustc.
+    - clangdev       # [linux]
+    - libclang 19.*  # [osx]
+    - make
+    - cmake
+
+test:
+  commands:
+    - dedup-rs --version
+    - dedup-rs --help
+
+about:
+  home: https://github.com/apeltzer/dedup-rs
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Merged-read aware PCR duplicate removal for ancient DNA: a Rust port of DeDup."
+  dev_url: https://github.com/apeltzer/dedup-rs
+  doc_url: https://github.com/apeltzer/dedup-rs/blob/{{ version }}/README.md
+
+extra:
+  recipe-maintainers:
+    - apeltzer
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1186/s13059-016-0918-z
