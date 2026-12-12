@@ -7,7 +7,7 @@ export CPPFLAGS="-I${PREFIX}/include"
 
 PROGRAMS="fingerPRINTScan"
 
-#compile
+cd src/
 LD_LIBRARY_PATH=${LD_LIBRARY_PATH} CPPFLAGS="${CPPFLAGS} -Wno-write-strings" LDFLAGS=${LDFLAGS} CXX=${CXX} ./configure
 
 make
