@@ -1,0 +1,72 @@
+{% set name = "brewery" %}
+{% set version = "1.0.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/grenaud/brewery/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 5dbd58096cc08bf28975ce253c00a7b168765f38aa256b88295c65a725a36d9e
+  patches:
+    # the Bioconda build container has an old bash, where an empty array expanded under `set -u` is an error
+    - 0001-tests-threads-empty-array-old-bash.patch
+
+build:
+  number: 0
+  # upstream builds and tests on Linux only
+  skip: true  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - cmake
+    - make
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    # only for the upstream tests run in build.sh: python3 for the command-line
+    # tests, bwa for the comparisons with `bwa index` and bwa's search
+    - python >=3.8
+    - bwa
+  host:
+    # for the vendored htslib, built and linked statically by CMake
+    - zlib
+    - bzip2
+    - xz
+
+test:
+  commands:
+    # the upstream tests need files from the source tree, so they run in build.sh
+    - brewery version | grep -q "brewery {{ version }}"
+    - brewery 2>&1 | grep -q "print the version"
+
+about:
+  home: "https://github.com/grenaud/brewery"
+  dev_url: "https://github.com/grenaud/brewery"
+  doc_url: "https://github.com/grenaud/brewery/blob/v{{ version }}/README.md"
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - deps/htslib/LICENSE
+    - deps/htslib/htscodecs/LICENSE.md
+    - deps/bwa/COPYING
+  summary: "Ancient DNA short-read aligner with an RY-alphabet FM-index"
+  description: |
+    BreWeRY is a bwa aln-style short-read aligner for ancient DNA. Its
+    FM-index is built over the two-letter RY alphabet (A,G -> R and C,T -> Y),
+    so C->T and G->A deamination is invisible to the backward search.
+    Candidate hits are then verified in DNA space against the reference.
+    Substitutions that damage can explain are scored with a C->T / G->A
+    damage probability that depends on the distance from the molecule end,
+    estimated from the input by default; all other substitutions are scored
+    as ordinary mismatches. It takes bwa aln's options, handles single-end,
+    merged and paired-end reads, and reads BAM/SAM/CRAM/FASTQ.
+
+extra:
+  identifiers:
+    - doi:10.64898/2026.11.28.769906
+  recipe-maintainers:
+    - grenaud
