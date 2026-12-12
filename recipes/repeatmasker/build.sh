@@ -6,8 +6,14 @@ mkdir -p "${PREFIX}/bin"
 mkdir -p "${RM_DIR}"
 mv * ${RM_DIR}
 
-export LC_ALL="en_US.UTF-8"
+# removing test data from Github repository
+rm -rf ${RM_DIR}/t
+# removing build files
+rm -rf ${RM_DIR}/build_env_setup.sh ${RM_DIR}/conda_build.sh ${RM_DIR}/metadata_conda_debug.yaml
 
+
+export LC_ALL="en_US.UTF-8"
+    
 # configure
 cd ${RM_DIR}
 
