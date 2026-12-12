@@ -11,7 +11,9 @@ TGT="$PREFIX/share/$PKG_NAME-$PKG_VERSION-$PKG_BUILDNUM"
 
 case $(uname -m) in
     aarch64)
-	export CXXFLAGS="${CXXFLAGS} -march=armv8-a"
+	# VerifyBamID stores missing genotypes as -1 in a plain char, which is
+	# unsigned on Linux aarch64: https://github.com/Griffan/VerifyBamID/issues/104
+	export CXXFLAGS="${CXXFLAGS} -march=armv8-a -fsigned-char"
 	;;
     arm64)
 	export CXXFLAGS="${CXXFLAGS} -march=armv8.4-a"
@@ -24,30 +26,18 @@ esac
 CONFIG_ARGS=()
 if [[ `uname -s` == "Darwin" ]]; then
 	CONFIG_ARGS+=(-DCMAKE_FIND_FRAMEWORK=NEVER -DCMAKE_FIND_APPBUNDLE=NEVER)
-	# Force CMake to archive static libraries with the conda cctools ar/ranlib
-	# rather than the compiler-bundled llvm tools. The llvm-ranlib in the osx
-	# build environment is broken (it aborts trying to load @rpath/libLLVM.*.dylib),
-	# which breaks archiving of the C++-only libVcf library. cctools ranlib works
-	# fine -- it is what CMAKE_RANLIB already resolves to for the mixed-language
-	# libstatgen, which archives successfully. Guarded so that if the conda
-	# toolchain ever stops exporting AR/RANLIB we fall back to CMake's defaults
-	# rather than failing under `set -u`.
-	if [[ -n "${AR:-}" && -n "${RANLIB:-}" ]]; then
-		CONFIG_ARGS+=(-DCMAKE_C_COMPILER_AR="${AR}" -DCMAKE_CXX_COMPILER_AR="${AR}")
-		CONFIG_ARGS+=(-DCMAKE_C_COMPILER_RANLIB="${RANLIB}" -DCMAKE_CXX_COMPILER_RANLIB="${RANLIB}")
-	fi
 fi
 
-sed -i.bak "s|2.0.1|${PKG_VERSION}|" main.cpp
-rm -f *.bak
-
-cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+# CMAKE_ARGS points CMake at the conda toolchain's ar and ranlib, which it
+# passes on to the htslib and libdeflate builds.
+cmake -S . -B build -G Ninja ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
 	-DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="${CXX}" \
 	-DCMAKE_CXX_FLAGS="${CXXFLAGS}" \
 	-Wno-dev -Wno-deprecated --no-warn-unused-cli \
 	"${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}"
 
 ninja -C build -j"${CPU_COUNT}"
+ctest --test-dir build --output-on-failure -j"${CPU_COUNT}"
 
 install -v -m 0755 bin/VerifyBamID "$TGT"
 mkdir -p $TGT/resource $TGT/resource/exome

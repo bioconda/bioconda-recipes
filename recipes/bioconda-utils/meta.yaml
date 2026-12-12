@@ -11,7 +11,7 @@ source:
   sha256: {{ sha256 }}
 
 build:
-  number: 1
+  number: 2
   noarch: python
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir --use-pep517 -vvv
   entry_points:
@@ -25,15 +25,16 @@ requirements:
   host:
     - python =3.13
     - pip
-    - setuptools <82
+    - setuptools =81
     - setuptools-scm >=8
   run:
     # Keep in sync with
     # https://github.com/bioconda/bioconda-utils/blob/master/bioconda_utils/bioconda_utils-requirements.txt
     # (The '.*' is removed as the '=' already does that)
     - conda-forge-pinning =2026.01.07.13.16.30
-    - setuptools <82
+    - setuptools =81
     - python =3.13
+    - setuptools-scm >=8
     - conda >=26.9.4,<26.10
     - conda-libmamba-solver =26.10
     - conda-build =26.9
@@ -43,8 +44,10 @@ requirements:
     - zstandard >=0.23,<1
     - msgpack-python >=1.2.4,<2
     - typer =0.29
+    - rich =15
     - ruamel.yaml =0.18
     - pyyaml =6
+    - packaging
     - networkx =3.7
     - libblas * *openblas
     - jsonschema =4.26
@@ -63,11 +66,15 @@ requirements:
     - cachetools =8.0
     - gidgethub =6
     - requests =2.34
+    - urllib3 =2
     - pygithub
     - diskcache =5
     - platformdirs =4
     - psutil
     - py-rattler-build >=0.81.0,<0.82
+    # v5.4.1 was locked and tested with rattler-build 0.77; 5.4.2 bumps the
+    # CLI to 0.81 together with the rattler build code changes.
+    - rattler-build =0.77
     - conda-smithy >=2026.8.5,<2027
     - yarl =1.25.*
 
@@ -79,13 +86,20 @@ test:
     - bioconda-utils --help
     - bioconda-utils lint --help
     - bioconda-utils build --help
-    #- >
-      #CONDA_AGGRESSIVE_UPDATE_PACKAGES=
-      #CONDA_AUTO_UPDATE_CONDA=0
-      #"${PREFIX}/bin/mamba" install --prefix="${PREFIX}" --dry-run --satisfied-skip-solve
-      #--file="$( python -c
-      #'from os.path import dirname, join; import bioconda_utils; print(join(dirname(bioconda_utils.__file__), "bioconda_utils-requirements.txt"))'
-      #)" 2>&1 | grep -qF 'All requested packages already installed'
+    - rattler-build --version
+    # Import every module, so an undeclared runtime import is caught even if
+    # it was never added to bioconda_utils-requirements.txt.
+    - python -c "import importlib, pkgutil, bioconda_utils; [importlib.import_module(m.name) for m in pkgutil.walk_packages(bioconda_utils.__path__, bioconda_utils.__name__ + '.')]"
+    # Every dependency in the shipped bioconda_utils-requirements.txt must
+    # already be installed. Use conda, not mamba: mamba 2.x does not support
+    # --satisfied-skip-solve.
+    - >
+      CONDA_AGGRESSIVE_UPDATE_PACKAGES=
+      CONDA_AUTO_UPDATE_CONDA=0
+      "${PREFIX}/bin/conda" install --prefix="${PREFIX}" --dry-run
+      --satisfied-skip-solve --offline -c conda-forge -c bioconda
+      --file="$(python -c 'from os.path import dirname, join; import bioconda_utils; print(join(dirname(bioconda_utils.__file__), "bioconda_utils-requirements.txt"))')"
+      2>&1 | grep -qF 'All requested packages already installed'
 
 about:
   home: "https://bioconda.github.io/contributor/build-system.html"
