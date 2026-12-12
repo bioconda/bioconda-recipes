@@ -3,8 +3,6 @@ set -xe
 
 export CPPFLAGS="${CPPFLAGS} -I${PREFIX}/include"
 export LDFLAGS="${LDFLAGS} -L${PREFIX}/lib"
-export CFLAGS="${CFLAGS} -O3"
-export CXXFLAGS="${CXXFLAGS} -O3"
 
 mkdir -p "${PREFIX}/bin"
 
@@ -14,6 +12,15 @@ fi
 
 if [[ `uname -s` == "Darwin" ]]; then
 	export CONFIG_ARGS="-DCMAKE_FIND_FRAMEWORK=NEVER -DCMAKE_FIND_APPBUNDLE=NEVER"
+	# {{ stdlib('c') }} pulls in conda-forge's macosx_deployment_target package,
+	# whose activation forces MACOSX_DEPLOYMENT_TARGET=10.13. That enables sized
+	# deallocation, i.e. calls to operator delete(void*, size_t), which the 10.9 SDK
+	# used by the bioconda build hosts does not provide (its libc++abi.dylib only
+	# exports the unsized forms), so linking fails with undefined __ZdlPvm/__ZdaPvm.
+	# Stay at the deployment target conda-build itself sets (see CMAKE_ARGS/CPPFLAGS).
+	if [[ "${target_platform}" == "osx-64" ]]; then
+		export MACOSX_DEPLOYMENT_TARGET=10.9
+	fi
 else
 	export CONFIG_ARGS=""
 fi
