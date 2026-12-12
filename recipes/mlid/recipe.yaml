@@ -1,0 +1,59 @@
+context:
+  name: mlid
+  version: "0.1.0"
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+source:
+  url: https://codeberg.org/malthesr/${{ name }}/archive/v${{ version }}.tar.gz
+  sha256: 71cd9e35de38721af5c20553136a2c78d45359eed3f102d2a9f4c97aa8b48ca2
+build:
+  number: 0
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    # Add `--no-track` to avoid generating `.crates.toml` and `.crates2.json` files for conda pkg.
+    - $BUILD_PREFIX/bin/cargo install --locked --no-track --root ${PREFIX} --path crates/cli
+    - if: unix
+      then:
+          - mkdir -p $PREFIX/share/zsh/site-functions $PREFIX/share/bash-completion/completions $PREFIX/share/fish/vendor_completions.d $PREFIX/share/man/man1
+          - $PREFIX/bin/${{ name }} --generate man > $PREFIX/share/man/man1/${{ name }}.1
+          - $PREFIX/bin/${{ name }} --generate bash-completions > $PREFIX/share/bash-completion/completions/${{ name }}
+          - $PREFIX/bin/${{ name }} --generate zsh-completions > $PREFIX/share/zsh/site-functions/_${{ name }}
+          - $PREFIX/bin/${{ name }} --generate fish-completions > $PREFIX/share/fish/vendor_completions.d/${{ name }}.fish
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }} # For suitable libgcc exported at runtime
+    - ${{ stdlib('c') }}
+    - cargo-bundle-licenses
+  run_exports:
+    - ${{ pin_subpackage(name, upper_bound="x.x") }}
+tests:
+  - script:
+      - ${{ name }} --help
+  - package_contents:
+      bin:
+        - ${{ name }}
+      files:
+        - if: unix
+          then:
+            - share/man/man1/${{ name }}.1
+            - share/bash-completion/completions/${{ name }}
+            - share/fish/vendor_completions.d/${{ name }}.fish
+            - share/zsh/site-functions/_${{ name }}
+      strict: true
+about:
+  homepage: https://codeberg.org/malthesr/${{ name }}
+  repository: https://codeberg.org/malthesr/${{ name }}
+  summary: A tool for abundance estimation and probabilistic assignment of reads from eDNA data.
+  license: MIT OR Apache-2.0
+  license_file:
+    - LICENSE-MIT
+    - LICENSE-APACHE
+    - THIRDPARTY.yml
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - malthesr
