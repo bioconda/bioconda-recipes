@@ -11,10 +11,16 @@ source:
   sha256: {{ sha256 }}
   patches:
     - 0001-master.patch
+    # 0001-master.patch is a diff against upstream master, which replaced the
+    # quality-string check with strlen(); for reads without quality values (FASTA
+    # input, where qlty is the two byte placeholder "*") that test passes and
+    # std::reverse() then writes read->length bytes into the two byte buffer,
+    # corrupting the heap - mapping FASTA reads segfaults in build 10
+    - ngmlr-qual-reverse.patch
     - ngmlr-aarch64.patch  # [aarch64 or arm64]
 
 build:
-  number: 10
+  number: 11
   run_exports:
     - {{ pin_subpackage('ngmlr', max_pin="x.x") }}
 
@@ -22,6 +28,7 @@ requirements:
   build:
     - make
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - cmake
     - pkg-config
   host:
@@ -36,7 +43,10 @@ about:
   license: MIT
   license_family: MIT
   license_file: LICENSE
-  summary: "ngmlr is a long-read mapper designed to align PacBio or Oxford Nanopore reads to a reference genome and optimized for structural variation detection."
+  summary: "Long-read mapper for PacBio and Oxford Nanopore reads"
+  description: |
+    ngmlr is a long-read mapper designed to align PacBio or Oxford Nanopore reads
+    to a reference genome and optimized for structural variation detection.
   dev_url: "https://github.com/philres/ngmlr"
   doc_url: "https://github.com/philres/ngmlr/blob/v{{ version }}/README.md"
 
