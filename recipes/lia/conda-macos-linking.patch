@@ -1,0 +1,19 @@
+--- a/kernel/core/build.py
++++ b/kernel/core/build.py
+@@ -30,7 +30,15 @@
+ flags = ["-O3", "-std=c++17", "-pthread", "-fno-fast-math", "-ffp-contract=off"]
+ includes = ["-Isearch", "-I.", "-I../third_party/boost-headers"]
+ link = ["-static"] if win else []
+-if mac:
++conda_prefix = os.getenv("LIA_CONDA_PREFIX")
++if mac and conda_prefix:
++    includes.append("-I" + conda_prefix + "/include")
++    link.extend([
++        "-L" + conda_prefix + "/lib",
++        "-Wl,-headerpad_max_install_names",
++        "-Wl,-rpath,@loader_path/../../../../lib",
++    ])
++elif mac:
+     for lib in ["openssl@3", "xz", "zstd"]:
+         prefix = subprocess.check_output(["brew", "--prefix", lib], text=True).strip()
+         includes.append("-I" + prefix + "/include")
