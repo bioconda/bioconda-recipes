@@ -1,0 +1,65 @@
+{% set name = "pysusie-v2" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/michael-denyer/pySusie/releases/download/v{{ version }}/pysusie_v2-{{ version }}.tar.gz
+  sha256: f22172b6aeec454524abb5ce7cbf27abd885eca2aa8fc4787476d20361cda82c
+
+build:
+  number: 0
+  skip: true  # [not (linux64 or (osx and arm64)) or py < 310]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - SUSIE_LAPACK_FC="$FC" "{{ PYTHON }}" -m pip install . --no-deps --no-build-isolation -vv
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ compiler('fortran') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+  host:
+    - python
+    - pip
+    - maturin 1.16.0
+  run:
+    - python
+    - numpy >=1.23
+
+test:
+  imports:
+    - pysusie
+  commands:
+    - python -c "from importlib.metadata import version; assert version('pySusie-v2') == '{{ version }}'"
+    - >-
+      python -c "import numpy as np; import pysusie;
+      fit = pysusie.susie_rss(np.array([4., 1.]), np.eye(2), n=100, L=1);
+      assert fit.pip[0] > fit.pip[1]"
+
+about:
+  home: https://github.com/michael-denyer/pySusie
+  dev_url: https://github.com/michael-denyer/pySusie
+  license: GPL-2.0-or-later
+  license_family: GPL
+  license_file:
+    - LICENSE
+    - NOTICE
+    - licenses/
+    - THIRDPARTY.yml
+  summary: SuSiE and SuSiE-RSS fine-mapping with a Rust port of susieR
+
+extra:
+  additional-platforms:
+    - osx-arm64
+  identifiers:
+    - doi:10.5281/zenodo.24974327
+  recipe-maintainers:
+    - michael-denyer
