@@ -1,11 +1,16 @@
 {% set name = "verifybamid2" %}
-{% set version = "2.0.3" %}
-{% set sha256 = "ac0189793e85eb1982f7ce7e801957b540d85caa3d7de07dcbca3f9f819e0ea6" %}
+{% set version = "2.1.0" %}
+{% set sha256 = "4856a4b9ddd5003b3ac41113880fc09a7e0d132e8c3d962d3a62ad12263dcc0c" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
+# The build also downloads, checks and statically links the htslib and
+# libdeflate releases that VerifyBamID pins, with their SHA256, in
+# cmake/BundledHtslib.cmake:
+#   https://github.com/samtools/htslib/releases
+#   https://github.com/ebiggers/libdeflate/releases
 source:
   url: https://github.com/Griffan/VerifyBamID/archive/refs/tags/v{{ version }}.tar.gz
   sha256: {{ sha256 }}
@@ -18,34 +23,36 @@ build:
 requirements:
   build:
     - ninja
+    - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
     - cmake
-    - autoconf
-    - automake
-    - libtool
+    - make
     - pkg-config
   host:
     - zlib
     - bzip2
-    - htslib
     - xz
-    - curl
-    - openssl
-  run:
-    - htslib
+    - libcurl
+    - openssl  # [not osx]
+    - llvm-openmp  # [osx]
 
 test:
   commands:
-    - test -f "${PREFIX}/bin/verifybamid2"  # [osx]
-    - verifybamid2 2>&1 | grep "VerifyBamID2"  # [linux]
-    - verifybamid2 -h 2>&1 | grep "VerifyBamID2"  # [linux]
+    - verifybamid2 2>&1 | grep "VerifyBamID2"
+    - verifybamid2 -h 2>&1 | grep "VerifyBamID2"
 
 about:
   home: "https://github.com/Griffan/VerifyBamID"
   dev_url: "https://github.com/Griffan/VerifyBamID"
   license: MIT
   license_family: MIT
+  # VerifyBamID ships no licence file (its README states MIT); these are the
+  # licences of the statically linked htslib and libdeflate, where the build
+  # unpacks them.
+  license_file:
+    - build/htslib_external-prefix/src/htslib_external/LICENSE
+    - build/libdeflate_external-prefix/src/libdeflate_external/COPYING
   summary: "A robust tool for DNA contamination estimation from sequence reads using ancestry-agnostic method."
   doc_url: "https://griffan.github.io/VerifyBamID"
 
@@ -53,6 +60,8 @@ extra:
   additional-platforms:
     - linux-aarch64
     - osx-arm64
+  recipe-maintainers:
+    - tfenne
   identifiers:
     - biotools:verifybamid
     - doi:10.1101/gr.246934.118
