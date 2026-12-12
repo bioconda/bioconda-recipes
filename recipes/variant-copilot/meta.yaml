@@ -1,0 +1,40 @@
+{% set name = "variant-copilot" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/55/5d/86991b1b476505940a7c0f2732a28328f0c9ef589f84ae72cf60bec4cadf/variant_copilot-0.1.0.tar.gz
+  sha256: 8868506d9ad4f6749597be37273d916072dabe70b830770f3eb6bb9982372f25
+
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
+  entry_points:
+    - variant-copilot = variant_copilot_cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python 3.8.*
+    - pip
+    # Conda-forge provides 75.3.0. pip uses this host backend without isolation.
+    - setuptools 75.3.0
+  run:
+    - python >=3.8
+
+test:
+  commands:
+    - variant-copilot --help
+
+about:
+  license: LicenseRef-Variant-Copilot-Non-Commercial-Research
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES.md
+  summary: Offline prepared-evidence workflows for non-commercial research
+  home: https://pypi.org/project/variant-copilot/
