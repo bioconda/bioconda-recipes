@@ -1,0 +1,50 @@
+{% set name = "cnex" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/zoomlion/CNEX/releases/download/v{{ version }}/cnex-{{ version }}-vendored.tar.gz
+  sha256: 6c2a40ec386d7c47ce9ca24b6027e4a926e172e30ad89dae3656867d9e76bd90
+
+build:
+  number: 0
+  skip: True  # [not linux]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib("c") }}
+    - make
+    - cmake
+    - python
+  host:
+    - zlib
+  run:
+    - python >=3.9
+    - pigz
+
+test:
+  commands:
+    - cnex --version
+
+about:
+  home: https://github.com/zoomlion/CNEX
+  license: MIT
+  license_file: LICENSE
+  summary: "Fast k-mer-guided discovery of conserved non-coding elements"
+  description: |
+    CNEX identifies conserved non-coding elements (CNEs) from whole-genome
+    sequences or sequencing reads. It uses a multi-species 13-mer index built
+    from a reference CNE alignment and k-mer-guided De Bruijn assembly to
+    recover element loci without whole-genome assembly or capture probes.
+  dev_url: https://github.com/zoomlion/CNEX
+  doc_url: https://github.com/zoomlion/CNEX#readme
+
+extra:
+  recipe-maintainers:
+    - zoomlion
