@@ -1,0 +1,51 @@
+{% set name = "ab1tools" %}
+{% set version = "2.6.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 04588340a68c3a1e3328ba6fd8c5afe639751e39b4028104f08932a4451692b3
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - ab1tools = ab1tools.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.10
+    - pysam >=0.21
+    - numpy >=1.24
+    - matplotlib-base >=3.7
+    - biopython >=1.81
+
+test:
+  imports:
+    - ab1tools
+  commands:
+    - ab1tools --help
+    - ab1tools call --help
+
+about:
+  home: https://github.com/snailQH/ab1tools
+  summary: Toolkit for AB1 Sanger chromatogram files - generate from NGS reads, view, convert, compare, and call mixed positions
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  doc_url: https://snailqh.github.io/ab1tools/
+  dev_url: https://github.com/snailQH/ab1tools
+
+extra:
+  recipe-maintainers:
+    - snailQH
