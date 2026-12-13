@@ -11,12 +11,16 @@ source:
 
 build:
   number: 0
+  # Preserve the static PIE exactly. Rewriting its dynamic section breaks startup.
+  binary_relocation: false
+  detect_binary_files_with_prefix: false
   skip: true  # [not linux64]
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
 test:
   commands:
+    - echo "449e9af77c08cb6d481da0e90d04a7642c9670223bda6aac205e854c79eb4fd9  $PREFIX/bin/biopack" | sha256sum -c -
     - biopack --version
     - biopack pack --help
     - biopack verify --help
