@@ -1,0 +1,84 @@
+{% set version = "0.49.0" %}
+
+package:
+  name: nwkit-split
+  version: "{{ version }}"
+
+source:
+  url: https://github.com/kfuku52/nwkit/releases/download/v{{ version }}/nwkit-{{ version }}.tar.gz
+  sha256: 45a3e6e74660ee8ecf59184db01e4b4cf81a9935819635022f044f33caa3da65
+
+build:
+  number: 0
+  skip: true  # [py<310]
+
+outputs:
+  - name: nwkit-core
+    build:
+      script: "${PYTHON} -m pip install . --no-build-isolation --no-deps -vv"
+      run_exports:
+        - {{ pin_subpackage("nwkit-core", max_pin="x.x") }}
+    requirements:
+      build:
+        - {{ compiler('c') }}
+        - {{ stdlib('c') }}
+      host:
+        - python
+        - pip
+        - setuptools >=77.0.3
+        - cython >=3.1
+        - wheel
+      run:
+        - python
+        - defusedxml >=0.7
+        - ete4 >=4.4.0
+        - pandas
+        - requests >=2.32.2
+        - urllib3 >=2
+        - numpy
+        - scipy !=1.18.0,!=1.18.1
+      # Earlier monolithic builds own the same executable and Python files.
+      run_constrained:
+        - nwkit >={{ version }}
+    test:
+      imports:
+        - nwkit
+        - nwkit._kernels
+      commands:
+        - nwkit --help
+        - nwkit --version
+        - python -m nwkit --version
+        - printf '(A:1,B:1);' | nwkit validate --fail-on-issue yes > /dev/null
+        - python -c "from nwkit.wgd_count_model import birth_death_transition as transition; assert transition(0.2, 0.3, 1.0, 256).shape == (257, 257)"
+
+  - name: nwkit
+    build:
+      noarch: generic
+      run_exports:
+        - {{ pin_subpackage("nwkit", max_pin="x.x") }}
+    requirements:
+      run:
+        - nwkit-core =={{ version }}
+        - matplotlib-base
+        - pillow
+    test:
+      imports:
+        - matplotlib
+        - PIL
+        - nwkit._kernels
+      commands:
+        - nwkit draw --infile '(A:1,B:1);' --outfile tree.pdf
+        - test -s tree.pdf
+
+about:
+  home: https://github.com/kfuku52/nwkit
+  license: MIT
+  license_file: LICENSE
+  summary: Phylogenetic tree processing, visualization, and comparative analysis
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - kfuku52
