@@ -1,0 +1,54 @@
+{% set name = "biopack" %}
+{% set version = "3.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/welyt/biopack-releases/releases/download/v{{ version }}/biopack-{{ version }}-linux-x86_64.tar.gz
+  sha256: bfceeefa1bd7a5249031204a8c1cfa807b9f9a78230f0fd744eb515cad6de854
+
+build:
+  number: 0
+  skip: true  # [not linux64]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script: |
+    mkdir -p "$PREFIX/bin"
+    install -m 0755 bin/biopack bin/biopack-hot-train bin/biopack-pair-bucket bin/biopack-pair-train "$PREFIX/bin/"
+
+requirements:
+  host:
+    - libgcc
+    - libstdcxx
+    - libzlib
+    - zstd
+  run:
+    - __glibc >=2.34
+    - libgcc >=11
+    - libstdcxx >=11
+    - libzlib >=1.2.13,<2
+    - zstd >=1.5,<2
+
+test:
+  commands:
+    - biopack --version
+    - biopack pack --help
+    - biopack verify --help
+    - biopack unpack --help
+
+about:
+  home: https://github.com/welyt/biopack-releases
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - THIRD-PARTY.txt
+    - licenses/
+  summary: Lossless local archiving, verification and recovery of FASTQ and BAM data
+  doc_url: https://welyt.github.io/biopack-releases/index-en.html
+  dev_url: https://github.com/welyt/biopack-releases
+
+extra:
+  recipe-maintainers:
+    - welyt
