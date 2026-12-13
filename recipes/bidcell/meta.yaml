@@ -8,6 +8,8 @@ package:
 source:
   url: https://files.pythonhosted.org/packages/source/b/bidcell/bidcell-{{ version }}.tar.gz
   sha256: fbfd33d6185d2a6e92a4405cbe05abb0850212dc092cdab0bf273d23e55755b0
+  patches:
+    - 0001-replace-imgaug-with-numpy.patch
 
 build:
   number: 0
@@ -24,9 +26,8 @@ requirements:
   run:
     - python >=3.9,<3.13
     - pandas >=2.1.0
-    - numpy >=1.24.4
+    - numpy >=2
     - tifffile >=2023.8.30
-    - imgaug >=0.4.0
     - h5py >=3.9.0
     - scipy >=1.11.2
     - matplotlib-base >=3.7.2
@@ -43,8 +44,10 @@ requirements:
 test:
   imports:
     - bidcell
-  commands:
-    - pip check
+  # pip check disabled: cellpose's wheel metadata requires the PyPI dist
+  # "segment_anything", but conda-forge's segment-anything package is built
+  # from PyPI "segment-anything-py" and installs dist "segment_anything_py",
+  # which can never match.
   requires:
     - pip
     - python
