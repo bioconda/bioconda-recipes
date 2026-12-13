@@ -1,9 +1,11 @@
-#! /bin/bash
-mkdir -p "${PREFIX}"/bin
+#!/bin/bash
+set -ex
 
-make clean
-make CFLAGS="${CFLAGS}" CPPFLAGS="${CPPFLAGS}" prefix="${PREFIX}" CC="${CC}" CXX="${CXX} -L${PREFIX}/lib" LDFLAGS+="-lz -lpthread ${LDFLAGS} -L${PREFIX}/lib"
-mv ./ngsngs "${PREFIX}"/bin/
+# The Makefiles take CC, CXX, CPPFLAGS, CXXFLAGS and LDFLAGS from the conda build environment
+make -j"${CPU_COUNT}"
+make -C misc
 
-make --directory misc CFLAGS="${CFLAGS}" CPPFLAGS="${CPPFLAGS}" prefix="${PREFIX}" CC="${CC}" CXX="${CXX} -L${PREFIX}/lib" LDFLAGS+="-lz -lpthread ${LDFLAGS} -L${PREFIX}/lib"
-mv ./misc/LenConvert  ./misc/MetaMisConvert  ./misc/MisConvert  ./misc/QualConvert  ./misc/RandRef  ./misc/RandVar  ./misc/VCFtoBED "${PREFIX}"/bin/
+install -d "${PREFIX}/bin"
+install -m 755 ngsngs "${PREFIX}/bin/"
+install -m 755 misc/LenConvert misc/MetaMisConvert misc/MisConvert misc/QualConvert \
+  misc/RandRef misc/RandVar misc/VCFtoBED "${PREFIX}/bin/"
