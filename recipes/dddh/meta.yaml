@@ -1,0 +1,64 @@
+{% set name = "dddh" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/kadutrufen/dDDH/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 4b87d382752bc95cb4148845f05900afacdf1d1d49a8f017697d9381845516c0
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin='x.x') }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+  run:
+    - blast >=2.12
+    - skani >=0.3
+
+test:
+  commands:
+    - dddh-core --help
+    - dddh --help
+    - dddh version
+    - |
+      set -euo pipefail
+      WORK_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t dddh_test)"
+      trap 'rm -rf "${WORK_DIR}"' EXIT
+      awk 'BEGIN {
+        segment = "ATGCTAGCTAGCATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGTAGC";
+        sequence = "";
+        for (repeat_index = 0; repeat_index < 20; repeat_index = repeat_index + 1) {
+          sequence = sequence segment;
+        }
+        printf ">contig_one\n%s\n", sequence;
+      }' > "${WORK_DIR}/genome_alpha.fna"
+      cp "${WORK_DIR}/genome_alpha.fna" "${WORK_DIR}/genome_beta.fna"
+      dddh pair \
+        --fasta-a "${WORK_DIR}/genome_alpha.fna" \
+        --fasta-b "${WORK_DIR}/genome_beta.fna" \
+        --calibrate \
+        --no-cache \
+        --out "${WORK_DIR}/pair_result.tsv"
+      grep -q "dddh_f2_pct" "${WORK_DIR}/pair_result.tsv"
+      grep -q "100.0000" "${WORK_DIR}/pair_result.tsv"
+      grep -q "GGDC3_VALIDATED_N56" "${WORK_DIR}/pair_result.tsv"
+
+about:
+  home: https://github.com/kadutrufen/dDDH
+  dev_url: https://github.com/kadutrufen/dDDH
+  doc_url: https://github.com/kadutrufen/dDDH/blob/v{{ version }}/03_docs/SPEC.md
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "High-throughput local GBDP Formula 2 (d4) digital DNA-DNA hybridization (dDDH) estimator calibrated against GGDC 3.0."
+
+extra:
+  recipe-maintainers:
+    - kadutrufen
