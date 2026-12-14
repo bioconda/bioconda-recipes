@@ -3,6 +3,9 @@ set -euo pipefail
 
 export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
 export RUST_BACKTRACE=1
+if [[ -n "${SRC_DIR:-}" ]]; then
+  export CARGO_HOME="${CARGO_HOME:-${SRC_DIR}/.cargo}"
+fi
 
 # Pure-std Rust crate with zero external crate dependencies (no third-party license bundle needed)
 cargo install --no-track --locked --root "${PREFIX}" --path 02_scripts/core_rust
