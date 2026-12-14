@@ -1,5 +1,5 @@
 {% set name = "grzctl" %}
-{% set version = "5.2.0" %}
+{% set version = "6.0.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,12 @@ package:
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/grzctl-{{ version }}.tar.gz
-  sha256: 8f5d58d6bb04b0507c525b4a33b24ac5f9befa1b4c1c422a1e0170f1ac0515b1
+  sha256: 6e0949fbe56e32530d267db0d3bbff81489d5b14498bcd5a402405a7af66b018
+  patches:
+    # Upstream declares grz-db >=4.2.0,<5, but no grz-db 4.2.0 exists.
+    # grzctl 6.0.0 needs grz-db 5.0.0 (should_qc(predict=...), grz_cli_version column).
+    # Drop this patch once upstream fixes the pin.
+    - grz-db-5.patch
 
 build:
   number: 0
@@ -26,8 +31,8 @@ requirements:
   run:
     - python >=3.12
     - requests >=2.32.3,<3
-    - grz-common >=4.1.0,<5
-    - grz-db >=4.1.0,<5
+    - grz-common >=4.2.0,<5
+    - grz-db >=5.0.0,<6
     - textual >=5.3,<6
 
 test:
