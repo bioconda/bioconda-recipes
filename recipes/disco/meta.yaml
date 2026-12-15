@@ -15,9 +15,11 @@ source:
     - 0003-Utils-cstdint.patch  # [linux]
     - 0004-cs2-parser-pr_type-buffer-size.patch
     - 0005-overlapgraph-erase-iterator-invalidation.patch
+    - 0006-myexit-nonzero-exit-status.patch
+    - 0007-runDisco-fail-on-assembly-error.patch
 
 build:
-  number: 2
+  number: 3
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
@@ -30,6 +32,7 @@ requirements:
     - pkg-config
   host:
     - coreutils  # [osx and x86_64]
+    - llvm-openmp  # [osx]
     - mpich-mpicxx
     - zlib
   run:
@@ -49,6 +52,11 @@ test:
     - buildG-MPI --help
     - buildG-MPIRMA --help
     - fullsimplify --help
+    # a read set that cannot be assembled must make runDisco.sh fail, not exit 0 without contigs
+    # (work in a scratch directory: files left in the mounted test directory break the mulled test cleanup)
+    - cd "$(mktemp -d)"
+    - printf '@r1\nACCACCATTACCACCACCATCACCATTACCACAGGTAACGG\n+\nHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH\n' > unassemblable.fq
+    - if runDisco.sh -n 1 -m 1 -d unassemblable -inS unassemblable.fq; then exit 1; fi
 
 about:
   home: "https://github.com/abiswas-odu/Disco"
