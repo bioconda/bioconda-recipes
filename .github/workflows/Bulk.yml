@@ -8,6 +8,10 @@ concurrency:
   group: bulk-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
+env:
+  TTY_COMPATIBLE: 1
+  TTY_INTERACTIVE: 0
+
 jobs:
   build-linux:
     name: Bulk Linux Builds (d${{ matrix.subdag_depth }} w${{ matrix.runner }})
@@ -33,18 +37,7 @@ jobs:
           git config user.name BiocondaBot
           git config user.email BiocondaBot@users.noreply.github.com
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/bulk/{common,install-and-set-up-conda,configure-conda}.sh
-
-      - name: Set up bioconda-utils
-        run: bash install-and-set-up-conda.sh
-
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Build and upload
         env:
@@ -56,17 +49,16 @@ jobs:
           CI: "true"
         run: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
+          source scripts/activate-bioconda-utils.sh
           echo '============'
           conda info --all
           conda config --show-sources
-          python -c 'import bioconda_utils.utils as u ; import pathlib as p ; print(*(f"{f}:\n{p.Path(f).read_text()}" for f in u.load_conda_build_config().exclusive_config_files), sep="\n")'
+          bioconda-utils diagnostics
           echo '============'
           bioconda-utils build recipes config.yml \
-            --worker-offset ${{ matrix.runner }} --n-workers 5 \
-            --docker --mulled-test --anaconda-upload --mulled-upload-target biocontainers \
-            --lint --record-build-failures --skiplist-leafs \
+            --worker-offset ${{ matrix.runner }} --n-workers 3 \
+            --docker --container-build --anaconda-upload --container-upload-target biocontainers \
+            --lint --record-build-failures --skiplist-leaves \
             --exclude bioconda-repodata-patches --subdag-depth ${{ matrix.subdag_depth }}
           conda clean -y --all
 
@@ -90,18 +82,7 @@ jobs:
           git config user.name BiocondaBot
           git config user.email BiocondaBot@users.noreply.github.com
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/bulk/{common,install-and-set-up-conda,configure-conda}.sh
-
-      - name: Set up bioconda-utils
-        run: bash install-and-set-up-conda.sh
-
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Build and upload
         env:
@@ -113,28 +94,25 @@ jobs:
           CI: "true"
         run: |
           set -e
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
+          source scripts/activate-bioconda-utils.sh
 
-          source common.sh
           run_conda_forge_build_setup
 
           echo '============'
           conda info --all
           conda config --show-sources
-          conda activate bioconda
-          python -c 'import bioconda_utils.utils as u ; import pathlib as p ; print(*(f"{f}:\n{p.Path(f).read_text()}" for f in u.load_conda_build_config().exclusive_config_files), sep="\n")'
+          bioconda-utils diagnostics
           echo '============'
           bioconda-utils build recipes config.yml \
             --worker-offset ${{ matrix.runner }} --n-workers 3 \
-            --lint --anaconda-upload --record-build-failures --skiplist-leafs \
+            --lint --anaconda-upload --record-build-failures --skiplist-leaves \
             --exclude bioconda-repodata-patches # --subdag-depth 5
           conda clean -y --all
 
   build-osx-arm:
     name: Bulk OSX-ARM64 Builds
     if: "contains(github.event.head_commit.message, '[ci run]')"
-    runs-on: macOS-14 # M1
+    runs-on: macOS-15 # M1
     strategy:
       fail-fast: false
       max-parallel: 1 # GHA free plan allows 5 concurrent Mac runners total, we still need most on osx-64.
@@ -151,18 +129,7 @@ jobs:
           git config user.name BiocondaBot
           git config user.email BiocondaBot@users.noreply.github.com
 
-      - name: set path
-        run: echo "/opt/mambaforge/bin" >> $GITHUB_PATH
-
-      - name: Fetch conda install script
-        run: |
-          wget https://raw.githubusercontent.com/bioconda/bioconda-common/bulk/{common,install-and-set-up-conda,configure-conda}.sh
-
-      - name: Set up bioconda-utils
-        run: bash install-and-set-up-conda.sh
-
-      - name: Configure conda
-        run: bash configure-conda.sh
+      - uses: ./.github/actions/setup-bioconda-utils
 
       - name: Build and upload
         env:
@@ -174,21 +141,18 @@ jobs:
           CI: "true"
         run: |
           set -xe
-          eval "$(conda shell.bash hook)"
-          conda activate bioconda
+          source scripts/activate-bioconda-utils.sh
 
-          source common.sh
           # Sets up OSX SDK
           run_conda_forge_build_setup
 
           echo '============'
           conda info --all
           conda config --show-sources
-          conda activate bioconda
-          python -c 'import bioconda_utils.utils as u ; import pathlib as p ; print(*(f"{f}:\n{p.Path(f).read_text()}" for f in u.load_conda_build_config().exclusive_config_files), sep="\n")'
+          bioconda-utils diagnostics
           echo '============'
           bioconda-utils build recipes config.yml \
             --worker-offset ${{ matrix.runner }} --n-workers 1 \
-            --lint --anaconda-upload --record-build-failures --skiplist-leafs \
+            --lint --anaconda-upload --record-build-failures --skiplist-leaves \
             --exclude bioconda-repodata-patches
           conda clean -y --all
