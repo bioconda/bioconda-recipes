@@ -9,7 +9,7 @@ export CONDA_PREFIX="${PREFIX}"
 
 
 # Build the project - use make -e to prefer environment variables over Makefile settings
-make -e -j 10
+make -e -j ${CPU_COUNT:-2}
 
 # Install the binary
 mkdir -p ${PREFIX}/bin
