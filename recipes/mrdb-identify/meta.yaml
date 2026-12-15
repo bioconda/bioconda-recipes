@@ -1,0 +1,65 @@
+{% set name = "mrdb-identify" %}
+{% set version = "1.7.3" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name | replace('-', '_') }}-{{ version }}.tar.gz
+  sha256: 2643a73613579935f86e5acff8363f8334da55b700e123aae4af559e9ab38ecc
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - mrdb-identify = mrdb_identify.cli:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=68
+  run:
+    - python >={{ python_min }},<3.13
+    - numpy
+    - scipy
+    - biopython
+    - ete3
+    - pyhmmer ==0.12.3
+    - pandas
+    - six >=1.16
+    - hmmer ==3.4
+    - diamond ==2.1.10
+    - mafft ==7.526
+    - epa-ng ==0.3.8
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - mrdb_identify
+    - mrdb_identify.cli
+  commands:
+    - mrdb-identify --help
+    - mrdb-identify --version
+    - >-
+      python -c "from mrdb_identify.cli import check_tools;
+      versions, warnings = check_tools(); assert not warnings, warnings; print(versions)"
+
+about:
+  home: https://microrhododb.org/
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Identify protein queries against a frozen MicroRhodoDB release
+  doc_url: https://github.com/CongjianL/MicroRhodoDB/tree/main/identify
+  dev_url: https://github.com/CongjianL/MicroRhodoDB
+
+extra:
+  recipe-maintainers:
+    - CongjianL
