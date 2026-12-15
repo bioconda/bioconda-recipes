@@ -1,16 +1,17 @@
 {% set name = "vacmap" %}
-{% set version = "1.0.0" %}
+{% set version = "1.0.2" %}
+{% set commit = "42be6bb" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://github.com/micahvista/VACmap/archive/refs/tags/v1.0.0.tar.gz
-  sha256: 099e9b7cde4b1faad85683fb2312c850c0aff5139821299b8b9544d42088600c
+  url: https://github.com/micahvista/VACmap/archive/{{ commit }}.tar.gz
+  sha256: 0c3ba6fb3580264aedd206402860b6ba2b6b4967a58a681d72b1b463b5e0a120
 
 build:
-  number: 1
+  number: 0
   noarch: python
 
 requirements:
@@ -22,7 +23,6 @@ requirements:
   run:
     - python >=3.10,<3.11
     - vacmap-index 0.0.3
-    - cigar 0.1.3
     - numba
     - numpy
     - pysam
@@ -30,6 +30,7 @@ requirements:
     - biopython
     - pandas
     - matplotlib-base
+    - heapdict
     - psutil
     - samtools
     - minimap2 2.29
@@ -37,12 +38,20 @@ requirements:
 test:
   commands:
     - test -f $PREFIX/bin/vacmap
+    - vacmap -h
 
 about:
   home: https://github.com/micahvista/VACmap
   license: GPL-3.0-or-later
   license_file: LICENSE.txt
   summary: Long-read aligner for complex structural variation discovery (non-linear chaining)
+  description: |
+    VACmap aligns long reads (ONT, PacBio CLR/HiFi) and assemblies to a
+    reference using non-linear chaining to resolve complex structural
+    variants. This package tracks the main branch (post-publication
+    fixes: argparse CLI, vendored CIGAR helper, MD/cs tags, index-builder
+    fallback). The paper-cited release 1.0.0 remains installable via 'conda install vacmap=1.0.0' (subrecipe vacmap/1.0.0).
+    Ding H, et al. Nat Commun 17, 371 (2026). doi:10.1038/s41467-025-67096-7
 
 extra:
   recipe-maintainers:

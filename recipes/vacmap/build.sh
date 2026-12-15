@@ -1,9 +1,8 @@
 #!/bin/bash
 set -ex
-# Upstream setup.py declares scripts=['src/vacmap/vacmap'], but that file has
-# no shebang and no __main__ guard (it is a top-level script). pip/setuptools
-# do not ship it inside the package dir, so install it explicitly as package
-# data and wrap it with a proper launcher.
+# main-branch CLI has a proper main() guard but no shebang; setuptools does
+# not ship scripts= files inside the package dir. Install it explicitly as
+# package data (same pattern as the v1.0.0 recipe) and wrap with a launcher.
 $PYTHON -m pip install . -vv --no-deps --no-build-isolation
 rm -f "$PREFIX/bin/vacmap"
 install -m 644 src/vacmap/vacmap "$SP_DIR/vacmap/vacmap"
