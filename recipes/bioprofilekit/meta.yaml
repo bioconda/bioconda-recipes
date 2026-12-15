@@ -1,0 +1,75 @@
+{% set name = "bioprofilekit" %}
+{% set version = "1.0.3" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: f6263caae6b49e4a04cb17d92d5b3cbc00fd0ec62d12f8de46c7727982eaf6c4
+
+build:
+  number: 0
+  skip: True  # [py < 313]
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+  host:
+    - python
+    - pip
+    - setuptools >=77
+    - wheel
+    - cython >=3.3
+    - numpy
+  run:
+    - python
+    - click >=8.5.1
+    - jinja2 >=3.1.6
+    - numpy >=2.5.5
+    - pandas >=3.1.2
+    - plotly >=7.2
+    - scipy >=1.18.1
+    - termcolor >=3.3
+    - pyarrow >=26.0.1
+    - peptides >=0.5
+    - requests >=2.34.2
+    - goatools >=1.6.9
+    - biopython >=1.88
+    - weblogo >=3.7
+    - scikit-learn >=1.9.1
+
+test:
+  imports:
+    - cli.app
+    - cython_wrapper.medcouple_fast
+    - cython_wrapper.wrapper_utils
+    - cython_wrapper.taxonomy_validator
+  commands:
+    - bioprofilekit --help
+    - bioprofiledata --help
+    - pip check
+  requires:
+    - pip
+
+about:
+  home: https://bioprofilekit.computational.bio
+  summary: Automated exploratory data analysis and data quality profiling for biological tabular data
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/BioWarlock/BioProfileKit
+  doc_url: https://biowarlock.github.io/BioProfileKit/
+
+extra:
+  recipe-maintainers:
+    - Cheshakoneko
+    - hansen-maria
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
