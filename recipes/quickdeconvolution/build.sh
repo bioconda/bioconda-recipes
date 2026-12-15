@@ -8,4 +8,4 @@ cmake -S . -B build \
 cmake --build build --parallel ${CPU_COUNT}
 
 mkdir -p "${PREFIX}/bin"
-cp build/QuickDeconvolution "${PREFIX}/bin/"
+cp QuickDeconvolution "${PREFIX}/bin/"
