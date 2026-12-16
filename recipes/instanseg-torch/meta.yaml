@@ -1,0 +1,54 @@
+{% set version = "0.1.2" %}
+
+package:
+  name: instanseg-torch
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/i/instanseg-torch/instanseg_torch-{{ version }}.tar.gz
+  sha256: 6dbb0435d910b94fd2bae8ddc8847e52f5c26855179f7ab3429e5deaa4e76b92
+
+build:
+  number: 0
+  entry_points:
+    - inference = instanseg.scripts.inference:main
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv
+  run_exports:
+    - {{ pin_subpackage('instanseg-torch', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - hatchling
+    - pip
+  run:
+    - python >=3.9
+    - pytorch >=2.0.0
+    - einops >=0.6.0
+    - fastremap >=1.14.0
+    - matplotlib-base >=3.7.0
+    - numpy >=1.24.0
+    - tqdm >=4.65.0
+    - scikit-image >=0.21.0
+    - requests >=2.0.0
+
+test:
+  imports:
+    - instanseg
+  commands:
+    - pip check
+    - inference --help
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/instanseg/instanseg
+  summary: Package for instanseg-torch PyPi
+  license: Apache-2.0
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - nilchia
