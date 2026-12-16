@@ -1,45 +1,49 @@
 {% set name = "virchap" %}
-{% set version = "1.0" %}
+{% set version = "1.0.1" %}
+{% set python_min = "3.11" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://github.com/gaoyun-25/virCHap/archive/refs/tags/v1.0.tar.gz
-  sha256: baba2741b6df91973adcff0173495fa38d4404ed3d9178113af0c0012bd2cb20
-
+  url: https://github.com/gaoyun-25/virCHap/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: e1d502ab152a6507204c03cdcdb4f21f3f2777cc6aff2cbbe57947f99b1377ef
 
 build:
   number: 0
   noarch: python
   run_exports:
-    - {{ pin_subpackage('virchap', max_pin="x") }}
-  script: {{ PYTHON }} -m pip install . -vv
+    - {{ pin_subpackage("virchap", max_pin="x") }}
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
   entry_points:
-    - virchap = src.phase_pipeline:main
-    - virchap_pipeline = src.virchap_pipeline:main
+    - virchap = virchap.phase_pipeline:main
+    - virchap_pipeline = virchap.virchap_pipeline:main
 
 requirements:
   host:
-    - python >=3.8,<3.9
+    - python {{ python_min }}
     - pip
     - setuptools
+    - wheel
   run:
-    - python >=3.8,<3.9
+    - python >={{ python_min }}
     - sortedcontainers
-    - karateclub =1.2.1
+    - karateclub >=1.2.1
     - minimap2
     - gatk4
     - lofreq
     - samtools
     - networkx
-    - pysam >=0.15,<0.23
+    - pysam >=0.15
 
 test:
+  requires:
+    - python {{ python_min }}
   imports:
-    - src.phase_pipeline
-    - src.virchap_pipeline
+    - virchap
+    - virchap.phase_pipeline
+    - virchap.virchap_pipeline
   commands:
     - virchap --help
     - virchap_pipeline --help
