@@ -1,0 +1,69 @@
+{% set version = "2.11.0" %}
+
+package:
+  name: slideio
+  version: {{ version }}
+
+source:
+  - url: https://github.com/Booritas/slideio-python/archive/v{{ version }}.tar.gz
+    sha256: 26237015655a2b0e63f82b2858913aff96445f40b8971eaa624ae79211680e20
+  - url: https://github.com/Booritas/slideio/archive/e2ceb224c10f918eb360f5f2c4b0a23dd77aa0eb.tar.gz
+    sha256: 8f91e6819a41aaa1cce49ff68335be857fcfc903df796a065aa81dac0071d348
+    folder: extern/slideio
+  - url: https://github.com/pybind/pybind11/archive/97bf890db679505a14dfe547a5e77bb2bd05dc90.tar.gz
+    sha256: 6368877d3f241f283e010d858af27a6934ac45f7cbb5c68d2518b11bf64a113f
+    folder: pybind11
+  - url: https://github.com/Booritas/jpegxrcodec/archive/152b7064230d2b99565e41428bdb4e4b21dd2472.tar.gz
+    sha256: cfb6760e9196d61eed2c6b9570a39369ff7f331352966c0f1ba89a731e18f013
+    folder: extern/slideio/extern/jpegxrcodec
+  - url: https://github.com/Booritas/ndpi-libjpeg-turbo/archive/6bb4790c846303bc22c5b61095ca9f42aeb0b1fa.tar.gz
+    sha256: 8d4b8c545a69d0ffb3e81408727c405b71ae007bcbedd8f989ed9f4fa0bcfb79
+    folder: extern/slideio/extern/ndpi-libjpeg-turbo
+  - url: https://github.com/Booritas/ndpi-tiff/archive/d23311c3b622b2d194bd30ad4dfb9172ef3c6da9.tar.gz
+    sha256: df006272475d56cbe9d705b43e8bd136b6c03686bd13898c958fd0a512f81cb6
+    folder: extern/slideio/extern/ndpi-tiff
+  - url: https://github.com/Booritas/pole/archive/160abf8f5dd1cd9cb3d3e56ae62c40870fd1ca52.tar.gz
+    sha256: 80ca6404da696e0b2b4a137cda16d098852a0204cefe3232b4f98d99287d4be6
+    folder: extern/slideio/extern/pole
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - cmake
+    - conan >=2,<3
+    - make
+    - nasm  # [x86_64]
+    - pkg-config
+  host:
+    - python >=3.9
+    - distro
+    - setuptools >=61
+    - wheel
+    - pip
+  run:
+    - python >=3.9
+    - numpy
+
+test:
+  imports:
+    - slideio
+  commands:
+    - pip check
+    - python -c "import slideio; assert slideio.get_driver_ids()"
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/Booritas/slideio-python
+  summary: Reading of medical images
+  license: BSD-3-Clause
+  license_file: LICENSE.md
+
+extra:
+  recipe-maintainers:
+    - nilchia
