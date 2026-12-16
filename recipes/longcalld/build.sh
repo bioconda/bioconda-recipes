@@ -1,15 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
+export LC_ALL=C
+case "${target_platform}" in
+    linux-64|osx-64) arch=x86_64 ;;
+    linux-aarch64)   arch=aarch64 ;;
+    osx-arm64)       arch=arm64 ;;
+    *) echo "Unsupported target: ${target_platform}" >&2; exit 1 ;;
+esac
 
-mkdir -p $PREFIX/bin
-workdir=$PWD
+configure_flags=""
+if [[ "${CONDA_BUILD_CROSS_COMPILATION:-0}" == 1 ]]; then
+    configure_flags="--build=${BUILD} --host=${HOST}"
+fi
 
-export LANGUAGE=en_US.UTF-8
-export LANG=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
-
-pushd abPOA 
-make libabpoa PREFIX=$PWD CFLAGS="${CFLAGS} -O3 -Wno-unused-variable -Wno-unused-function -Wno-misleading-indentation -DUSE_SIMDE -DSIMDE_ENABLE_NATIVE_ALIASES -I$PREFIX/include"
-popd
-
-make CFLAGS="${CFLAGS} -I${PREFIX}/include" LIB_PATH="-L${PREFIX}/lib"
+make -j"${CPU_COUNT:-1}" \
+    PREFIX="${PREFIX}" DEP_PREFIX="${PREFIX}" UNAME_M="${arch}" \
+    EXTRA_CFLAGS="${CFLAGS:-}" EXTRA_CXXFLAGS="${CXXFLAGS:-}" \
+    HTSLIB_CONFIGURE_FLAGS="${configure_flags}"
