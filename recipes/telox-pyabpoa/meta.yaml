@@ -1,0 +1,59 @@
+{% set name = "telox-pyabpoa" %}
+{% set version = "1.5.7" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/hhuili/abPOA/releases/download/telox-pyabpoa-v{{ version }}/telox_pyabpoa-{{ version }}.tar.gz
+  sha256: 31409e958d15c700721c7d07c2e7bbed8d710a6feb3266f5aaff7b7dc6ad0f36
+
+build:
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir --use-pep517 -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib("c") }}
+  host:
+    - python
+    - pip
+    - setuptools >=77
+    - cython
+    - zlib
+  run:
+    - python
+
+test:
+  imports:
+    - telox_pyabpoa
+  commands:
+    - >-
+      python -c "import telox_pyabpoa as p;
+      s = ''.join(map(chr, range(128)));
+      assert all(p.msa_aligner(is_ascii=True, cons_algrm=mode).msa([s, s], True, True).cons_seq
+      == [s] for mode in ('HB', 'MF'))"
+
+about:
+  home: https://github.com/hhuili/abPOA
+  summary: TeloXplorer-maintained abPOA fork with 128-character ASCII alignment support
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - include/simde/COPYING
+  dev_url: https://github.com/hhuili/abPOA
+
+extra:
+  recipe-maintainers:
+    - hhuili
+  identifiers:
+    - doi:10.1093/bioinformatics/btaa963
+    - biotools:abpoa
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

@@ -1,0 +1,46 @@
+{% set version = "0.1.0" %}
+
+package:
+  name: td2rs
+  version: {{ version }}
+
+source:
+  url: https://github.com/Steven-Stimson/TD2RS/releases/download/v{{ version }}/td2rs-{{ version }}.tar.gz
+  sha256: f738ba0eaa87e46a6c20783afd7ce99c288a71bda8d3576195facf2b54f66790
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage("td2rs", max_pin="x.x") }}
+  skip: true  # [not (linux and x86_64)]
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    - make
+  run:
+    - psauron >=1.1.3
+
+test:
+  commands:
+    - td2rs longorfs --help
+    - TD2RS.LongOrfs --help
+    - TD2RS.Predict --help
+
+about:
+  home: https://github.com/Steven-Stimson/TD2RS
+  summary: Rust implementation of the TD2 transcriptome coding sequence prediction workflow
+  license: MIT AND BSD-3-Clause
+  license_file:
+    - LICENSE
+    - LICENSE-TD2
+    - crates/td2rs-infer/vendor/x86-simd-sort/LICENSE
+    - THIRDPARTY.yml
+
+extra:
+  recipe-maintainers:
+    - Steven-Stimson
