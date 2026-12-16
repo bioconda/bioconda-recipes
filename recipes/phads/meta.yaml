@@ -1,5 +1,5 @@
 {% set name = "phads" %}
-{% set version = "0.6.0" %}
+{% set version = "0.6.1" %}
 
 package:
   name: {{ name|lower }}
@@ -7,22 +7,22 @@ package:
 
 source:
   url: https://github.com/George-nsn/PhADS/archive/refs/tags/PhADS--V{{ version }}.tar.gz
-  sha256: c967cf847d9cef98279235e4f7e880682cbee0a6dc39275c6d89a155fc6b7917
+  sha256: 0a4874cae16e26cdf17ac9b50ae969ee0cae1ee6e15913e69e46e6eb20b1d3b0
 
 build:
   number: 0
   noarch: python
+  entry_points:
+    - phads = phads:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage("phads", max_pin="x.x") }}
 
 requirements:
-  build:
-    - bash
   host:
     - python >=3.10
     - pip
     - setuptools >=68
-    - wheel
   run:
     - python >=3.10
     - biopython
@@ -37,7 +37,7 @@ requirements:
     - pytorch
     - sentencepiece
     - tqdm
-    - transformers
+    - transformers >=4.55,<5
 
 test:
   commands:
@@ -54,7 +54,3 @@ about:
     optional Foldseek structure search, and bundled PHADS databases.
   license: Apache-2.0
   license_file: LICENSE
-
-extra:
-  identifiers:
-    - biotools:phads
