@@ -1,0 +1,33 @@
+diff --git a/cath_alphaflow/settings.py b/cath_alphaflow/settings.py
+--- a/cath_alphaflow/settings.py
++++ b/cath_alphaflow/settings.py
+@@ -1,7 +1,17 @@
+ import logging
++import os
+ import shutil
+ from pathlib import Path
+-from prettyconf import config
++
++
++def config(item, cast=lambda v: v, **kwargs):
++    """Read a setting from the environment (stand-in for prettyconf.config, without .env file support)"""
++    if item in os.environ:
++        return cast(os.environ[item])
++    if "default" not in kwargs:
++        raise KeyError(f"Configuration '{item}' not found")
++    return cast(kwargs["default"])
++
+ 
+ DEFAULT_AF_VERSION = 4
+ DEFAULT_AF_FRAGMENT = 1
+diff --git a/setup.py b/setup.py
+--- a/setup.py
++++ b/setup.py
+@@ -34,7 +34,6 @@
+     install_requires=[
+         "click",
+         "oracledb",
+-        "prettyconf",
+         "biopython",
+         "numpy",
+         "pydantic>=2.0",
