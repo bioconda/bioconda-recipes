@@ -16,7 +16,7 @@ source:
     - patches/0002-sqliteDB.patch
 
 build:
-  number: 10
+  number: 11
   run_exports:
     - {{ pin_subpackage('augustus', max_pin="x") }}
 
@@ -30,9 +30,12 @@ requirements:
     - samtools
     - bamtools ==2.5.3
     - htslib
-    - gsl >=2.8
+    # stay on gsl 2.8 so augustus can share an environment with pplacer 1.1.alpha22 (busco)
+    - gsl >=2.8,<2.9
     - lp_solve
-    - boost-cpp
+    # libboost-devel's run_exports pins libboost to the version augustus links against;
+    # boost-cpp is a metapackage without run_exports, which let solvers pair this build with boost 1.77
+    - libboost-devel
     - sqlite
     - suitesparse
     - libblas
@@ -40,7 +43,6 @@ requirements:
     - perl
     - perl-module-build
   run:
-    - boost-cpp
     - gsl >=2.8
     - lp_solve
     - biopython
