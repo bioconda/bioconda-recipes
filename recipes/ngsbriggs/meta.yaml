@@ -1,0 +1,46 @@
+{% set name = "ngsbriggs" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "35e69f5c8658ff610d1c1675f7924c6e3a9b068bc39b799bdd0cc18a2d20a97a" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/RAHenriksen/ngsBriggs/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - make
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+  host:
+    - htslib
+    - zlib
+
+test:
+  commands:
+    - ngsbriggs --version 2>&1 | grep -F 'v{{ version }}'
+    - ngsbriggs 2>&1 | grep -F 'ngsbriggs -bam'
+
+about:
+  home: https://github.com/RAHenriksen/ngsBriggs
+  license: GPLv3
+  license_family: GPL3
+  summary: "ngsBriggs: estimate ancient DNA damage parameters with the Briggs model and score reads as ancient or modern"
+  dev_url: https://github.com/RAHenriksen/ngsBriggs
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - ANGSD
+    - rahenriksen
