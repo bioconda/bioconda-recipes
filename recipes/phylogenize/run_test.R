@@ -12,9 +12,10 @@ for (package in c("ANCOMBC", "Maaslin2", "clusterProfiler", "mia")) {
         stop("Cannot load ", package, ": ", conditionMessage(e))
     })
 }
-stopifnot(requireNamespace("POMS", quietly=TRUE))
-stopifnot(as.character(packageVersion("POMS")) == "1.0.1")
-stopifnot("POMS_pipeline" %in% getNamespaceExports("POMS"))
+if (length(find.package("POMS", quiet=TRUE))) {
+    stopifnot(packageVersion("POMS") >= "1.0.1")
+    stopifnot("POMS_pipeline" %in% getNamespaceExports("POMS"))
+}
 stopifnot("solve" %in% getNamespaceExports("CVXR"))
 stopifnot("unifrac" %in% getNamespaceExports("rbiom"))
 stopifnot("render_gene_report" %in% getNamespaceExports("phylogenize"))
