@@ -26,6 +26,62 @@ link_tool objdump "${OBJDUMP:-}"
 link_tool strip "${STRIP:-}"
 export PATH="${toolchain_dir}:${PATH}"
 
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    # Conan's fix_apple_shared_install_name() resolves otool and
+    # install_name_tool via `xcrun --find`, which can fail when conda-forge's
+    # SDKROOT points at a non-default SDK. Return the conda-forge toolchain
+    # binaries already exposed through OTOOL/INSTALL_NAME_TOOL instead.
+    cat > "${toolchain_dir}/xcrun" <<'SHIM'
+#!/bin/bash
+
+args=("$@")
+find_mode=0
+tool=""
+i=0
+while [[ ${i} -lt ${#args[@]} ]]; do
+    arg="${args[${i}]}"
+    case "${arg}" in
+        -sdk|--sdk|--toolchain)
+            i=$((i + 2))
+            ;;
+        -f|--find)
+            find_mode=1
+            i=$((i + 1))
+            ;;
+        --find=*)
+            find_mode=1
+            tool="${arg#--find=}"
+            break
+            ;;
+        -*)
+            i=$((i + 1))
+            ;;
+        *)
+            if [[ ${find_mode} -eq 1 ]]; then
+                tool="${arg}"
+            fi
+            break
+            ;;
+    esac
+done
+
+if [[ ${find_mode} -eq 1 && -n "${tool}" ]]; then
+    case "${tool}" in
+        otool) candidate="${OTOOL:-}" ;;
+        install_name_tool) candidate="${INSTALL_NAME_TOOL:-}" ;;
+        *) candidate="" ;;
+    esac
+    if [[ -n "${candidate}" ]] && command -v "${candidate}" >/dev/null 2>&1; then
+        command -v "${candidate}"
+        exit 0
+    fi
+fi
+
+exec /usr/bin/xcrun "$@"
+SHIM
+    chmod +x "${toolchain_dir}/xcrun"
+fi
+
 export CONAN_HOME="${SRC_DIR}/.conan"
 
 cd "${SRC_DIR}/extern/slideio"
