@@ -1,4 +1,4 @@
-"""Check the installed package, including commands added by future releases."""
+"""Installed-package checks, copied into the Bioconda recipe by sync.py."""
 
 import importlib
 from importlib.metadata import distribution
@@ -8,18 +8,18 @@ import subprocess
 import tempfile
 
 
-entry_points = [
-    entry for entry in distribution("phykit").entry_points
-    if entry.group == "console_scripts"
-]
-assert entry_points, "PhyKIT console script metadata is missing"
-for entry in entry_points:
-    assert shutil.which(entry.name), f"Missing console script: {entry.name}"
-    assert callable(entry.load()), f"Invalid console script target: {entry.name}"
-    subprocess.run([entry.name, "--help"], check=True, capture_output=True)
+entries = [e for e in distribution("phykit").entry_points if e.group == "console_scripts"]
+assert entries, "Missing console script metadata"
+for entry in entries:
+    executable = shutil.which(entry.name)
+    assert executable, f"Missing executable: {entry.name}"
+    assert callable(entry.load()), f"Invalid target: {entry.value}"
+    result = subprocess.run(
+        [executable, "--help"], capture_output=True, text=True, timeout=60,
+    )
+    assert result.returncode == 0, f"{entry.name}: {result.stdout}\n{result.stderr}"
 
-# These optional-import paths are not exercised by command-line help.
-for module in ("Bio", "numpy", "scipy", "sklearn", "matplotlib", "tqdm", "umap"):
+for module in ("Bio", "matplotlib", "numpy", "scipy", "sklearn", "tqdm", "umap"):
     importlib.import_module(module)
 
 import matplotlib
@@ -28,19 +28,19 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
 with tempfile.TemporaryDirectory() as directory:
-    directory = Path(directory)
-    tree = directory / "tree.nwk"
+    tree = Path(directory) / "tree.nwk"
     tree.write_text("((A:1,B:1):1,C:1);\n")
     result = subprocess.run(
         ["pk_total_tree_length", str(tree)],
-        check=True, capture_output=True, text=True,
+        capture_output=True, text=True, timeout=60,
     )
+    assert result.returncode == 0, result.stderr
     assert float(result.stdout.strip()) == 4.0, result.stdout
     figure, axes = plt.subplots()
     axes.plot([0, 1], [0, 1])
-    output = directory / "plot.png"
+    output = Path(directory) / "plot.png"
     figure.savefig(output)
     plt.close(figure)
     assert output.stat().st_size > 0
 
-print(f"Verified {len(entry_points)} console scripts, runtime imports, and plotting")
+print(f"Verified {len(entries)} console scripts, runtime imports, tree length, and plotting")
