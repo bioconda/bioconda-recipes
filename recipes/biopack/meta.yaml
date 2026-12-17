@@ -1,17 +1,29 @@
 {% set name = "biopack" %}
-{% set version = "4.18.0" %}
+{% set version = "6.0.0" %}
+{% set cli_sha = "3db28f7a4aba928dcaa93e7c5cca3f5b2c037ad65cb8ab41e72ea078136509ce" %}
+{% set reader_sha = "1decc94d5b24a385a8651245c867a3b8a9b0ad0cfb6f8c65030b53eb55b8a72f" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://github.com/welyt/biopack/releases/download/v{{ version }}/biopack-{{ version }}-linux-x86_64-static.tar.gz
-  sha256: dfd252fecdeef041410104f062b6ae1b740a49396660625a66b456d1dc6ac282
+  - url: https://github.com/welyt/biopack/releases/download/v{{ version }}/biopack
+    fn: biopack
+    sha256: {{ cli_sha }}
+  - url: https://github.com/welyt/biopack/releases/download/v{{ version }}/biounpack
+    fn: biounpack
+    sha256: {{ reader_sha }}
+  - url: https://raw.githubusercontent.com/welyt/biopack/v{{ version }}/LICENSE
+    fn: LICENSE
+    sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  - url: https://raw.githubusercontent.com/welyt/biopack/v{{ version }}/docs/THIRD-PARTY.txt
+    fn: THIRD-PARTY.txt
+    sha256: b1e4caef0de3a4d092b3fa452f4ce94321a06e7f330172d8f5dcd5c645454c62
 
 build:
   number: 0
-  # Preserve the static PIE exactly. Rewriting its dynamic section breaks startup.
+  # Rewriting the static PIE executables breaks startup.
   binary_relocation: false
   detect_binary_files_with_prefix: false
   skip: true  # [not linux64]
@@ -20,16 +32,19 @@ build:
 
 test:
   commands:
-    - echo "4fc413eced479ef02c1171f22c7f98ccc5d85af5e15f81526e02a7ddebd69433  $PREFIX/bin/biopack" | sha256sum -c -
-    - echo "c0de06337a3ed0ccec40e24322368b6bc9b9981c7fa9426c1ad83db9f4b9ea5d  $PREFIX/bin/biounpack" | sha256sum -c -
-    - biounpack --version
-    - biopack --version
+    - echo "{{ cli_sha }}  $PREFIX/bin/biopack" | sha256sum -c -
+    - echo "{{ reader_sha }}  $PREFIX/bin/biounpack" | sha256sum -c -
+    - biopack --version | grep -Fx "biopack {{ version }}"
+    - biounpack --version | grep -F "{{ version }}"
     - biopack pack --help
     - biopack verify --help
     - biopack unpack --help
-    - biopack migrate --help
-    - biopack batch --help
-    - biopack recovery --help
+    - biopack activate --help
+    - biopack --view-license > /dev/null
+    - printf 'BioPack round trip\n' > input.txt
+    - biopack pack input.txt -t 8 --verify -o sample.bp
+    - biounpack sample.bp -t 8 -o restored
+    - cmp input.txt restored/payload.raw
 
 about:
   home: https://github.com/welyt/biopack
@@ -37,7 +52,6 @@ about:
   license_file:
     - LICENSE
     - THIRD-PARTY.txt
-    - licenses/
   summary: Lossless FASTQ compression and BAM archiving for NGS storage on Linux
   doc_url: https://welyt.github.io/biopack/index-en.html
   dev_url: https://github.com/welyt/biopack
@@ -45,8 +59,7 @@ about:
 extra:
   recipe-maintainers:
     - welyt
-  # Prebuilt Linux x86-64 executable with musl and static C++ runtime.
+  # Both upstream binaries are prebuilt for Linux x86-64.
   skip-lints:
     - should_be_noarch_generic
-    # No compilation occurs and no external dynamic libraries are required.
     - should_use_compilers
