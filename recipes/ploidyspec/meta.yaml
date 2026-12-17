@@ -1,0 +1,68 @@
+{% set name = "ploidyspec" %}
+{% set version = "0.4.0" %}
+{% set sha256 = "3fb14c499e0ac9cb0c39776a4630dfd71c52a60c2d29fb495ed8dfd602a92f65" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/ARU-life-sciences/ploidyspec/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+# the Rust binary (ploidyspec) and ploidyspec-plots (plots/), which draws the figures;
+# not the archived Python version (archive/python/)
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+  host:
+    - zlib
+    - zstd
+    - python
+    - pip
+    - setuptools >=61
+  run:
+    - python >=3.9
+    - numpy
+    - matplotlib-base
+
+test:
+  imports:
+    - ploidyspec_plots
+  commands:
+    - ploidyspec --version
+    - ploidyspec --help
+    - ploidyspec check
+    - ploidyspec-plots --version
+
+about:
+  home: https://github.com/ARU-life-sciences/ploidyspec
+  dev_url: https://github.com/ARU-life-sciences/ploidyspec
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Reference-free k-mer profiling of ploidy, polyploid origin and rediploidization from haplotype-resolved assemblies"
+  description: |
+    ploidyspec reads chromosome-scale, haplotype-resolved assemblies and reports
+    copies per chromosome number, homeolog pairs and subgenomes, auto-like versus
+    allo-like inheritance, TE markers between subgenomes, and residual tetrasomy
+    and homeologous exchange along the chromosomes. No reference genome or
+    alignment is needed. The pipeline is a Rust program that counts k-mers itself;
+    ploidyspec-plots draws the figures.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - Euphrasiologist
