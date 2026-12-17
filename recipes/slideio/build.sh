@@ -82,7 +82,10 @@ SHIM
     chmod +x "${toolchain_dir}/xcrun"
 fi
 
-export CONAN_HOME="${SRC_DIR}/.conan"
+# Store the Conan cache next to the per-variant work directory so conda-build
+# does not discard compiled dependencies when it resets the work directory
+# between Python variant builds.
+export CONAN_HOME="$(cd "${SRC_DIR}/.." && pwd)/.conan"
 
 cd "${SRC_DIR}/extern/slideio"
 "${PYTHON}" install.py -a install -c release \
