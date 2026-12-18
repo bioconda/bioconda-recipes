@@ -1,0 +1,49 @@
+{% set name = "dstar" %}
+{% set version = "1.0.3" %}
+
+package:
+  name: dstar
+  version: {{ version }}
+
+source:
+  url: https://github.com/TQ-Smith/DSTAR/archive/refs/tags/DSTARv{{ version }}.tar.gz
+  sha256: c92ca1f3b0a464772645b106a4db95d196030232179413b9c1c4680672d7c366
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - zlib
+
+test:
+  commands:
+    - dstar -r 100 -b 50000 ${PREFIX}/share/dstar/example/example.vcf.gz ${PREFIX}/share/dstar/example/example.tsv P1,P2,P3
+
+about:
+  home: https://github.com/TQ-Smith/DSTAR
+  summary: D Statistic with Allelic Rarefaction 
+  description: |
+    D* uses the imbalance of private alleles between pairs of populations
+    in a three population tree to locate regions of introgression. D* includes
+    multiallelic sites, does not require an outgroup, and performs an implicit
+    sample size correction. D* is written in C with no dependencies.
+  license: MIT AND GPL-3.0-or-later
+  license_file: 
+    - LICENSE
+    - COPYING
+  doc_url: https://github.com/TQ-Smith/DSTAR/wiki/Manual
+  dev_url: https://github.com/TQ-Smith/DSTAR
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - TQ-Smith
