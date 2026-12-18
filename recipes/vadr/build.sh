@@ -21,7 +21,13 @@ patch fasta/src/defs.h fasta-mods/vadr-fasta-defs.patch
 # build fasta specific to vadr
 cd fasta/src
 # FASTA uses pre-C23 function declarations; GCC 15 defaults to C23
-make -f ../make/Makefile.vadr_install all CC="${CC} ${CPPFLAGS} ${CFLAGS} -std=gnu17" LDFLAGS="${LDFLAGS}" LIB_M='-lm'
+# On macOS, FASTA's link rule does not use LDFLAGS, so add the header padding
+# that conda-build's install_name_tool rewrite needs to the compiler command
+FASTA_CC="${CC} ${CPPFLAGS} ${CFLAGS} -std=gnu17"
+if [ "$(uname)" == "Darwin" ]; then
+    FASTA_CC="${FASTA_CC} -Wl,-headerpad_max_install_names"
+fi
+make -f ../make/Makefile.vadr_install all CC="${FASTA_CC}" LDFLAGS="${LDFLAGS}" LIB_M='-lm'
 cd ../
 cp {bin/*36,bin/map_db,scripts/*.pl,misc/*.pl} ${PREFIX}/bin
 cp -R {doc,data,seq} ${PREFIX}/share
