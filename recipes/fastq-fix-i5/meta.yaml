@@ -17,17 +17,23 @@ build:
 requirements:
   build:
     - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
 
 test:
   commands:
     - fastq-fix-i5 --help
-    - fastq-fix-i5 --version
-    - printf '@r1 1:N:0:AAAA+ACTAGCA\nACGT\n+\n!!!!\n' | fastq-fix-i5
+    - fastq-fix-i5 --version | grep -F "{{ version }}"
+    - printf '@r1 1:N:0:AAAA+ACTAGCA\nACGT\n+\n!!!!\n' | fastq-fix-i5 | grep -F '@r1 1:N:0:AAAA+TGCTAGT'
 
 about:
   home: https://github.com/ssciwr/fastq-fix-i5
+  dev_url: https://github.com/ssciwr/fastq-fix-i5
   license: MIT
-  license_file: LICENSE
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
   summary: "Rewrite FASTQ headers by reverse-complementing the i5 (Index2/P5) barcode in :i7+i5"
   description: |
     A fast, streaming tool to rewrite FASTQ headers by reverse-complementing the i5 (Index2 / P5)
@@ -35,5 +41,8 @@ about:
     standard Illumina `:<i7>+<i5>` format.
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - lkeegan
