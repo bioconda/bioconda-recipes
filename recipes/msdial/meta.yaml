@@ -1,0 +1,68 @@
+{% set name = "msdial" %}
+{% set version = "5.5.261208" %}
+{# The republished Linux console reports its build date, not the release tag. #}
+{% set release = "5.5.261105" %}
+{% set runtime = "8.0.31" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/systemsomicslab/MsdialWorkbench/releases/download/MSDIAL-v{{ release }}/MSDIAL.console.v{{ release }}-linux-net8-vendor-unsupported.zip
+    sha256: 84ce35b6be2797ed26e4965aa3122d1afb8de74652492ea2f94602419edda049
+    folder: console
+  - url: https://raw.githubusercontent.com/dotnet/runtime/v{{ runtime }}/LICENSE.TXT
+    sha256: cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310
+    folder: licenses
+  - url: https://raw.githubusercontent.com/dotnet/runtime/v{{ runtime }}/THIRD-PARTY-NOTICES.TXT
+    sha256: 97c1a7b3da6a4c6ad516448719f45114b41a4d4c5aa300a944476e2e4f5da438
+    folder: licenses
+
+build:
+  number: 0
+  skip: true  # [not linux64]
+  binary_relocation: false  # Preserve the self-contained .NET runtime.
+  run_exports:
+    # The final version component is a build date (YYMMDD).
+    - {{ pin_subpackage(name, max_pin=None) }}
+
+requirements:
+  run:
+    - __glibc >=2.17
+    - libstdcxx >=14
+    - libzlib
+    - icu >=70
+    - openssl >=3,<4
+    - krb5
+    - ca-certificates
+    - tzdata
+
+test:
+  commands:
+    - MSDIALCUI --version | grep -Fx '{{ version }}'
+    - MSDIALCUI template lcms -o method.txt
+    - test -s method.txt
+    - grep -i 'ion mode' method.txt
+
+about:
+  home: https://systemsomicslab.github.io/compms/msdial/main.html
+  dev_url: https://github.com/systemsomicslab/MsdialWorkbench
+  doc_url: https://systemsomicslab.github.io/msdial5tutorial/consoleapp.html
+  # MS-DIAL assemblies and .NET runtime. Bundled libraries have separate terms.
+  license: CC-BY-4.0 AND MIT
+  license_file:
+    - licenses/
+  summary: "MS-DIAL console for untargeted metabolomics and lipidomics using open mass spectrometry formats."
+
+extra:
+  notes: |
+    Run MSDIALCUI template lcms -o method.txt to generate an LC-MS method.
+    Use open data such as mzML. This Linux x86-64 build excludes vendor SDKs.
+  identifiers:
+    - biotools:ms-dial
+    - doi:10.1038/s41467-024-54137-w
+  recipe-maintainers:
+    - Fraximov
+  skip-lints:
+    - should_be_noarch_generic  # Linux x86-64 apphost and native .NET runtime.
