@@ -19,8 +19,12 @@ requirements:
     - {{ stdlib('c') }}
     - {{ compiler('rust') }}
     - {{ compiler('cxx') }}
-    - clangdev
-    - llvmdev
+    # bindgen only needs libclang. On osx, clangdev's llvmdev puts an unversioned libLLVM.dylib
+    # (LLVM 19) in BUILD_PREFIX/lib, where conda-forge rust >= 1.99 resolves its own
+    # @rpath/libLLVM.dylib (LLVM 23) and aborts with an LLVM version mismatch.
+    - clangdev  # [not osx]
+    - llvmdev  # [not osx]
+    - libclang  # [osx]
     - cmake
     - make
     - pkg-config
