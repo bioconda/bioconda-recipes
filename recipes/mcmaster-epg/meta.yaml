@@ -1,0 +1,65 @@
+{% set name = "mcmaster-epg" %}
+{% set version = "1.1.1" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/mcmaster_epg-{{ version }}.tar.gz
+  sha256: 9a9d61614be125dfba2b81f0652fe19c1928e49923be38e9757679191e36729c
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  entry_points:
+    - mcmaster-epg = mcmaster_epg.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - hatchling
+  run:
+    - python >={{ python_min }}
+    - numpy >=1.22
+    - scipy >=1.8
+
+test:
+  imports:
+    - mcmaster_epg
+    - mcmaster_epg.protocol
+  commands:
+    - pip check
+    - mcmaster-epg --help
+    - mcmaster-epg epg 7 --variant whole_chamber
+  requires:
+    - pip
+    - python {{ python_min }}
+
+about:
+  home: https://github.com/maciejkochanowski/mcmaster-epg
+  dev_url: https://github.com/maciejkochanowski/mcmaster-epg
+  doc_url: https://github.com/maciejkochanowski/mcmaster-epg#readme
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Eggs per gram (EPG) for the McMaster faecal egg counting method, for samples and herds, with egg loss, uncertainty and sequential reading.
+  description: |
+    mcmaster-epg computes eggs per gram (EPG) for the McMaster faecal egg counting
+    method, for individual samples and for herds. It gives exact confidence limits,
+    correction for egg loss, detection limits, herd fractions above EPG thresholds
+    and survey size. Method profiles are built in, can be entered by hand, or can be
+    calibrated from spiked samples. It is available as a Python library and as the
+    mcmaster-epg command-line tool.
+
+extra:
+  recipe-maintainers:
+    - maciejkochanowski
+  identifiers:
+    - doi:10.5281/zenodo.24662026
+    - biotools:mcmaster-epg
