@@ -1,6 +1,8 @@
-{% set version = "0.4.2" %}
+{% set version = "0.5.1" %}
 {% set name = "GuideMaker" %}
-{% set sha256 = "8766e3fa2443a09c270e06af5162e1d323b840b85789ba9b92efb4d51ed4b833" %}
+{# sha256 of the GitHub release tarball. After tagging, compute it with:
+   curl -sL https://github.com/USDA-ARS-GBRU/GuideMaker/archive/v0.5.1.tar.gz | sha256sum #}
+{% set sha256 = "d989b63f2a93eb02348c4ac1cd451a5887c3749bcb0e4837080491fcdfe17ea5" %}
 {% set user = "USDA-ARS-GBRU" %}
 
 package:
@@ -16,44 +18,50 @@ build:
   noarch: python
   entry_points:
     - guidemaker=guidemaker.cli:main
-  script: {{ PYTHON }} -m pip install --no-deps --ignore-installed . -vvv
+  # The GitHub tarball has no .git directory, so setuptools-scm cannot read the version
+  # and the build fails without SETUPTOOLS_SCM_PRETEND_VERSION.
+  script: export SETUPTOOLS_SCM_PRETEND_VERSION={{ version }} && {{ PYTHON }} -m pip install --no-deps --no-build-isolation --ignore-installed . -vvv
   run_exports:
-    - {{ pin_subpackage('guidemaker', max_pin="x") }}
+    - {{ pin_subpackage('guidemaker', max_pin="x.x") }}
 
 requirements:
   host:
     - pip
-    - python >=3.8,<3.12
-    - biopython >=1.79
+    - python >=3.11
+    - setuptools >=64
+    - setuptools-scm >=8
   run:
-    - pip
-    - python >=3.8,<3.12
-    - biopython >=1.79
-    - numpy >=1.11
-    - pybedtools >=0.8.2
-    - nmslib >=2.0.6
-    - pandas >=1.0.0
-    - pyyaml >=5.4.1
-    - regex ==2020.11.13
-    - altair
-    - streamlit >=0.81.0
-    - pytest >=4.6
-    - pytest-cov
-    - streamlit_tags >=1.2.6
-    - pdoc3
-    - onnxruntime >=1.8.1
-    - importlib-resources >=6.0
+    - python >=3.11
+    - biopython >=1.88
+    - numpy >=2.0,<3
+    - pandas >=2.2.2,<2.3
+    - pyarrow >=26.0.1
+    - pillow >=12
+    - pyranges >=0.0.130
+    - nmslib >=2.1.1
+    - pyyaml >=6.0.1
+    - regex >=2020.11.13
+    - altair >=5.1.1
+    - streamlit >=1.62.0
+    - streamlit_tags >=1.2.8
+    - onnxruntime >=1.15.1
 
 test:
+  imports:
+    - guidemaker
   commands:
     - guidemaker --version
+    - guidemaker -h
 
 about:
-  home: https://guidemaker.app.scinet.usda.gov/
+  home: https://guidemaker.org/
   license: 'CC0-1.0'
   license_family: 'PUBLIC-DOMAIN'
   license_file: LICENSE.txt
   summary: 'GuideMaker: Software to design gRNAs pools in non-model genomes and CRISPR-Cas systems'
+  description: |
+    GuideMaker designs CRISPR-Cas guide RNA pools for non-model genomes and
+    non-standard Cas enzymes. It runs as a command-line program and as a Streamlit web app.
   doc_url: https://guidemaker.org/
   dev_url: https://github.com/USDA-ARS-GBRU/GuideMaker
 
@@ -64,3 +72,4 @@ extra:
   identifiers:
     - biotools:GuideMaker
     - doi:10.5281/zenodo.4849258
+
