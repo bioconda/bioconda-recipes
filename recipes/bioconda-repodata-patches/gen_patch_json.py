@@ -178,6 +178,14 @@ def _gen_new_index_per_key(repodata, packages_key, subdir):
                     deps[i] += ",<=0.22.1"  # append an upper bound
                     break
 
+        # bakta <1.12.0 calls .decode() on pyhmmer's text attributes, which are str from pyhmmer 0.12.0 on
+        # bakta 1.12.0 moved to pyhmmer >=0.12.0: https://github.com/oschwengers/bakta/pull/421
+        if record_name == 'bakta' and has_dep(record, "pyhmmer") and parse_version(version) < parse_version("1.12.0"):
+            for i, dep in enumerate(deps):
+                if dep.startswith("pyhmmer") and has_no_upper_bound(dep):
+                    deps[i] += ",<0.12"
+                    break
+
         # snakemake <8.1.2 requires pulp <2.8.0
         if record_name == 'snakemake-minimal' and has_dep(record, "pulp") and parse_version(version) < parse_version("8.1.2"):
             for i, dep in enumerate(deps):
