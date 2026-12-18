@@ -49,9 +49,10 @@ test:
     - v-build.pl -h
     - v-scan.pl -h
     - installed-vadr-models.sh | grep sarscov2
-    # annotate three SARS-CoV-2 genomes with the model installed at build time
-    - v-annotate.pl --glsearch -s -r --nomisc --mkey sarscov2 --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --mdir ${VADRMODELDIR} ${VADRSCRIPTSDIR}/testfiles/sars-cov2.3.fa va-sc2
-    - test -s va-sc2/va-sc2.vadr.sqc
+    # annotate three SARS-CoV-2 genomes with the model installed at build time;
+    # write output to a private temp dir and remove it, so nothing is left in
+    # the (host-mounted) test dir after the container test
+    - d=$(mktemp -d) && v-annotate.pl --glsearch -s -r --nomisc --mkey sarscov2 --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --mdir ${VADRMODELDIR} ${VADRSCRIPTSDIR}/testfiles/sars-cov2.3.fa $d/va-sc2 && test -s $d/va-sc2/va-sc2.vadr.sqc && rm -rf $d
 
 about:
   home: https://github.com/NLM-DIR/vadr
