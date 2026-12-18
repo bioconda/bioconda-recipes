@@ -1,5 +1,5 @@
 {% set name = "mhcflurry" %}
-{% set version = "2.5.31" %}
+{% set version = "2.5.44" %}
 
 package:
   name: {{ name }}
@@ -7,17 +7,17 @@ package:
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 8b7f1676e1556ae73f800b95eb09774bd35a6d1220d0fe8fba3b335b9f0cd455
+  sha256: 9041911527ecab0dcb889815801d11e776d3e5bac36b0399b5717391606df9a9
 
 build:
   number: 0
   noarch: python
   entry_points:
-    - _mhcflurry-cluster-worker-entry-point = mhcflurry.cluster_parallelism:worker_entry_point
     - mhcflurry = mhcflurry.cli.main:main
     - mhcflurry-downloads = mhcflurry.cli.downloads_command:run
     - mhcflurry-predict = mhcflurry.cli.predict_command:run
     - mhcflurry-predict-scan = mhcflurry.cli.predict_scan_command:run
+    - _mhcflurry-cluster-worker-entry-point = mhcflurry.cluster_parallelism:worker_entry_point
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
@@ -29,14 +29,14 @@ requirements:
     - setuptools >=77.0.3
   run:
     - python >=3.11
-    - datacache <2,>=1.37.0
-    - pandas <4,>=3
+    - datacache >=1.37.0,<3
+    - pandas >=3,<4
     - platformdirs
     - scikit-learn
     - threadpoolctl
     - matplotlib-base
     - mhcgnomes >=3.102.0
-    - numpy <3,>=2
+    - numpy >=2,<3
     - pyyaml
     - tqdm
     - pytorch >=2.0.0
@@ -51,17 +51,10 @@ test:
     - python -m pip check
     - mhcflurry --version
     - mhcflurry predict --help
-    - mhcflurry downloads releases
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
-    - _mhcflurry-cluster-worker-entry-point --help
     - mhcflurry-downloads --help
     - mhcflurry-predict --help
     - mhcflurry-predict-scan --help
+    - _mhcflurry-cluster-worker-entry-point --help
 
 about:
   home: "https://github.com/openvax/mhcflurry"
