@@ -1,0 +1,45 @@
+{% set name = "NANOPlasty" %}
+{% set version = "0.5" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/ndierckx/NANOPlasty/archive/refs/tags/NANOPlasty{{ version }}.tar.gz
+  sha256: 39748f5353fa3b524275c50af8c33afeb5a45c7bd4fa853a17cb580aca768922
+
+build:
+  number: 0
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage('nanoplasty', max_pin="x.x") }}
+
+requirements:
+  run:
+    - perl
+    - perl-mce
+    - perl-parallel-forkmanager
+    - blast >=2.10
+    - kalign3 >=3.3
+    - coreutils
+    - pigz
+
+test:
+  commands:
+    - NANOPlasty.pl 2>&1 | grep "Can't open the configuration file"
+    - NANOPlasty{{ version }}.pl 2>&1 | grep "Can't open the configuration file"
+    - blastdbcmd -db $PREFIX/share/nanoplasty/resources/mito_plant_db/mito_plant -info | grep "1,432 sequences"
+    - test -s $PREFIX/share/nanoplasty/resources/mito_plant_genes.fasta
+
+about:
+  home: https://github.com/ndierckx/NANOPlasty
+  dev_url: https://github.com/ndierckx/NANOPlasty
+  summary: "Organelle genome assembler for long reads (Nanopore and PacBio): plastomes and plant mitogenomes"
+  license: AGPL-3.0-only
+  license_family: AGPL
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - ndierckx
