@@ -1,0 +1,53 @@
+{% set name = "panel-mic" %}
+{% set version = "3.1.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/p/panel-mic/panel_mic-{{ version }}.tar.gz
+  # SHA-256 of panel_mic-3.1.1.tar.gz as uploaded to PyPI by the release workflow (SHA256SUMS.txt of the GitHub release)
+  sha256: e2d7a78f22ad6139f2f1a46d934e6f6d3498c22e722be70535ad1ff14e0c28d0
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - panel-mic = panel_mic.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.11
+    - scipy >=1.11
+    - openpyxl >=3.1
+
+test:
+  imports:
+    - panel_mic
+  commands:
+    - panel-mic --version
+    - panel-mic selftest --output selftest.txt
+
+about:
+  home: https://github.com/maciejkochanowski/panel-mic
+  dev_url: https://github.com/maciejkochanowski/panel-mic
+  doc_url: https://maciejkochanowski.github.io/panel-mic/
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Deciding whether MIC90, P95 and P99 lie within the dilution panel, from the counts at the highest tested concentration
+
+extra:
+  identifiers:
+    - doi:10.5281/zenodo.24989737
+  recipe-maintainers:
+    - maciejkochanowski
