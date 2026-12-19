@@ -1,0 +1,40 @@
+{% set name = "postphase-mask-missing" %}
+{% set version = "1.25" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/BEFH/postphase_mask_missing/archive/refs/tags/v1.25.tar.gz
+  sha256: 7890685194ab08daaeffed5d3b7db7f4c6455f4e88bf55f48cf3f6ab501d742a
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - htslib
+
+test:
+  commands:
+    - mask_missing 2>&1 | grep -q "Usage:"
+    - mask_missing_par 2>&1 | grep -q "Usage:"
+
+about:
+  home: https://github.com/BEFH/postphase_mask_missing
+  license: MIT
+  license_family: MIT
+  license_file: LICENCE.md
+  summary: Mask per-sample imputed genotypes in phased BCF/VCF files using missingness from an unphased input.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
