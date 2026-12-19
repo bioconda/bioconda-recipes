@@ -1,0 +1,66 @@
+{% set name = "splitstree6" %}
+{% set version = "6.11.1" %}
+{% set base = "https://github.com/husonlab/splitstree6/releases/download/v" + version %}
+
+# The SplitsTree App and its command-line tools.
+# Repackages the "tools" files of the release: all jars, JavaFX included, without a Java.
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: {{ base }}/splitstree6-tools-{{ version }}-macos-aarch64.zip  # [osx and arm64]
+    sha256: f4d1975433db2d45411913212396bbaecee18b73405107ab9843cb70807d0e5c  # [osx and arm64]
+  - url: {{ base }}/splitstree6-tools-{{ version }}-macos-x86_64.zip  # [osx and x86_64]
+    sha256: 950d78b954234410b4cca52a12dba28e109de58300938e979b5b51c3ae676f41  # [osx and x86_64]
+  - url: {{ base }}/splitstree6-tools-{{ version }}-linux-x86_64.zip  # [linux64]
+    sha256: 16c7bd47e27a4c328378c2c4bdede8ee365abfd938e85cb9a602d42faedf5c09  # [linux64]
+  - url: {{ base }}/splitstree6-tools-{{ version }}-linux-aarch64.zip  # [aarch64]
+    sha256: 58b040a519b6f12f1229f72edd2ce515ec1a2b7a8531d901cec943571609baf2  # [aarch64]
+  - url: https://raw.githubusercontent.com/husonlab/splitstree6/v{{ version }}/LICENSE.txt
+    sha256: 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
+
+build:
+  number: 0
+  skip: true  # [win]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  run:
+    - openjdk >=17
+
+test:
+  commands:
+    - test -x $PREFIX/bin/splitstree6
+    - test -x $PREFIX/bin/splitstree6-workflow-run
+    - test -x $PREFIX/bin/splitstree6-workflow-export
+    - test -x $PREFIX/bin/splitstree6-sample-trees
+    - test -x $PREFIX/bin/splitstree6-mash-sketches
+    - test -x $PREFIX/bin/splitstree6-genome-context
+    - test -x $PREFIX/bin/splitstree6-bfilter-tool
+    - test -x $PREFIX/bin/splitstree6-webserver
+    # none of the tools ends with 0 after -h, and the JavaFX ones need a display
+    - splitstree6-sample-trees -h 2>&1 | grep "{{ version }}"
+
+about:
+  home: https://husonlab.github.io/splitstree6
+  dev_url: https://github.com/husonlab/splitstree6
+  doc_url: https://husonlab.github.io/splitstree6/manual.pdf
+  summary: "The SplitsTree App: phylogenetic trees and networks, interactively and from the command line"
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: LICENSE.txt
+
+extra:
+  recipe-maintainers:
+    - husonlab
+  skip-lints:
+    # the JavaFX jars of each platform carry native libraries for that platform
+    - should_be_noarch_generic
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1038/s41592-024-02406-3
