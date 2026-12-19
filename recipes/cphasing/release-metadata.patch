@@ -1,0 +1,32 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -29,9 +29,13 @@
+ fast-plot = ["PyMuPDF>=1.26,<2", "pyvips[binary]>=3,<4"]
+ 
+ [tool.setuptools]
+-script-files = ["bin/cphasing", "bin/cphasing-cli"]
++script-files = ["bin/cphasing", "bin/cphasing-cli", "bin/hitig", "bin/methalign"]
+ include-package-data = false
+ zip-safe = false
++
++[tool.setuptools.package-data]
++"cphasing.algorithms.inversion" = ["_native.cpython-312-*.so"]
++"cphasing.pipeline" = ["*.yaml", "rules/*.smk"]
+ 
+ [tool.setuptools.packages.find]
+ include = ["cphasing", "cphasing.*"]
+--- a/cphasing/utilities.py
++++ b/cphasing/utilities.py
+@@ -1267,6 +1267,12 @@
+     for i in os.popen(f'{allhic} --version'):
+         version = i.strip().split()[-1]
+     
++    # Bioconda allhic 0.9.14 reports 0.9.13. Recognize only that installed package.
++    prefix = Path(sys.prefix)
++    if (version == "0.9.13" and Path(which(allhic)).resolve() == (prefix / "bin/allhic").resolve()
++            and any((prefix / "conda-meta").glob("allhic-0.9.14-*.json"))):
++        version = "0.9.14"
++
+     def version_check(version):
+         first_version, second_version, thrid_version =\
+                 list(map(int, version.split(".")))

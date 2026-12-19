@@ -1,0 +1,143 @@
+{% set name = "cphasing" %}
+{% set version = "0.3.14" %}
+{% set revision = "324" %}
+{% set rust_cli_version = "0.3.7" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/wangyibin/CPhasing/releases/download/v{{ version }}/CPhasing.v{{ version }}.r{{ revision }}.{{ target_platform }}.tar.gz
+  sha256: 8599d232d1123fb99a3f8b2acd0879bd4a6c0ec9e4555a05f2310987faa7ce64  # [linux64]
+  sha256: 220e7d5c5a922cb59bb0b1b52288f7c72a10ced89bb95a639fbc7285926df941  # [aarch64]
+  patches:
+    - release-metadata.patch
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  skip: true  # [not (linux64 or (linux and aarch64)) or py != 312]
+
+requirements:
+  build:
+    - {{ stdlib('c') }}
+    - patchelf
+  host:
+    - libstdcxx >=11
+    - libzlib >=1.2.13,<2
+    - pip
+    - python 3.12.0
+    - setuptools >=80.10.1,<81
+  run:
+    - _openmp_mutex >=4.5
+    - allhic >=0.9.14,<0.10
+    - bedtools >=2.31.1,<3
+    - biopython >=1.84,<2
+    - bwa-mem2 >=2.3,<3
+    - cdlib >=0.4.0,<0.5
+    - chromap >=0.3.2,<0.4
+    - click >=8.1.8,<8.2
+    - click-didyoumean >=0.3.1,<0.4
+    - colormaps >=0.4.2,<0.5
+    - cooler >=0.10.2,<0.11
+    - cphasing-rs =={{ rust_cli_version }}
+    - crabz >=0.10.0,<0.11
+    - dask >=2024.11.2,<2025
+    - distributed
+    - graph-tool >=2.97,<3
+    - hicmatrix >=17.2,<18
+    - intervaltree >=3.1.0,<4
+    - ipykernel >=6.30.1,<7
+    - joblib >=1.4.2,<2
+    - libgcc >=11
+    - libgomp >=11
+    - libstdcxx >=11
+    - libvips >=8.14,<9
+    - line_profiler >=4.1.3,<5
+    - matplotlib-base >=3.9.3,<4
+    - minibwa >=0.1,<0.4
+    - minigraph >=0.21,<0.22
+    - minimap2 >=2.28,<3
+    - msgspec >=0.18.6,<0.19
+    - natsort >=8.4.0,<9
+    - ncls >=0.0.68,<0.0.69
+    - needletail >=0.7.1,<0.8
+    - networkx >=3.4.2,<3.5
+    - numpy >=1.26.4,<2
+    - pandarallel >=1.6.5,<2
+    - pandas >=2.2.3,<3
+    - patchworklib >=0.6.3,<0.7
+    - pigz >=2.8,<3
+    - plotly >=6.2.0,<7
+    - plotnine >=0.15.3,<0.16
+    - polars >=1.17.1,<1.18.0
+    - portion >=2.5.0,<3
+    - psutil
+    - pyarrow >=18.1.0,<19
+    - pyfaidx >=0.7.0
+    - pymupdf >=1.26,<2  # [x86_64]
+    - pyranges >=0.1.2,<0.2
+    - pysam >=0.22.1,<0.23
+    - python ==3.12.0
+    - python-igraph >=0.11.8,<0.12
+    - pytools >=2024.1.18,<2025
+    - pyvips >=2.2.3,<4
+    - pyvis  # Imported by cdlib.
+    - rich
+    - rich-click 1.9.7.*
+    - samblaster >=0.1.26,<0.2
+    - samtools >=1.20,<1.21
+    - scikit-learn >=1.5.2,<2
+    - scipy
+    - seaborn >=0.13.2,<0.14
+    - seqkit >=2.9.0,<3
+    - setuptools >=80.10.1,<81
+    - sparse_dot_mkl >=0.9.10,<0.10  # [x86_64]
+    - statannotations >=0.7.1,<0.8
+    - wfmash 0.17.0.*
+    - xopen >=2.0.2,<3
+
+test:
+  imports:
+    - cphasing
+    - cphasing.algorithms.inversion._native
+    - cphasing.pipeline.pipeline
+  commands:
+    - cphasing --version | grep -F "cphasing, version {{ version }}.r{{ revision }}"
+    - cphasing-cli --version | grep -F "cphasing-cli, version {{ version }}.r{{ revision }}"
+    - cphasing-rs --version | grep -F "{{ rust_cli_version }}"
+    - cphasing pipeline --help
+    - hitig --help
+    - methalign --help
+    - '"$PREFIX/libexec/cphasing/_chromap" --help'
+
+about:
+  home: https://github.com/wangyibin/CPhasing
+  doc_url: https://wangyibin.github.io/CPhasing
+  license: BSD-3-Clause AND MIT
+  license_file:
+    - LICENSE
+    - share/licenses/pqsio/LICENSE
+    - share/licenses/cphasing-chromap/LICENSE
+    - share/licenses/cphasing-chromap/LICENSE.sse2neon
+  summary: Phasing and scaffolding polyploid genomes based on Pore-C/CiFi or Hi-C/Omni-C data
+  description: |
+    CPhasing installs its Chromap fork in libexec/cphasing/_chromap for direct
+    pairs PQS output. It uses the private libpqsio.so from the same Release.
+    The chromap command is the upstream aligner.
+    cphasing-rs supplies the Rust command-line tools.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+  recipe-maintainers:
+    - wangyibin
+  skip-lints:
+    # ncls 0.0.68 imports pkg_resources at runtime.
+    - uses_setuptools
+    # Both the CPython extension and the bundled ELF files are architecture-specific.
+    - should_be_noarch_generic
+    # Prebuilt ELF files need libgcc at runtime without a build-time compiler.
+    - should_use_compilers
