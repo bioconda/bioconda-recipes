@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "stexampledata-1.18.0"
+installBiocDataPackage.sh "stexampledata-1.22.0"

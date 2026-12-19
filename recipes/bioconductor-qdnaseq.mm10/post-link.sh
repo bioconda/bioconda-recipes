@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "qdnaseq.mm10-1.40.0"
+installBiocDataPackage.sh "qdnaseq.mm10-1.44.0"

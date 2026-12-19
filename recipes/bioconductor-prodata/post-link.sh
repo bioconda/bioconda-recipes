@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "prodata-1.48.0"
+installBiocDataPackage.sh "prodata-1.52.0"

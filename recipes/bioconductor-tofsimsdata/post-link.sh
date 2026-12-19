@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tofsimsdata-1.38.0"
+installBiocDataPackage.sh "tofsimsdata-1.42.0"

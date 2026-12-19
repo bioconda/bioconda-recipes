@@ -1,6 +1,6 @@
-{% set version = "1.46.0" %}
+{% set version = "1.50.0" %}
 {% set name = "curatedBladderData" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -11,7 +11,7 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
-  md5: adc80b63e824799773e63eb0f8450c87
+  md5: 79af7fca98d96b935960257b1e3db93f
 build:
   number: 0
   rpaths:
@@ -19,16 +19,18 @@ build:
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-curatedbladderdata", max_pin="x.x") }}'
   noarch: generic
-# Suggests: BiocStyle, survival, xtable, sva, genefilter, logging
+# Suggests: BiocStyle, genefilter, logging, survival, sva, testthat (>= 3.0.0), xtable
 requirements:
   host:
-    - bioconductor-affy >=1.88.0,<1.89.0
+    - bioconductor-biobase >=2.74.0,<2.75.0
+    - bioconductor-biocfilecache >=3.4.0,<3.5.0
     - r-base
   run:
-    - bioconductor-affy >=1.88.0,<1.89.0
+    - bioconductor-biobase >=2.74.0,<2.75.0
+    - bioconductor-biocfilecache >=3.4.0,<3.5.0
     - r-base
     - curl
-    - bioconductor-data-packages >=20260207
+    - bioconductor-data-packages >=20261208
 test:
   commands:
     - $R -e "library('{{ name }}')"
@@ -36,5 +38,5 @@ about:
   home: https://bioconductor.org/packages/{{ bioc }}/data/experiment/html/{{ name }}.html
   license: Artistic-2.0
   summary: Bladder Cancer Gene Expression Analysis
-  description: The curatedBladderData package provides relevant functions and data for gene expression analysis in patients with bladder cancer.
+  description: Manually curated bladder cancer ExpressionSet objects from 10 studies (12 objects, since two studies contributed data on two platforms each), with uniformly processed expression data and curated clinical metadata. Datasets are hosted on Zenodo and downloaded on first use, then cached locally with BiocFileCache. Includes a configurable script for rule-based creation of filtered dataset lists for meta-analysis.
 

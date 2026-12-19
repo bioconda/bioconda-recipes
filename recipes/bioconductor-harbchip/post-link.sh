@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "harbchip-1.48.0"
+installBiocDataPackage.sh "harbchip-1.52.0"

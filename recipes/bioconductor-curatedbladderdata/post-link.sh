@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedbladderdata-1.46.0"
+installBiocDataPackage.sh "curatedbladderdata-1.50.0"

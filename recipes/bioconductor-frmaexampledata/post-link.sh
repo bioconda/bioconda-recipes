@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "frmaexampledata-1.46.0"
+installBiocDataPackage.sh "frmaexampledata-1.50.0"

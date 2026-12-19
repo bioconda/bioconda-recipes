@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedtbdata-2.6.0"
+installBiocDataPackage.sh "curatedtbdata-2.10.0"

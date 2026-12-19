@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "geuvadistranscriptexpr-1.38.0"
+installBiocDataPackage.sh "geuvadistranscriptexpr-1.42.0"

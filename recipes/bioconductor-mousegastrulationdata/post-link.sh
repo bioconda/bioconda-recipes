@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mousegastrulationdata-1.24.0"
+installBiocDataPackage.sh "mousegastrulationdata-1.28.0"

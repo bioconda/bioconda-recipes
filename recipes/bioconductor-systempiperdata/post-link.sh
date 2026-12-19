@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "systempiperdata-2.14.6"
+installBiocDataPackage.sh "systempiperdata-2.18.0"

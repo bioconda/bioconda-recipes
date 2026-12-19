@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "methylseqdata-1.20.0"
+installBiocDataPackage.sh "methylseqdata-1.24.0"

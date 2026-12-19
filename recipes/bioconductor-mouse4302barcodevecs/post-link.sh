@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mouse4302barcodevecs-1.48.0"
+installBiocDataPackage.sh "mouse4302barcodevecs-1.52.0"

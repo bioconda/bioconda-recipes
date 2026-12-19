@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "curatedadiporna-1.26.0"
+installBiocDataPackage.sh "curatedadiporna-1.30.0"

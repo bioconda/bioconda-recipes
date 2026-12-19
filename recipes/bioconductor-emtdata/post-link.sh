@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "emtdata-1.18.0"
+installBiocDataPackage.sh "emtdata-1.22.0"

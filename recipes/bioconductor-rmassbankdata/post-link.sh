@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "rmassbankdata-1.48.0"
+installBiocDataPackage.sh "rmassbankdata-1.52.0"

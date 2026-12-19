@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "hicdatahumanimr90-1.30.0"
+installBiocDataPackage.sh "hicdatahumanimr90-1.34.0"

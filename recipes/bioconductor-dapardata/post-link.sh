@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "dapardata-1.40.0"
+installBiocDataPackage.sh "dapardata-1.44.0"

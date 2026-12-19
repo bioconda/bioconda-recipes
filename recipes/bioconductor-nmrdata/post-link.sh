@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "nmrdata-1.0.0"
+installBiocDataPackage.sh "nmrdata-1.4.0"

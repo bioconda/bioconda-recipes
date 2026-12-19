@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "pasillatranscriptexpr-1.38.0"
+installBiocDataPackage.sh "pasillatranscriptexpr-1.42.0"

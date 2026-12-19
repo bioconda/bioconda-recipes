@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "scatac.explorer-1.16.0"
+installBiocDataPackage.sh "scatac.explorer-1.20.0"

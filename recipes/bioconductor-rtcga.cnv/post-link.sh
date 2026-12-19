@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "rtcga.cnv-1.38.0"
+installBiocDataPackage.sh "rtcga.cnv-1.39.0"

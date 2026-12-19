@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "beta7-1.48.0"
+installBiocDataPackage.sh "beta7-1.52.0"

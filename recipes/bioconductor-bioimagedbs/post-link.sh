@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "bioimagedbs-1.18.0"
+installBiocDataPackage.sh "bioimagedbs-1.22.0"

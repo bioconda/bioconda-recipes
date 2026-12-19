@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "bioplex-1.16.1"
+installBiocDataPackage.sh "bioplex-1.20.0"

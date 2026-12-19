@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "txdb.rnorvegicus.biomart.igis-2.3.2"
+installBiocDataPackage.sh "txdb.rnorvegicus.biomart.igis-2.3.3"

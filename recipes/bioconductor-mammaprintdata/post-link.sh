@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mammaprintdata-1.46.0"
+installBiocDataPackage.sh "mammaprintdata-1.50.0"

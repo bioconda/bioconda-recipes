@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tweedeseqcountdata-1.48.0"
+installBiocDataPackage.sh "tweedeseqcountdata-1.52.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "awaggregatordata-1.0.0"
+installBiocDataPackage.sh "awaggregatordata-1.4.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "qubicdata-1.38.0"
+installBiocDataPackage.sh "qubicdata-1.42.0"

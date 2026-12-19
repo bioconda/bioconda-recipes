@@ -1,6 +1,6 @@
-{% set version = "1.36.0" %}
+{% set version = "2.0.0" %}
 {% set name = "msPurity" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -12,67 +12,84 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
-  md5: 8f0af6e38eac8becd2c9099577a026db
+  md5: e36080a66a265c4201819e176bb89059
 
 build:
-  number: 1
+  number: 0
   rpaths:
     - lib/R/lib/
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-mspurity", max_pin="x.x") }}'
 
-# Remaining Suggests: testthat, BiocStyle, knitr, rmarkdown
+# Suggests: igraph, lcmsPlot, MSnbase, testthat (>= 3.2.0), xcms, BiocStyle, knitr, rmarkdown, msPurityData, CAMERA, RPostgres, RMySQL, MsBackendMsp
 requirements:
+
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
+
   host:
-    - bioconductor-camera >=1.66.0,<1.67.0
-    - bioconductor-msnbase >=2.36.0,<2.37.0
-    - bioconductor-mspuritydata >=1.38.0,<1.39.0
-    - bioconductor-mzr >=2.44.0,<2.45.0
-    - bioconductor-xcms >=4.8.0,<4.9.0
+    - bioconductor-biocfilecache >=3.4.0,<3.5.0
+    - bioconductor-biocgenerics >=0.60.0,<0.61.0
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-msbackendparquet >=1.0.0,<1.1.0
+    - bioconductor-msexperiment >=1.16.0,<1.17.0
+    - bioconductor-mzr >=2.48.0,<2.49.0
+    - bioconductor-protgenerics >=1.46.0,<1.47.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spectra >=1.24.0,<1.25.0
+    - r-arrow >=14.0.0
     - r-base
     - r-dbi
     - r-dbplyr
     - r-dosnow
-    - r-dplyr
+    - r-dplyr >=1.1.0
+    - r-duckdb
     - r-fastcluster
     - r-foreach
     - r-ggplot2
+    - r-jsonlite
     - r-magrittr
+    - r-matrix
     - r-plyr
     - r-rcpp
     - r-reshape2
-    - r-rmysql
-    - r-rpostgres
     - r-rsqlite
     - r-stringr
     - libblas
     - liblapack
     - zlib
     - liblzma-devel
+
   run:
-    - bioconductor-camera >=1.66.0,<1.67.0
-    - bioconductor-msnbase >=2.36.0,<2.37.0
-    - bioconductor-mspuritydata >=1.38.0,<1.39.0
-    - bioconductor-mzr >=2.44.0,<2.45.0
-    - bioconductor-xcms >=4.8.0,<4.9.0
+    - bioconductor-biocfilecache >=3.4.0,<3.5.0
+    - bioconductor-biocgenerics >=0.60.0,<0.61.0
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-msbackendparquet >=1.0.0,<1.1.0
+    - bioconductor-msexperiment >=1.16.0,<1.17.0
+    - bioconductor-mzr >=2.48.0,<2.49.0
+    - bioconductor-protgenerics >=1.46.0,<1.47.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spectra >=1.24.0,<1.25.0
+    - r-arrow >=14.0.0
     - r-base
     - r-dbi
     - r-dbplyr
     - r-dosnow
-    - r-dplyr
+    - r-dplyr >=1.1.0
+    - r-duckdb
     - r-fastcluster
     - r-foreach
     - r-ggplot2
+    - r-jsonlite
     - r-magrittr
+    - r-matrix
     - r-plyr
     - r-rcpp
     - r-reshape2
-    - r-rmysql
-    - r-rpostgres
     - r-rsqlite
     - r-stringr
 
@@ -83,8 +100,8 @@ test:
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL-3 + file LICENSE
-  summary: Automated Evaluation of Precursor Ion Purity for Mass Spectrometry Based Fragmentation in Metabolomics
-  description: 'msPurity R package was developed to: 1) Assess the spectral quality of fragmentation spectra by evaluating the "precursor ion purity". 2) Process fragmentation spectra. 3) Perform spectral matching. What is precursor ion purity? -What we call "Precursor ion purity" is a measure of the contribution of a selected precursor peak in an isolation window used for fragmentation. The simple calculation involves dividing the intensity of the selected precursor peak by the total intensity of the isolation window. When assessing MS/MS spectra this calculation is done before and after the MS/MS scan of interest and the purity is interpolated at the recorded time of the MS/MS acquisition. Additionally, isotopic peaks can be removed, low abundance peaks are removed that are thought to have limited contribution to the resulting MS/MS spectra and the isolation efficiency of the mass spectrometer can be used to normalise the intensities used for the calculation.'
+  summary: 'Tools for LC-MSn-Based Metabolomics: Precursor Ion Purity Assessment, Fragmentation Data and Spectral Tree Processing, and Spectral Matching'
+  description: Provides tools for precursor ion purity assessment, processing fragmentation data and spectral trees, and spectral matching in LC-MSn-based metabolomics. Precursor ion purity estimates the contribution of a selected precursor to the signal within its isolation window, using neighbouring MS1 measurements for MS2 and linked parent fragmentation spectra for higher MSn levels. Fragmentation spectra can be associated with chromatographic features, filtered and averaged using acquisition-aware settings. Mass Spectral Trees link successive fragmentation spectra, while Precursor-Fragment Trees connect individual precursor and product peaks. Spectral matching compares measured or consensus spectra with experimental spectra and reference libraries, accounting for MS level, precursor relationships and acquisition conditions. The optional BLINK method computes approximate cosine similarity as described by Harwood et al. (2023) <doi:10.1038/s41598-023-40496-9>. Integration with 'Spectra' and 'xcms' connects spectrum handling and chromatographic feature information. Parquet datasets link raw measurements, processed spectra and reference libraries, retaining feature associations, processing settings and measurement provenance. Reusable parameter objects and recorded processing history support reproducible analysis and reopening of processed results. Spectrum selection, linked visualisation, library import and export, and reporting of feature information and spectral matches support downstream interpretation and data exchange.
   license_file: LICENSE
 
 extra:

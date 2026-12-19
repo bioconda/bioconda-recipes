@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "liebermanaidenhic2009-0.48.0"
+installBiocDataPackage.sh "liebermanaidenhic2009-0.52.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "ruvnormalizedata-1.30.0"
+installBiocDataPackage.sh "ruvnormalizedata-1.34.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "snphooddata-1.40.0"
+installBiocDataPackage.sh "snphooddata-1.44.0"

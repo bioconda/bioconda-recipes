@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "diffloopdata-1.38.0"
+installBiocDataPackage.sh "diffloopdata-1.42.0"

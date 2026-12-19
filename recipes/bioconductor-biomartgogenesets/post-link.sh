@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "biomartgogenesets-0.99.11"
+installBiocDataPackage.sh "biomartgogenesets-0.99.12"

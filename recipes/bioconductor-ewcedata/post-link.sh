@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "ewcedata-1.18.0"
+installBiocDataPackage.sh "ewcedata-1.22.0"

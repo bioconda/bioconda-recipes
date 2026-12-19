@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mousethymusageing-1.18.0"
+installBiocDataPackage.sh "mousethymusageing-1.22.0"

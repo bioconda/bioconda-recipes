@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "donapllp2013-1.48.0"
+installBiocDataPackage.sh "donapllp2013-1.52.0"

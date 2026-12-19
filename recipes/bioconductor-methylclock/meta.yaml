@@ -1,6 +1,6 @@
-{% set version = "1.16.0" %}
+{% set version = "2.0.0" %}
 {% set name = "methylclock" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
@@ -12,7 +12,7 @@ source:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name }}/bioconductor-{{ name }}_{{ version }}_src_all.tar.gz
-  md5: e697bc677eaec3772f42109001128d68
+  md5: b190b92531239893d04e30b406b111e8
 
 build:
   number: 0
@@ -21,65 +21,42 @@ build:
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-methylclock", max_pin="x.x") }}'
 
-# Suggests: BiocStyle, knitr, GEOquery, rmarkdown
+# Suggests: testthat (>= 3.0.0), digest, impute, knitr, rmarkdown, BiocStyle, kableExtra, minfi, Biobase, SummarizedExperiment
+# SystemRequirements: GNU make, C++17
 requirements:
-
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - make
-
   host:
-    - bioconductor-biobase >=2.70.0,<2.71.0
-    - bioconductor-experimenthub >=3.0.0,<3.1.0
-    - bioconductor-impute >=1.84.0,<1.85.0
-    - bioconductor-methylclockdata >=1.18.0,<1.19.0
-    - bioconductor-minfi >=1.56.0,<1.57.0
-    - bioconductor-planet >=1.18.0,<1.19.0
-    - bioconductor-preprocesscore >=1.72.0,<1.73.0
+    - bioconductor-experimenthub >=3.4.0,<3.5.0
+    - bioconductor-preprocesscore >=1.76.0,<1.77.0
+    - bioconductor-rhdf5lib >=2.2.0,<2.3.0
     - r-base
-    - r-devtools
-    - r-dplyr
-    - r-dynamictreecut
+    - r-bh
+    - r-bigdatastatmeth
     - r-ggplot2
-    - r-ggpmisc
-    - r-ggpubr
-    - r-gridextra
-    - r-performanceanalytics
     - r-quadprog
-    - r-rcpp >=1.0.6
-    - r-rpmm
-    - r-tibble
-    - r-tidyr
-    - r-tidyverse
+    - r-rcpp
+    - r-rcppeigen
+    - r-rlang
     - libblas
     - liblapack
     - zlib
     - liblzma-devel
-
   run:
-    - bioconductor-biobase >=2.70.0,<2.71.0
-    - bioconductor-experimenthub >=3.0.0,<3.1.0
-    - bioconductor-impute >=1.84.0,<1.85.0
-    - bioconductor-methylclockdata >=1.18.0,<1.19.0
-    - bioconductor-minfi >=1.56.0,<1.57.0
-    - bioconductor-planet >=1.18.0,<1.19.0
-    - bioconductor-preprocesscore >=1.72.0,<1.73.0
+    - bioconductor-experimenthub >=3.4.0,<3.5.0
+    - bioconductor-preprocesscore >=1.76.0,<1.77.0
+    - bioconductor-rhdf5lib >=2.2.0,<2.3.0
     - r-base
-    - r-devtools
-    - r-dplyr
-    - r-dynamictreecut
+    - r-bh
+    - r-bigdatastatmeth
     - r-ggplot2
-    - r-ggpmisc
-    - r-ggpubr
-    - r-gridextra
-    - r-performanceanalytics
     - r-quadprog
-    - r-rcpp >=1.0.6
-    - r-rpmm
-    - r-tibble
-    - r-tidyr
-    - r-tidyverse
+    - r-rcpp
+    - r-rcppeigen
+    - r-rlang
 
 test:
   commands:
@@ -88,7 +65,7 @@ test:
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: MIT + file LICENSE
-  summary: Methylclock - DNA methylation-based clocks
-  description: 'This package allows to estimate chronological and gestational DNA methylation (DNAm) age as well as biological age using different methylation clocks. Chronological DNAm age (in years) : Horvath''s clock, Hannum''s clock, BNN, Horvath''s skin+blood clock, PedBE clock and Wu''s clock. Gestational DNAm age : Knight''s clock, Bohlin''s clock, Mayne''s clock and Lee''s clocks. Biological DNAm clocks : Levine''s clock and Telomere Length''s clock.'
+  summary: Chronological, Gestational and Biological DNAm Age Estimation with Methylation-Based Clocks
+  description: 'Estimates chronological, gestational and biological DNA methylation (DNAm) age, trait scores and epigenetic age acceleration from methylation beta values. Implements 44 published clocks, selectable by name, family or array platform: chronological (Horvath, Hannum, BNN, skin+blood, PedBE, Wu, AltumAge and others, including the cross-platform Garma clock native to EPICv2), gestational (Knight, Bohlin, Mayne, Lee, NEOage), phenotypic and pace-of-aging (Levine, DunedinPACE), telomere length, mitotic counters (epiTOC1/epiTOC2, HypoClock, stemTOC, RepliTali), causal (CausAge, DamAge, AdaptAge) and trait EpiScores. Accepts matrices, data frames, Bioconductor containers or HDF5 files, computing block-wise out-of-core through BigDataStatMeth when the data exceed memory. Provides configurable missing-value imputation (mean, reference or KNN), cell-type deconvolution, intrinsic and extrinsic epigenetic age acceleration (IEAA, EEAA), quality-control reports and plotting functions.'
   license_file: LICENSE
 

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "sampleclassifierdata-1.34.0"
+installBiocDataPackage.sh "sampleclassifierdata-1.38.0"

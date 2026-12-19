@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "copyhelper-1.42.0"
+installBiocDataPackage.sh "copyhelper-1.46.0"
