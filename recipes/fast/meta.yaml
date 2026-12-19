@@ -1,0 +1,52 @@
+{% set name = "fast" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/openbioseq/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 57ce6ecce86050b85c2d615f840f6db43eca6da8542243e4939f7bf4ebcc096d
+
+build:
+  number: 0
+  # The Rust binary only links system libraries. Skipping macOS relocation
+  # also avoids llvm-otool failing while inspecting the Mach-O executable.
+  binary_relocation: false  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - fast --version
+
+about:
+  home: https://github.com/openbioseq/{{ name }}
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Fast FASTA/FASTQ toolkit
+  description: |
+    fast is a fast FASTA/FASTQ toolkit with stats, hist, fa2fq, fq2fa,
+    merge, head, sample and split subcommands. It produces stats JSON
+    reports and read-length histograms and uses block-wise streaming
+    reads, record-aligned parallelism, and multi-threaded gzip/BGZF
+    decompression.
+  dev_url: https://github.com/openbioseq/{{ name }}
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - dwpeng
+  skip-lints:
+    - compiler_needs_stdlib_c
