@@ -1,6 +1,6 @@
 #!/bin/bash
 
-export INCLUDE_PATH="${PREFIX}/include"
+export CPATH="${PREFIX}/include"
 export LIBRARY_PATH="${PREFIX}/lib"
 export LDFLAGS="${LDFLAGS} -L${PREFIX}/lib"
 export CFLAGS="${CFLAGS} -O3 -I${PREFIX}/include -Ihtslib/htslib -Wno-implicit-function-declaration"
