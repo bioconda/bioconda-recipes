@@ -1,0 +1,43 @@
+{% set name = "svht_denoise" %}
+{% set version = "0.1.20261202" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/rordenlab/svht_denoise/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: c2be4cfc50d6429174933b733ed2745f4d63ed9be9bb13c99d82109133b4281d
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - zlib
+
+test:
+  commands:
+    - svht_denoise -version | grep -F "svht_denoise {{ version }}"
+    - svht_denoise -help
+
+about:
+  home: https://github.com/rordenlab/svht_denoise
+  license: MPL-2.0
+  license_family: OTHER
+  license_file: LICENSE
+  summary: DWI denoising by local PCA with optimal singular value shrinkage.
+  dev_url: https://github.com/rordenlab/svht_denoise
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - arnaudbore
