@@ -1,0 +1,46 @@
+{% set version = "1.0.0" %}
+
+package:
+  name: gnc
+  version: {{ version }}
+
+source:
+  url: https://github.com/querielo/gnc/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 174dfbe1f9d39e80c40c9982eca3d1b503a0b65ba6b80c6bb64d9136db66ce9c
+
+build:
+  number: 0
+  skip: true  # [win]
+  run_exports:
+    - {{ pin_subpackage('gnc', max_pin='x') }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ compiler('c') }}
+    - cmake
+    - make
+  host:
+    - zlib
+    - zstd
+
+test:
+  commands:
+    - gnc --version
+    - test -f "$PREFIX/include/gnc.h"
+    - test -f "$PREFIX/lib/libgnc.so"  # [linux]
+    - test -f "$PREFIX/lib/libgnc.dylib"  # [osx]
+    - printf '>one\nACGT\n' > sample.fa
+    - gnc pack sample.fa sample.gnc
+    - gnc verify sample.gnc
+    - gnc faidx --zero-decode sample.gnc one:1-3 | grep -Fx ACG
+
+about:
+  home: https://github.com/querielo/gnc
+  license: MIT
+  license_file: LICENSE
+  summary: Lossless FASTA archiving with direct interval and sketch queries
+
+extra:
+  recipe-maintainers:
+    - querielo
