@@ -1,0 +1,66 @@
+# Python API for HyPhy 3. The module statically links the C++ core, so it
+# is still compiled here, but build.sh builds ONLY the `_hyphy3` target —
+# the module is fully self-contained (no runtime dep on the hyphy3 CLI pkg).
+
+{% set name = "python-hyphy3" %}
+{% set version = "0.2.0" %}
+{% set sha256 = "618b06856f136ade94fc35867ff3a770cfc65ba0d84bf989ff11a8626872e674" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/veg/hyphy-3/archive/refs/tags/v{{ version }}.tar.gz
+    sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage("python-hyphy3", max_pin="x.x") }}
+
+requirements:
+  build:
+    - ninja
+    - cmake
+    # the C++ TUs are identical across python variants — variants 2+
+    # build ~entirely from ccache. Excluded on osx (aborts on the image).
+    - ccache  # [linux]
+    - {{ compiler("cxx") }}
+    - {{ stdlib("c") }}
+  host:
+    # headers-only; build.sh points upstream's FetchContent at it
+    - eigen
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+    - python
+    - nanobind
+  run:
+    - {{ pin_compatible("python") }}
+    - libgomp      # [linux]
+
+test:
+  imports:
+    - hyphy3
+
+about:
+  home: "https://hyphy.org"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Python API for HyPhy 3 (nanobind bindings, including the differentiable-likelihood/autograd interface)."
+  description: |
+    Python bindings for HyPhy 3, a ground-up C++ rewrite of HyPhy providing
+    site- and branch-level selection analyses and more. This package
+    provides the `hyphy3` Python module (nanobind bindings, statically
+    linked); the command-line binaries (`hyphy3`, `hyphy3-*`) are in the
+    separate `hyphy3` package.
+  dev_url: "https://github.com/veg/hyphy-3"
+  doc_url: "https://hyphy.org"
+
+extra:
+  recipe-maintainers:
+    - d-callan
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
