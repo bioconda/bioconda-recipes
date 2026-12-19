@@ -1,0 +1,61 @@
+{% set version = "1.0.0" %}
+{% set name = "RmzTabM" %}
+{% set bioc = "3.24" %}
+
+package:
+  name: bioconductor-{{ name|lower }}
+  version: '{{ version }}'
+
+source:
+  url:
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
+    - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
+    - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
+  sha256: 6d4f2fa3804b2922eda570c441e329a81296ba9655f1122a86faac825b57e0c0
+
+build:
+  number: 0
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("bioconductor-rmztabm", max_pin="x.x") }}'
+  noarch: generic
+
+# Suggests: testthat, alabaster.se, xcms, MsBackendMetaboLights, pkgdown, BiocStyle, knitr, rmarkdown, quarto, pander
+requirements:
+  host:
+    - bioconductor-biocfilecache
+    - bioconductor-summarizedexperiment
+    - r-base
+    - r-cli
+    - r-data.table
+    - r-jsonlite
+  run:
+    - bioconductor-biocfilecache
+    - bioconductor-summarizedexperiment
+    - r-base
+    - r-cli
+    - r-data.table
+    - r-jsonlite
+
+test:
+  commands:
+    - $R -e "library('{{ name }}')"
+
+about:
+  home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
+  license: Artistic-2.0
+  summary: R API for the mzTab-M Reference Implementation
+  description: |
+    The RmzTabM package provides functions to read and write files in the
+    HUPO-PSI mzTab-M file format for reporting of results from metabolomics and
+    lipidomics experiments. This package represents the reference
+    implementation for mzTab-M import/export for R. Core, low level functions
+    allow to format and parse the individual sections of the mzTab-M format.
+    These functions are designed to be re-used by other packages implementing
+    import/export of results in mzTab-M.
+
+extra:
+  recipe-maintainers:
+    - hechth
