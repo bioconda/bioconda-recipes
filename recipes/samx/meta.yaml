@@ -1,0 +1,54 @@
+# Note: Bioconda does not build Windows packages (skip: true # [win]).
+# For native win-64 conda packages, use the conda-forge recipe in packaging/conda-forge/.
+{% set name = "samx" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/ravishar313/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: d6400f02a7886af54320bb66f82f6a871156557190ff045ee4189ec8d31af5bd
+  patches:
+    - 0001-fix-rust-195-box-iter.patch
+
+build:
+  number: 0
+  skip: true  # [win]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - samx --version
+    - samx --version-only
+    - samx flags 0x4
+    - samx help view
+
+about:
+  home: https://github.com/ravishar313/samx
+  license: MIT OR Apache-2.0
+  license_family: MIT
+  license_file:
+    - LICENSE-MIT
+    - LICENSE-APACHE
+    - THIRD_PARTY_LICENSES.md
+    - THIRDPARTY.yml
+  summary: "samtools-compatible CLI and library for SAM, BAM, and CRAM"
+  dev_url: https://github.com/ravishar313/samx
+  doc_url: https://github.com/ravishar313/samx#readme
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - ravishar313
