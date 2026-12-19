@@ -1,0 +1,55 @@
+{% set name = "langur" %}
+{% set version = "1.5.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/koensci/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 1341cb0533f9598c61e6b006284d9cd3d023db7ac297b4d8d304726b3a53455a
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+    - pkg-config
+    - cargo-bundle-licenses
+  host:
+    - bzip2
+    - xz
+    - zstd
+
+test:
+  commands:
+    - langur --version
+    - langur --help
+    - langur index --help
+
+about:
+  home: https://github.com/koensci/langur
+  dev_url: https://github.com/koensci/langur
+  doc_url: https://github.com/koensci/langur#readme
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Rapid, BAM-free profiling of alternative splicing, alternative polyadenylation (APA), and gene expression from short-read bulk RNA-seq."
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.5281/zenodo.24615835
+  recipe-maintainers:
+    - koensci
