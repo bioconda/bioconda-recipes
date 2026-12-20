@@ -11,7 +11,15 @@ source:
 build:
   number: 0
   noarch: python
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - orfdata = orfdata.cli:run
+  script:
+    - wget https://files.pythonhosted.org/packages/37/a8/dbf8126096eb30389f62c35ffb1535aeadb68b67483a48b05f7891e4296a/datacache-1.42.4.tar.gz
+    - tar -xvzf datacache-1.42.4.tar.gz
+    - cd datacache-1.42.4
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage('orfdata', max_pin="x.x") }}
 
@@ -20,11 +28,18 @@ requirements:
     - python >=3.11
     - setuptools >=77
     - pip
+    - wget
+    - tar
   run:
     - python >=3.11
-    - datacache >=1.25.1,<2
+    - argcomplete >=3
+    #- datacache >=1.41.0,<3
+    - requests >=2,<3
     - pandas >=3,<4
-    - pyyaml >=6,<7
+    - pyensembl >=2.36.0
+    - openpyxl >=3.1,<4
+    - pyarrow >=14
+    - pyahocorasick >=2.3,<3
 
 test:
   imports:
