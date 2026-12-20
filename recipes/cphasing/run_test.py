@@ -15,7 +15,7 @@ from cphasing.pqs_validation import validate_pqs
 
 
 pipeline = files("cphasing.pipeline")
-for resource in ("config.yaml", "cluster.yaml", "rules/mapping.smk"):
+for resource in ("Snakefile", "config.yaml", "cluster.yaml", "rules/mapping.smk"):
     assert pipeline.joinpath(resource).is_file(), resource
 
 prefix = Path(sys.prefix)
@@ -24,6 +24,8 @@ assert private_chromap.is_file() and os.access(private_chromap, os.X_OK), privat
 assert not os.path.lexists(prefix / "bin/_chromap")
 private_lib = private_chromap.parent / "lib/libpqsio.so"
 assert private_lib.is_file()
+assert not (prefix / "lib/libpqsio.so").exists()
+assert not (prefix / "bin/pqsio").exists()
 linkage = subprocess.check_output(["ldd", private_chromap], text=True)
 library = next(line.split()[2] for line in linkage.splitlines() if "libpqsio.so =>" in line)
 assert Path(library).resolve() == private_lib.resolve(), linkage
