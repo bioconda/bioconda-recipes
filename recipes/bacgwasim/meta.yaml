@@ -1,49 +1,64 @@
 {% set name = "bacgwasim" %}
-{% set version = "2.1.1" %}
+{% set version = "2.2.0" %}
+{% set python_min = "3.11" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://github.com/Morteza-M-Saber/BacGWASim/archive/refs/tags/v2.1.1.tar.gz
-  sha256: 95dc55a092389883daa0eb369d10aa5516a186d0d150d636a24c96a735dda392
+  url: https://github.com/Morteza-M-Saber/BacGWASim/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 8a3f5978c330b427550dbd4cff9952ce026f9f26d19228226a63de763e02dffd
 
 build:
   number: 0
   noarch: python
-  script: $PYTHON setup.py install --single-version-externally-managed --record=record.txt 
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - BacGWASim = bacgwasim.main:main
+    - bacgwasim = bacgwasim.main:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - python>=3
-    - setuptools
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
   run:
-    - python>=3
+    - python >={{ python_min }}
     - numpy
+    - scipy
     - pandas
-    - matplotlib-base>=3.4
-    - pyvcf
-    - snakemake
-    - bcftools==1.10.2
+    - matplotlib-base >=3.7
+    - pyyaml
+    - dendropy
+    - snakemake-minimal >=8
+    - bcftools >=1.11
     - plink
     - gcta
     - snp-sites
     - simbac
-    - dendropy
-    - scipy
 
 test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - bacgwasim
   commands:
-    - BacGWASim -h | grep "show this"
+    - BacGWASim --version
+    - bacgwasim --help
 
 about:
   home: https://github.com/Morteza-M-Saber/BacGWASim
+  dev_url: https://github.com/Morteza-M-Saber/BacGWASim
   license: MIT
-  summary: |
-    BacGWASim is a simulator for Bacterial Machine learning and Genome-wide Association studies.
+  license_family: MIT
+  license_file: LICENSE
+  summary: "A simulator for bacterial machine learning and genome-wide association studies."
+
 extra:
   identifiers:
-    - doi:10.1093/bioinformatics/bth457 
+    - doi:10.1099/mgen.0.000337
   container:
     extended-base: true
