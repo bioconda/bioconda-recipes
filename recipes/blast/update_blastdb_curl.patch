@@ -1,0 +1,14 @@
+# update_blastdb.pl only looks for curl in /usr/local/bin and /usr/bin, never in PATH.
+# In a conda environment on a host without a system curl, every download then fails,
+# although curl is a run dependency of this package. Search PATH first.
+--- c++/src/app/blast/update_blastdb.pl
++++ c++/src/app/blast/update_blastdb.pl
+@@ -931,7 +931,7 @@
+ # Returns the path to the curl utility, or undef if it is not found
+ sub get_curl_path
+ {
+-    foreach (qw(/usr/local/bin /usr/bin)) {
++    foreach ((split(/:/, $ENV{PATH} // ''), qw(/usr/local/bin /usr/bin))) {
+         my $path = "$_/curl";
+         return $path if (-f $path);
+     }
