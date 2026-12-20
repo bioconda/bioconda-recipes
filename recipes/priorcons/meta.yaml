@@ -12,37 +12,39 @@ source:
 
 build:
   noarch: python
-  number: 0
-  script: python -m pip install . --no-deps -vv
+  number: 1
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - priorcons = priorcons.cli:entrypoint
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
-    - python >=3.8
+    - python >=3.9
     - pip
-    - setuptools
+    - setuptools >=77
     - wheel
   run:
-    - python >=3.8
-    - numpy
-    - pandas
-    - biopython
-    - pyarrow
+    - python >=3.9
+    - numpy >=1.21
 
 test:
-  commands:
-    - priorcons --help
   imports:
     - priorcons
+  commands:
+    - priorcons --help
+    - priorcons --version
 
 about:
-  home: https://github.com/GERMAN00VP/priorcons
-  license: APL-1.0
-  license_file: LICENSE
-  summary: Prior-guided integration tool that improves viral consensus sequences by filling masked regions using candidate sequences validated against evolutionary priors.
-  author: Germán Vallejo Palma
-  maintainer: Germán Vallejo Palma
+  home: https://github.com/GERMAN00VP/PriorCons
+  license: Apache-2.0
+  license_family: APACHE
+  license_file:
+    - LICENSE
+    - NOTICE
+  summary: Prior-guided integration of viral consensus sequences using a reference-anchored genome database.
+  dev_url: https://github.com/GERMAN00VP/PriorCons
 
 extra:
   recipe-maintainers:
