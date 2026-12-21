@@ -1,4 +1,4 @@
-{% set version = "0.1.1" %}
+{% set version = "0.2.0" %}
 {% set name = "alnstats" %}
 
 package:
@@ -7,20 +7,21 @@ package:
 
 source:
   url: https://github.com/Poshi/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 4bdefe99c72e2d2c70ca95ca3f9a33ba7406e64dc2094f6fb2cca1756ee38c3e
+  sha256: e2bacb4d93e8781a425748ebee18ff3af72475161df27819b2d814920f0bba9f
 
 build:
   number: 0
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install -v --locked --no-track --path . --root $PREFIX
+    - rm -rf $CARGO_HOME $RUSTUP_HOME
   run_exports:
-    - {{ pin_subpackage('alnstats', max_pin="x.x") }}
-  script: |
-    cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
-    cargo install -v --locked --no-track --path . --root $PREFIX
-    rm -rf $CARGO_HOME $RUSTUP_HOME
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
     - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
     - cargo-bundle-licenses
 
 test:
@@ -28,13 +29,22 @@ test:
     - alnstats --version
 
 about:
-  home: https://github.com/Poshi/alnstats
-  license: GPL-3.0-or-later
+  home: "https://github.com/Poshi/alnstats"
+  license: "GPL-3.0-or-later"
+  license_family: GPL3
   license_file:
     - LICENSE
     - THIRDPARTY.yml
-  summary: "A high-performance command-line tool designed to calculate yield and duplicate statistics from BAM, SAM, or CRAM alignment files"
+  summary: "Fast Picard-compatible statistics for BAM, SAM and CRAM files."
+  description: |
+    alnstats computes yield, duplicate, insert size, alignment summary, base
+    distribution by cycle and quality statistics from BAM, SAM or CRAM alignment
+    files, compatible with the Picard 3.5 metrics.
+  dev_url: "https://github.com/Poshi/alnstats"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - Poshi
