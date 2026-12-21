@@ -1,5 +1,5 @@
 {% set name = "varcode" %}
-{% set version = "13.0.2" %}
+{% set version = "15.7.0" %}
 
 package:
   name: {{ name }}
@@ -7,43 +7,48 @@ package:
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: b37409d21663b8128147cfc67336bc12eff335bbc2205834abd62dc64b3b8da8
+  sha256: 77096a81aa74d354d7de0d2f90ffc2258ce5670100af79c8d16444f9beae5495
 
 build:
   number: 0
   noarch: python
   entry_points:
-    - varcode-genes = varcode.cli.genes_script:main
-    - varcode = varcode.cli.effects_script:main
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - varcode = varcode.cli.main:main
+  script:
+    - wget https://files.pythonhosted.org/packages/37/a8/dbf8126096eb30389f62c35ffb1535aeadb68b67483a48b05f7891e4296a/datacache-1.42.4.tar.gz
+    - tar -xvzf datacache-1.42.4.tar.gz
+    - cd datacache-1.42.4
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
-    - python >=3.9
+    - python >=3.11
     - pip
     - setuptools <82
+    - wget
+    - tar
   run:
-    - python >=3.9
+    - python >=3.11
     - setuptools <82
     - biopython >=1.64
-    - memoized-property >=1.0.2
     - numpy >=2.0.0,<3
-    - pandas >=2.0.0,<3
-    - pyensembl >=2.6.2
+    - pandas >=3,<4
+    - pyensembl >=2.47.0
     - pyvcf3 >=1.0.0
     - sercol >=0.1.4
-    - serializable >=0.2.1
+    - serializable >=1.1.0
+    - orfdata >=0.63.4,<1
+    - argcomplete
+    #- datacache >=1.38.0,<3.0.0
 
 test:
   imports:
-    - test
     - varcode
-    - varcode.cli
-    - varcode.effects
   commands:
-    - varcode-genes --help
     - varcode --help
 
 about:
