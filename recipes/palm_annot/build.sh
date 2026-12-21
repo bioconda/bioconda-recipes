@@ -2,19 +2,26 @@
 set -euo pipefail
 
 DATA_DIR="${PREFIX}/share/${PKG_NAME}"
-mkdir -p "${PREFIX}/bin" "${DATA_DIR}"
+mkdir -p "${PREFIX}/bin" "${DATA_DIR}/hmmdbs" "${DATA_DIR}/diamond_refdbs"
 
-# Install all Python sources and data files into a single tree under
-# $PREFIX/share/palm_annot/. palm_annot.py references files relative to
-# its own dirname/.. so this preserves that layout.
+# Install the Python sources and only the data the packaged tools read, under
+# $PREFIX/share/palm_annot/ (palm_annot.py resolves files relative to RepoDir).
 cp -r py "${DATA_DIR}/"
-for d in bash hmmdbs motif_hmms motif_stos pssms rdrp_plus_hmms rdrp_minus_hmms diamond_refdbs; do
-  if [[ -d "$d" ]]; then
-    cp -r "$d" "${DATA_DIR}/"
-  fi
-done
+# palm_nuc_search.py is a standalone tool and the only reader of hmmdbs/palm;
+# neither is packaged.
+rm -f "${DATA_DIR}/py/palm_nuc_search.py"
+cp -r motif_hmms motif_stos pssms "${DATA_DIR}/"
+cp diamond_refdbs/rdrp_plus_abc.dmnd "${DATA_DIR}/diamond_refdbs/"
+
+# Only the plain-text HMM databases are needed: they are read by hmmsearch,
+# which does not use the pressed .h3* files (those are for hmmscan).
+cp hmmdbs/rdrp_plus hmmdbs/rdrp_minus hmmdbs/motifs "${DATA_DIR}/hmmdbs/"
+
 chmod -R u+w "${DATA_DIR}"
 find "${DATA_DIR}/py" -name '*.py' -exec chmod 0755 {} +
+# Two of the exposed scripts hard-code /usr/bin/python3; use the conda python.
+sed -i.bak '1s|^#!/usr/bin/python3$|#!/usr/bin/env python3|' "${DATA_DIR}"/py/*.py
+rm -f "${DATA_DIR}"/py/*.bak
 
 # Patch palm_annot.py so:
 #   1. RepoDir is pinned to DATA_DIR (and respects PALM_ANNOT_DIR override,
@@ -22,7 +29,7 @@ find "${DATA_DIR}/py" -name '*.py' -exec chmod 0755 {} +
 #   2. palmscan2 is invoked from PATH instead of "${RepoDir}/bin/palmscan2",
 #      because the binary now ships in the separate palmscan conda package.
 python - "${DATA_DIR}/py/palm_annot.py" "${DATA_DIR}/" <<'PY'
-import io, sys, pathlib
+import sys, pathlib
 script, data_dir = sys.argv[1], sys.argv[2]
 p = pathlib.Path(script)
 text = p.read_text()
