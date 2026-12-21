@@ -38,22 +38,9 @@ if [ ! -f "${TARGET_LIB}" ]; then
 fi
 
 export BINDGEN_EXTRA_CLANG_ARGS="-I${PREFIX}/include"
-mkdir -p build_edlib_tmp
-pushd build_edlib_tmp
-cmake ../edlib_cpp_manual \
-    -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
-    -DCMAKE_INSTALL_LIBDIR=lib \
-    -DBUILD_SHARED_LIBS=OFF \
-    -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_COMPILER="${CC}" \
-    -DCMAKE_CXX_COMPILER="${CXX}"
-
-make -j"${CPU_COUNT:-1}"
-make install
-popd
-
 export RUSTFLAGS="-L native=${PREFIX}/lib"
+
 cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
 cargo install --locked --no-track --root "${PREFIX}" --path . --verbose
-rm -rf target build_edlib_tmp edlib_cpp_manual "${CARGO_HOME}"
+
+rm -rf target "${CARGO_HOME}"

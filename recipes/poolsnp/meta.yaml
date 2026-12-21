@@ -3,25 +3,28 @@
 {% set github = "https://github.com/capoony/PoolSNP" %}
 
 package: 
-  name: "{{ name }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: "{{ github }}/archive/refs/tags/v.{{ version }}.tar.gz"
+  url: {{ github }}/archive/refs/tags/v.{{ version }}.tar.gz
   sha256: b5f24e71e6a5813de794f73059c3bdd35d7eeddadb6b8c6534a18163ae079510
+
+build:
+  number: 1
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
     - python
+    - htslib
+    - parallel
   run:
     - python
+    - parallel
     - htslib
-  
-build:
-  number: 0
-  noarch: generic
-  run_exports:
-    - {{ pin_subpackage('poolsnp', max_pin='x.x') }}
 
 test:
   source_files:
@@ -29,10 +32,12 @@ test:
     - scripts/*
 
 about: 
-  summary: PoolSNP is a heuristic SNP caller, which uses an MPILEUP file and a reference genome in FASTA format as inputs.
-  license: Apache-2.0
+  summary: "PoolSNP is a heuristic SNP caller, which uses an MPILEUP file and a reference genome in FASTA format as inputs."
+  license: "Apache-2.0"
+  license_family: APACHE
   license_file: LICENSE
-  home: https://github.com/capoony/PoolSNP
+  home: "https://github.com/capoony/PoolSNP"
+  dev_url: "https://github.com/capoony/PoolSNP"
 
 extra:
   recipe-maintainers:
