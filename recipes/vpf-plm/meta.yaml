@@ -1,0 +1,68 @@
+
+{% set name = "vpf-plm" %}
+{% set version = "2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/kellylab/viral-protein-function-plm/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 655a6305eeda2cf022b253eed254ab6fe8018a00b2de1ba90da2029a520f5a9c
+  patches:
+    - fix-import.patch
+
+build:
+  number: 0
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - patch
+  run:
+    - python >=3.10,<3.11
+    - tensorflow =2.15.0
+    - pytorch =2.1.0 cpu*
+    - transformers =4.36.2
+    - numpy =1.26.4
+    - scikit-learn =1.1.3
+    - seaborn =0.12.2
+    - tqdm =4.66.1
+    - pandas <3
+    - matplotlib-base
+
+test:
+  imports:
+    - numpy
+    - torch
+    - tensorflow
+    - transformers
+    - sklearn
+    - pandas
+    - seaborn
+    - matplotlib
+    - tqdm
+  commands:
+    - vpf-plm --help
+    - vpf-plm --version
+    - python -c "import os; from tensorflow import keras; model = keras.models.load_model(os.path.join(os.environ['CONDA_PREFIX'], 'share/vpf-plm/model/model_unknown_80_07092023')); assert model.input_shape[-1] == 1024; assert model.output_shape[-1] == 10"
+
+about:
+  home: https://github.com/kellylab/viral-protein-function-plm
+  license: GPL-3.0-only AND CC-BY-4.0
+  license_file:
+    - LICENSE
+    - NOTICE
+    - CC-BY-4.0.txt
+  summary: Viral protein function prediction using a protein language model
+  doc_url: https://github.com/kellylab/viral-protein-function-plm
+  dev_url: https://github.com/kellylab/viral-protein-function-plm
+
+extra:
+  recipe-maintainers:
+    - AboJoan
+  identifiers:
+    - doi:10.1038/s41564-023-01584-8
+    - doi:10.5281/zenodo.10182746

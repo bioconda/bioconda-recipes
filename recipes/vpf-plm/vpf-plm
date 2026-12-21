@@ -1,0 +1,86 @@
+#!/usr/bin/env python
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Viral protein function prediction using a protein language model."
+    )
+
+    parser.add_argument(
+        "--version",
+        action="version",
+        version="VPF-PLM 2.0"
+    )
+
+    parser.add_argument(
+        "input",
+        type=Path,
+        help="Protein sequences in FASTA format."
+    )
+
+    parser.add_argument(
+        "output",
+        type=Path,
+        help="Output directory."
+    )
+
+    args = parser.parse_args()
+
+    input_file = args.input.resolve()
+    output_dir = args.output.resolve()
+
+    if not input_file.is_file() or input_file.stat().st_size == 0:
+        parser.error("Input FASTA is missing or empty.")
+
+    install_dir = (
+        Path(__file__).resolve().parent.parent
+        / "share"
+        / "vpf-plm"
+    )
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    relative_output = os.path.relpath(
+        output_dir, install_dir
+    )
+
+    env = os.environ.copy()
+    env["MPLBACKEND"] = "Agg"
+
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/embed_faa.py",
+            "-faa", str(input_file),
+            "-out", relative_output
+        ],
+        cwd=install_dir,
+        env=env,
+        check=True
+    )
+
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/predict_function.py",
+            "-faa", str(input_file),
+            "-out", relative_output,
+            "--output_predictions",
+            "--prediction_heatmap",
+            "--output_embeddings",
+            "--efam_calibration_threshold"
+        ],
+        cwd=install_dir,
+        env=env,
+        check=True
+    )
+
+
+if __name__ == "__main__":
+    main()
