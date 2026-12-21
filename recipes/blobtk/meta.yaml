@@ -23,9 +23,13 @@ requirements:
     - cargo-bundle-licenses
     - cmake
     - make
-    - clangdev
-    - llvmlite
     - pkg-config
+    # bindgen (via hts-sys) needs libclang plus clang's builtin headers.
+    # Do NOT use clangdev: it pulls in llvmdev, whose lib/libLLVM.dylib
+    # overwrites the one shipped by rust on macOS and breaks rustc.
+    - clang                                # [linux]
+    - libclang                             # [linux]
+    - libclang {{ cxx_compiler_version }}  # [osx]
   host:
     - python
     - pip
@@ -33,7 +37,7 @@ requirements:
     - curl
     - wget
     - openssl
-    - libiconv
+    - libiconv  # [osx]
     - zlib
   run:
     - python
@@ -42,7 +46,12 @@ test:
   imports:
     - blobtk
   commands:
+    - blobtk --version
     - blobtk --help
+    - blobtk depth --help
+    - blobtk filter --help
+    - blobtk plot --help
+    - python -c "from blobtk import depth, filter, plot"
 
 about:
   home: "https://github.com/genomehubs/blobtk"
