@@ -4,7 +4,7 @@ set -euxo pipefail
 cd "${SRC_DIR}/LOSAT"
 
 cargo-bundle-licenses --format yaml --output "${SRC_DIR}/THIRDPARTY.yml"
-cargo build --release --locked --bin LOSAT --verbose
+cargo build --release --locked --verbose
 
 binary="target/release/LOSAT"
 if [[ -n "${CARGO_BUILD_TARGET:-}" ]]; then
@@ -13,4 +13,4 @@ fi
 test -x "${binary}"
 
 install -d "${PREFIX}/bin"
-install -m 0755 "${binary}" "${PREFIX}/bin/losat"
+install -v -m 0755 "${binary}" "${PREFIX}/bin/losat"
