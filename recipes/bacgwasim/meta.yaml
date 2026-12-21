@@ -1,49 +1,66 @@
 {% set name = "bacgwasim" %}
-{% set version = "2.1.1" %}
+{% set version = "3.0.1" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://github.com/Morteza-M-Saber/BacGWASim/archive/refs/tags/v2.1.1.tar.gz
-  sha256: 95dc55a092389883daa0eb369d10aa5516a186d0d150d636a24c96a735dda392
+  url: https://github.com/Morteza-M-Saber/BacGWASim/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 1205459d1254849cadf86de1c0f2af6c55914d595b2b22905e2d3de8cdeb8a92
 
 build:
   number: 0
-  noarch: python
-  script: $PYTHON setup.py install --single-version-externally-managed --record=record.txt 
+  skip: True  # [py < 311]
+  entry_points:
+    - BacGWASim = bacgwasim.main:main
+    - bacgwasim = bacgwasim.main:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - make
   host:
-    - python>=3
-    - setuptools
+    - python
+    - pip
+    - setuptools >=77
+    - gsl
   run:
-    - python>=3
+    - python
     - numpy
+    - scipy
     - pandas
-    - matplotlib-base>=3.4
-    - pyvcf
-    - snakemake
-    - bcftools==1.10.2
+    - matplotlib-base >=3.7
+    - pyyaml
+    - dendropy
+    - snakemake-minimal >=8
+    - bcftools >=1.11
     - plink
     - gcta
     - snp-sites
-    - simbac
-    - dendropy
-    - scipy
 
 test:
+  imports:
+    - bacgwasim
   commands:
-    - BacGWASim -h | grep "show this"
+    - BacGWASim --version
+    - bacgwasim --help
+    - bacgwasim-simbac -h | grep "SimBac \[OPTIONS\]"
+    - echo "((0:0.3,1:0.3):0.9,(2:0.5,3:0.5):0.7);" > t.nwk && bacgwasim-simbac -t t.nwk -B 1000 -o t.fa && test -s t.fa
 
 about:
   home: https://github.com/Morteza-M-Saber/BacGWASim
-  license: MIT
-  summary: |
-    BacGWASim is a simulator for Bacterial Machine learning and Genome-wide Association studies.
+  dev_url: https://github.com/Morteza-M-Saber/BacGWASim
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: LICENSE
+  summary: "A simulator for bacterial machine learning and genome-wide association studies."
+
 extra:
   identifiers:
-    - doi:10.1093/bioinformatics/bth457 
+    - doi:10.1099/mgen.0.000337
   container:
     extended-base: true
