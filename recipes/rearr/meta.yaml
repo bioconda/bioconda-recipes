@@ -2,7 +2,7 @@
 {% set version = "1.1.1" %}
 
 package:
-  name: {{ name|lower }}
+  name: {{ name }}
   version: {{ version }}
 
 source:
@@ -10,12 +10,12 @@ source:
   sha256: 6184675aa50284f4bfd3a9bcebf0a8e2575add131f3514c4a40757ea412eed6c
 
 build:
+  number: 0
+  skip: True  # [py < 312]
+  script:
+    - {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
-  script:
-    - prefix=${PREFIX} ./install.sh
-  number: 0
-  skip: True # [not linux]
 
 requirements:
   build:
@@ -23,7 +23,13 @@ requirements:
     - cmake
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
+    - pkg-config
+  host:
+    - python
+    - scikit-build-core >=1.1
+    - pip
   run:
+    - python
     - make
     - file
     - sed
@@ -38,16 +44,19 @@ test:
     - test
 
 about:
-  home: https://github.com/ljw20180420/rearr
-  summary: 'Chimeric alignment of CRISPR-seq'
+  home: "https://github.com/ljw20180420/rearr"
+  summary: "Chimeric alignment of CRISPR-seq."
   description: |
     rearr is a package to demultiplex and align CRISPR-seq data.
   license: MIT
   license_family: MIT
-  license_file: LICENSE.md
-  doc_url: https://ljw20180420.github.io/rearr
-  dev_url: https://github.com/ljw20180420/rearr
+  license_file: "LICENSE.md"
+  doc_url: "https://ljw20180420.github.io/rearr"
+  dev_url: "https://github.com/ljw20180420/rearr"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - ljw20180420
