@@ -1,0 +1,34 @@
+From 27143fc90eef8b63581c38c58ee5cdb6c5706c96 Mon Sep 17 00:00:00 2001
+From: Benjamin Redelings <benjamin.redelings@gmail.com>
+Date: Thu, 10 Dec 2026 22:08:28 -0500
+Subject: [PATCH] Use strtod in the double round-trip test
+
+---
+ tests/cpp/util/text-tests.cc | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/tests/cpp/util/text-tests.cc b/tests/cpp/util/text-tests.cc
+index 0974466a91..2a2d5b29b9 100644
+--- a/tests/cpp/util/text-tests.cc
++++ b/tests/cpp/util/text-tests.cc
+@@ -3,7 +3,6 @@
+ #include "util/file-readers.hh"
+ #include "util/string/format-double.hh"
+ #include <bit>
+-#include <charconv>
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdlib>
+@@ -37,9 +36,9 @@ int main()
+     for (double value: {-0.0, std::numeric_limits<double>::denorm_min(), std::numeric_limits<double>::max()})
+     {
+         auto text = format_double(value);
+-        double parsed = 0;
+-        auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), parsed);
+-        if (error != std::errc() or end != text.data() + text.size() or
++        char* end = nullptr;
++        double parsed = std::strtod(text.c_str(), &end);
++        if (end == text.data() or end != text.data() + text.size() or
+             std::bit_cast<std::uint64_t>(parsed) != std::bit_cast<std::uint64_t>(value))
+         {
+             std::cerr<<"Double failed to round-trip through '"<<text<<"'\n";
