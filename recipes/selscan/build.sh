@@ -1,11 +1,11 @@
-#!/bin/sh
+#!/bin/bash
+set -euo pipefail
 
-cd src
+# src/Makefile reads CXX, CXXFLAGS, CPPFLAGS and LDFLAGS from the
+# environment, so conda's compiler and the zlib in $PREFIX are used.
+make -C src -j"${CPU_COUNT}" CXXFLAGS="${CXXFLAGS} -O3"
 
-make
+# Regression suite (about 30 s); needs bash, awk, gzip, cmp and diff.
+make -C src check
 
-install -d "${PREFIX}/bin"
-install \
-    selscan \
-    norm \
-    "${PREFIX}/bin/"
+make -C src install PREFIX="${PREFIX}"

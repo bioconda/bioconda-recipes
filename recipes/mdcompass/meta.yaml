@@ -1,0 +1,79 @@
+{% set name = "mdcompass" %}
+{% set version = "1.1.3" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 30864563281906d4345fc136824cfb4d15d778fa3140cae7dbf85e8588dbbadc
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - compass = compass.runner:runner
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+    - setuptools-scm >=8
+  run:
+    - python >={{ python_min }}
+    - biopython >=1.79
+    - python-igraph >=0.9.8
+    - leidenalg >=0.8.10,<0.12.0
+    - matplotlib-base >=3.8.4
+    - mdtraj >=1.10.2
+    - networkx >=2.6.2
+    - numba >=0.60.0
+    - numpy >=1.23.0
+    - pandas >=2.2.2
+    - scikit-learn >=1.4.2
+    - scipy >=1.13.0
+    - seaborn-base >=0.12.0
+
+test:
+  requires:
+    - python {{ python_min }}
+    - pip
+    # mdtraj's pip metadata requires netCDF4, which its conda package leaves out: needed by pip check.
+    - netcdf4
+  imports:
+    - compass
+    - compass.runner
+    - compass.descriptors.main
+    - compass.descriptors.pca
+    - compass.network.generals
+  commands:
+    - pip check
+    - compass --help
+    - compass --version | grep -qx "compass {{ version }}"
+
+about:
+  home: https://github.com/yasamankarami/compass
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: Communication pathway analysis within protein-nucleic acid complexes from MD simulations
+  description: |
+    COMPASS analyzes communication networks in protein-protein and
+    protein-nucleic acid complexes using molecular dynamics trajectories,
+    inter-residue descriptors, principal component analysis, and graph analysis.
+    The package is named mdcompass, as on PyPI, because the name compass was
+    already taken. The command and the Python module are compass.
+  doc_url: https://github.com/yasamankarami/compass/wiki
+  dev_url: https://gitlab.inria.fr/delta/compass
+
+extra:
+  identifiers:
+    - doi:10.1021/acs.jctc.5c00445
+  recipe-maintainers:
+    - RubenChM
