@@ -24,7 +24,8 @@ mkdir -p lib/libgab
 # Objects through the Makefile's pattern rule (which has no library
 # prerequisites), then the link of its ../bin/rohan target, against the
 # shared htslib, libharu and GSL.
-objs=(rohan.o PdfWriter.o Hmm.o HmmState.o DataChunk.o DataToWrite.o GenoResults.o
+objs=(rohan.o PdfWriter.o Hmm.o HmmState.o HmmLikelihood.o RohMuEstimator.o HetRateMLE.o
+      DataChunk.o DataToWrite.o GenoResults.o
       PositionResult.o miscfunc.o GenomicWindows.o GenomicRange.o)
 make -C src -j"${CPU_COUNT}" \
   CXX="${CXX} -std=c++11" \
@@ -38,7 +39,7 @@ make -C src -j"${CPU_COUNT}" \
 
 # Upstream end-to-end test (make test): simulates a diploid chromosome with a
 # known heterozygosity and a known ROH, runs rohan on it and checks the
-# estimates (20 checks). Needs no network.
+# estimates (42 checks, the HMM is run a second time with --rohmu auto). Needs no network.
 # (rohan's progress bar goes to the log file, the checks are printed.)
 make -C testData test SAMTOOLS="${BUILD_PREFIX}/bin/samtools" TESTTHREADS="${CPU_COUNT}" > rohan_test.log 2>&1 \
   || { tail -c 20000 rohan_test.log; exit 1; }
