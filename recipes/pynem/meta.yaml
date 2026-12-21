@@ -1,0 +1,49 @@
+{% set version = "0.6.2" %}
+{% set name = "pynem" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/pynem-{{ version }}.tar.gz
+  sha256: b0125d61626759c0b63466c89d44a3fffd7b3779e6717daa5c5f8e8073820c76
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name|lower, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - setuptools >=77.0
+    - pip
+  run:
+    - python >=3.9
+    - numpy >=1.22
+    - scipy >=1.8
+    - networkx >=2.8
+    - threadpoolctl >=3
+    - numba >=0.57
+    - tbb
+
+test:
+  imports:
+    - pynem
+  commands:
+    - pip check
+  requires:
+    - pip
+
+about:
+  home: https://github.com/cambroise/nem/{{ name|lower }}
+  summary: 'Neighborhood EM (NEM): spatial clustering on graphs with a hidden Markov random field'
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - JeanMainguy

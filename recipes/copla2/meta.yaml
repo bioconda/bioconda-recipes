@@ -1,0 +1,74 @@
+{% set name = "copla2" %}
+{% set version = "2.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/santirdnd/COPLA2/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: eed1e82e0a8575ba1b3640e49a8de9a76c6d5b17bc53f14b486dd5ca3c333450
+
+build:
+  number: 0
+  # Plain Python scripts, no compiled code and no Python package to install
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - python >=3.10
+    # 2.68 is the version COPLA2 2.0.0 was validated and published with. graph-tool 2.98
+    # runs the nested MCMC differently: on the test plasmids it gives the same PTUs but
+    # other scores with the same seed, and it has not been validated further. graph-tool 3
+    # cannot load the reference networks correctly. Scores can still differ slightly
+    # between builds of 2.68; the spec files of the repository reproduce them exactly.
+    - graph-tool 2.68.*
+    - numpy >=1.26
+    - blast >=2.16
+    # BinDash 2.6 changes the mutation distance used by the pre-screening of psani.py
+    # (pairs sharing a single sketch pass the default threshold, about three times as many
+    # BLASTn comparisons); 2.3 is the version COPLA2 2.0.0 was tested and published with
+    - bindash 2.3.*
+
+test:
+  commands:
+    - copla2.py --version
+    - psani.py --version
+    - copla2_setup_db.py --version
+    - copla2_prepare_queries.py --version
+    - test -f $PREFIX/share/copla2/databases/Copla_RS224_v1.0/manifest.json
+    - test -f $PREFIX/share/copla2/databases/Copla_RS200_v1.0/manifest.json
+    - test -f $PREFIX/share/copla2/test/plasmids.fna
+    # ANI between the four test plasmids (BLAST and BinDash); the reference database
+    # (about 46 GB) is not needed. Outputs go to /tmp: the working directory of the
+    # mulled test is mounted from the host, which cannot remove files written as root
+    - rm -rf /tmp/copla2-test
+    - copla2_prepare_queries.py $PREFIX/share/copla2/test/plasmids.fna /tmp/copla2-test/fna --name-mode prefix --ext fna --gzip-output
+    - psani.py makedb /tmp/copla2-test/fna/plasmids.fofn /tmp/copla2-test/db -d plasmids --seq-id-source filename -n 1
+    - psani.py dist /tmp/copla2-test/db/plasmids.json -o /tmp/copla2-test/plasmids.ani.tsv -n 1
+    - grep -q NC_001371.1 /tmp/copla2-test/plasmids.ani.tsv
+
+about:
+  home: https://github.com/santirdnd/COPLA2
+  dev_url: https://github.com/santirdnd/COPLA2
+  doc_url: https://github.com/santirdnd/COPLA2#readme
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: LICENSE
+  summary: Classification of plasmids into Plasmid Taxonomic Units (PTUs) by ANI against a reference network.
+  description: |
+    COPLA2 classifies plasmids into Plasmid Taxonomic Units (PTUs). It computes the
+    average nucleotide identity (ANI) between each query plasmid and the plasmids of a
+    reference network built from NCBI RefSeq, inserts the query into the network, refines
+    its partition with a stochastic block model and reports the PTU of the query with a
+    score. The reference databases are not included: copy the manifest of one of them from
+    $PREFIX/share/copla2/databases/ into an empty directory and run copla2_setup_db.py
+    on it (see the README).
+
+extra:
+  recipe-maintainers:
+    - santirdnd
+  identifiers:
+    - doi:10.5281/zenodo.23992568
