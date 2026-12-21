@@ -1,0 +1,78 @@
+{% set name = "enzywizard-agent" %}
+{% set version = "1.0.0" %}
+ 
+package:
+  name: {{ name }}
+  version: {{ version }}
+ 
+source:
+  url: https://github.com/bioinfbrad/{{ name }}/archive/refs/tags/{{ version }}.tar.gz
+  sha256: ad105b236270d281577302721f38160df755229660802d837319e02d6a42dddc
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+ 
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools
+    - wheel
+    - setuptools-git-versioning >=2.0,<3
+  run:
+    - python >={{ python_min }}
+    - langchain-core >=1.6.0,<2
+    - langchain-openai >=1.6.0,<2
+    - langgraph >=1.2.11,<2
+    - langgraph-checkpoint >=4.2.0,<5
+    - pydantic >=2.13.4,<3
+    - pyyaml >=6.0.3,<7
+    - enzywizard-aaprops
+    - enzywizard-batch
+    - enzywizard-clean
+    - enzywizard-conservation
+    - enzywizard-disorder
+    - enzywizard-dock
+    - enzywizard-embedding
+    - enzywizard-energy
+    - enzywizard-flexibility
+    - enzywizard-hydrocluster
+    - enzywizard-integrate
+    - enzywizard-interaction
+    - enzywizard-mut-batch
+    - enzywizard-mut-clean
+    - enzywizard-mut-integrate
+    - enzywizard-pocket
+    - enzywizard-substrate
+ 
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - enzywizard_agent.cli
+    - enzywizard_agent.data_models.runtime
+  commands:
+    - enzywizard-agent --help
+    - >-
+      python -c 'from importlib.resources import files; import shutil, yaml;
+      kb = files("enzywizard_agent.knowledge_base");
+      paths = ("fair_terms.yaml", "analysis_report_specs.yaml",
+      "analysis_failure_hints.yaml", "enzywizard_tool_specs/enzywizard_tools.yaml");
+      docs = [yaml.safe_load(kb.joinpath(p).read_text(encoding="utf-8")) for p in paths];
+      assert all(docs);
+      tools = docs[-1]["tools"];
+      assert len(tools) == 17 and all(shutil.which(t["command_name"]) for t in tools.values())'
+ 
+about:
+  home: https://github.com/bioinfbrad/enzywizard-agent
+  license: MIT
+  license_file: LICENSE
+  summary: "An interactive agent for planning, running and interpreting enzyme analyses."
+ 
+extra:
+  recipe-maintainers:
+    - Mingkai14
+    - khaled196
