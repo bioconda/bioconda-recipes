@@ -1,0 +1,46 @@
+{% set version = "2.0.0" %}
+
+package:
+  name: blamm
+  version: {{ version }}
+
+source:
+  url: https://github.com/biointec/blamm/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: be6f1590dc72b67b07661c3e1a404e10ea1ad5417a47adeaf0cc8667a72d75aa
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage("blamm", max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.22
+    - make
+  host:
+    - openblas
+    - zlib
+  run:
+    - libopenblas
+    - libzlib
+
+test:
+  commands:
+    - blamm --version | grep -F "version {{ version }}"
+    - blamm scan --help
+
+about:
+  home: https://github.com/biointec/blamm
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  summary: "BLAS-accelerated DNA motif matching on CPUs"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1186/s12859-020-3348-6
