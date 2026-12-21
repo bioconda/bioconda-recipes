@@ -1,0 +1,57 @@
+{% set name = "isobath" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "cec779d9d4ac6196711bfdc152ebbf18ffe5cb2fd1262983ce88748f75f0888d" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/COMBINE-lab/isobath/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  skip: True  # [win]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    # blake3 and mimalloc compile C/assembly code.
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - isobath --version
+    # Runs a self-contained synthetic end-to-end test across guided (pacbio + intervals),
+    # annotation-free de novo (ont), and stranded direct RNA (ont-drna) presets.
+    - isobath doctor
+
+about:
+  home: https://combine-lab.github.io/isobath/
+  dev_url: https://github.com/COMBINE-lab/isobath
+  doc_url: https://combine-lab.github.io/isobath/
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Joint long-read transcript discovery, adaptive boundary placement, and quantification
+  description: |
+    isobath performs joint catalog-free transcript discovery, adaptive Bayesian boundary
+    placement, and abundance estimation from long-read RNA-seq alignments (PacBio HiFi/Kinnex,
+    ONT cDNA, ONT direct RNA). It models a locus as a sparse mixture over the combinatorial
+    path space of its splice graph via exact dynamic-programming column generation, supports
+    both reference-guided and pure annotation-free discovery, multi-sample cohorts, and
+    ambiguity-family / profile-likelihood interval reporting.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - rob-p
