@@ -1,33 +1,33 @@
 {% set name = "CellProfiler" %}
-{% set version = "4.2.8.1" %}
+{% set version = "4.2.9" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name|lower }}
+  version: {{ version }}
 
 source:
   url: https://github.com/CellProfiler/{{ name  }}/archive/v{{ version }}.tar.gz
-  sha256: "e33a2f46d667973648646794c8eb5f2fc666e87d8a6c1f42ff3cf1d74c828fa4"
+  sha256: 49ab90e74d9d6727d04ea9ebb68c0e25c758ea5f5f10ee2403e585955b4a8e2b
 
 build:
   number: 0
   noarch: python
-  script: "{{ PYTHON }} -m pip install --no-deps --no-build-isolation --no-cache-dir --use-pep517 . -vvv"
+  script: {{ PYTHON }} -m pip install --no-deps --no-build-isolation --no-cache-dir --use-pep517 . -vvv
   entry_points:
-    - cellprofiler=cellprofiler.__main__:main
+    - cellprofiler = cellprofiler.__main__:main
   run_exports:
-    - {{ pin_subpackage('cellprofiler', max_pin='x') }}
+    - {{ pin_subpackage(name|lower, max_pin="x") }}
 
 requirements:
   host:
-    - python >=3.8
+    - python >=3.8,<3.10
     - pip
     - pytest
     - setuptools
   run:
-    - python >=3.8
+    - python >=3.8,<3.10
     - boto3 >=1.12.28
-    - centrosome
+    - centrosome >=1.2.3,<1.3
     - docutils
     - cellprofiler-core =={{ version }}
     - h5py >=3.6.0,<3.7.dev0,<4
