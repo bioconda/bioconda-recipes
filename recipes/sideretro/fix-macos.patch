@@ -1,9 +1,9 @@
 diff --git a/meson.build b/meson.build
-index fd10255..cd60764 100644
+index b07a944..8bee52e 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -62,7 +62,13 @@ config_out = vcs_tag(
- config_dep = declare_dependency(sources : config_out)
+@@ -22,7 +22,13 @@ package_string = ' '.join([meson.project_name(), version_t])
+ package_bugreport = 'https://github.com/galantelab/sideRETRO/issues'
  
  # Compiler flags
 -common_flags = ['-DHAVE_CONFIG_H', '-D_GNU_SOURCE']
@@ -17,35 +17,45 @@ index fd10255..cd60764 100644
  
  # Set project flags and language
  add_project_arguments(common_flags, language: 'c')
-@@ -91,13 +97,6 @@ sqlite_dep = dependency('sqlite3', version : '>= 3.28.0', fallback : ['sqlite',
+@@ -51,10 +57,6 @@ sqlite_dep = dependency('sqlite3', version : '>= 3.28.0', fallback : ['sqlite',
  # HTSLib
- htslib_dep = dependency('htslib', version : '>= 1.9', fallback : ['htslib', 'htslib_dep'])
+ htslib_dep = dependency('htslib', version : '>= 1.25', fallback : ['htslib', 'htslib_dep'])
  
 -# Libcheck framework is used for testing, so it is not
 -# required for building and installing
 -check_dep = dependency('check', version : '>= 0.15.0', required : false)
 -
+ # Create a configuration structure
+ config = configuration_data()
+ 
+@@ -105,9 +107,6 @@ config_out = vcs_tag(
+ # Fix issue #1
+ config_dep = declare_dependency(sources : config_out)
+ 
 -# Sphinx documentation generator
 -sphinx_build = find_program('sphinx-build', required : false)
 -
  # All required deps
  deps = [
    config_dep,
-@@ -114,9 +113,3 @@ inc = include_directories('.')
- 
+@@ -125,12 +124,6 @@ inc = include_directories('.')
  # Build static library and executable
  subdir('src')
--
+ 
 -# Testing
 -subdir('tests')
 -
 -# Documentation
 -subdir('docs')
+-
+ # The ChangeLog is generated from the git history
+ # in GNU style, at 'meson dist' and with 'ninja changelog'
+ git = find_program('git', required : false)
 diff --git a/src/utils.c b/src/utils.c
-index 04c4389..fad3189 100644
+index dce2182..d774dab 100644
 --- a/src/utils.c
 +++ b/src/utils.c
-@@ -228,6 +228,16 @@ xasprintf_concat (char **strp, const char *fmt, ...)
+@@ -309,6 +309,16 @@ xasprintf_concat (char **strp, const char *fmt, ...)
  	return ret;
  }
  
