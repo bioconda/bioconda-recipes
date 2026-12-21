@@ -1,4 +1,4 @@
-{% set version = "0.18.0" %}
+{% set version = "0.70.0" %}
 
 package:
   name: orfdata
@@ -6,24 +6,40 @@ package:
 
 source:
   url: https://pypi.org/packages/source/o/orfdata/orfdata-{{ version }}.tar.gz
-  sha256: 7b591bc4978c293eb67d64b4c7d5033068a466aa0e188130712e4b4c7df8b1ec
+  sha256: f1e8cd7052bcedde93505c2f03ac0601ed4701cd8bf32199154e8381d5d282c7
 
 build:
   number: 0
   noarch: python
   entry_points:
     - orfdata = orfdata.cli:run
-  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  script:
+    - wget https://files.pythonhosted.org/packages/37/a8/dbf8126096eb30389f62c35ffb1535aeadb68b67483a48b05f7891e4296a/datacache-1.42.4.tar.gz
+    - tar -xvzf datacache-1.42.4.tar.gz
+    - cd datacache-1.42.4
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage('orfdata', max_pin="x.x") }}
 
 requirements:
   host:
-    - python >=3.9
+    - python >=3.11
     - setuptools >=77
     - pip
+    - wget
+    - tar
   run:
-    - python >=3.9
+    - python >=3.11
+    - argcomplete >=3
+    #- datacache >=1.41.0,<3
+    - requests >=2,<3
+    - pandas >=3,<4
+    - pyensembl >=2.36.0
+    - openpyxl >=3.1,<4
+    - pyarrow >=14
+    - pyahocorasick >=2.3,<3
 
 test:
   imports:
@@ -36,14 +52,5 @@ about:
   summary: "Reference open reading frames and experimental translation evidence on annotated transcripts."
   license: "Apache-2.0"
   license_family: APACHE
-  license_file:
-    - LICENSE
-    - tests/data/pfizer_rna/NOTICE.md
-    - tests/data/wang/NOTICE.md
-    - tests/data/copy/NOTICE.md
-    - tests/data/ingolia/NOTICE.md
-    - tests/data/search_reference/NOTICE.md
-    - tests/data/regions/NOTICE.md
-    - tests/data/pfizer/NOTICE.md
-    - orfdata/data/orf-evidence/NOTICE.txt
-    - orfdata/data/uorf-evidence/NOTICE.txt
+  license_file: LICENSE
+  doc_url: "https://pypi.org/project/orfdata"
