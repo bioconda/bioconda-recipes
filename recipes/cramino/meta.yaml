@@ -1,4 +1,4 @@
-{% set version = "2.0.0" %}
+{% set version = "2.1.0" %}
 
 package:
   name: cramino
@@ -6,7 +6,7 @@ package:
 
 source:
   url: https://github.com/wdecoster/cramino/archive/v{{ version }}.tar.gz
-  sha256: ca5f773704fbb926de2ef7b85f93b1e3b65a1f072f1a67238aa1ab7f3b5bcd9d
+  sha256: 2318d8e66791f760b58241b2ab35b8415fa85f844d11fb8934df130b995b1b35
 
 build:
   number: 0
@@ -19,8 +19,12 @@ requirements:
     - {{ stdlib('c') }}
     - {{ compiler('rust') }}
     - {{ compiler('cxx') }}
-    - clangdev
-    - llvmdev
+    # bindgen only needs libclang. On osx, clangdev's llvmdev puts an unversioned libLLVM.dylib
+    # (LLVM 19) in BUILD_PREFIX/lib, where conda-forge rust >= 1.99 resolves its own
+    # @rpath/libLLVM.dylib (LLVM 23) and aborts with an LLVM version mismatch.
+    - clangdev  # [not osx]
+    - llvmdev  # [not osx]
+    - libclang  # [osx]
     - cmake
     - make
     - pkg-config
