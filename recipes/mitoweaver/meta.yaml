@@ -1,0 +1,73 @@
+{% set version = "1.0.0" %}
+
+package:
+  name: mitoweaver
+  version: {{ version }}
+
+source:
+  url: https://github.com/YaoxinBio/MitoWeaver/releases/download/v{{ version }}/MitoWeaver-{{ version }}.tar.gz
+  sha256: 48abeaa1335246debd48955a8f38cbb707069dd4f583ef161341e4e1b05c7fc3
+
+build:
+  number: 0
+  skip: true  # [win or py<39]
+  run_exports:
+    - {{ pin_subpackage("mitoweaver", max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - make
+  host:
+    - python
+    - pip
+    - setuptools >=77
+    - wheel
+    - zlib
+    - hmmer >=3.3         # hmmpress for the vendored OatkDB profiles
+  run:
+    - python
+    - numpy
+    - scipy >=1.9
+    - zlib
+    - minimap2 ==2.31
+    - samtools >=1.16     # samtools consensus
+    - hmmer >=3.3         # nhmmscan, used by Oatk
+    - hifiasm             # when no nuclear assembly is given
+    - blast >=2.12        # mw compare and mw chimeric
+
+test:
+  imports:
+    - mitoweaver
+  source_files:
+    - check-install.sh
+  commands:
+    - mw --version
+    - mw-build --version
+    - mw-oatk --version
+    - mw samples -h
+    - test -s "$PREFIX/share/mitoweaver/oatkdb/angiosperm_mito.fam.h3m"
+    - test -s "$PREFIX/share/mitoweaver/oatkdb/angiosperm_pltd.fam.h3m"
+
+about:
+  home: https://github.com/YaoxinBio/MitoWeaver
+  summary: Reconstruct plant mitochondrial genome graphs from PacBio HiFi reads
+  description: |
+    MitoWeaver identifies nuclear insertions using the same sample's nuclear
+    assembly and reports read support for repeat pairings and candidate closed
+    walks. It includes the mw-build graph builder, a pinned Oatk fork installed
+    as mw-oatk, and indexed OatkDB angiosperm profiles.
+  license: MIT
+  license_file:
+    - LICENSE
+    - third_party/oatk/NOTICE.md
+    - third_party/oatk/src/LICENSE
+    - third_party/oatkdb/NOTICE.md
+    - third_party/oatkdb/LICENSE
+
+extra:
+  recipe-maintainers:
+    - YaoxinBio
+  additional-platforms:
+    - osx-arm64
