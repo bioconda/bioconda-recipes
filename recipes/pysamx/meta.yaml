@@ -1,0 +1,58 @@
+{% set name = "pysamx" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 4367978909bec212e7bb745d49ac669601c84e9c93d47ba7da1eda0c4ac28258
+
+build:
+  number: 0
+  skip: true  # [win or py < 39]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+    - git
+  host:
+    - python
+    - pip
+    - maturin >=1.10,<2.0
+  run:
+    - python
+    # samx >=0.3.0 (used only by optional pysamx.<samtools_cmd>() CLI wrappers)
+    # will be added once bioconda/bioconda-recipes#73510 merges and updates to 0.3.x.
+
+test:
+  imports:
+    - pysamx
+  commands:
+    - python -c "import pysamx; assert pysamx.__version__ == '{{ version }}'; h = pysamx.AlignmentHeader.from_references(['chr1'], [1000]); a = pysamx.AlignedSegment(h); a.query_name = 'r1'; a.query_sequence = 'ACGT'; assert a.query_length == 4"
+
+about:
+  home: https://github.com/ravishar313/pysamx
+  license: MIT OR Apache-2.0
+  license_family: MIT
+  license_file:
+    - LICENSE-MIT
+    - LICENSE-APACHE
+    - THIRD_PARTY_LICENSES.md
+    - THIRDPARTY.yml
+  summary: "Fast, memory-safe Rust/PyO3 drop-in replacement for pysam built on samx-core."
+  dev_url: https://github.com/ravishar313/pysamx
+  doc_url: https://github.com/ravishar313/pysamx#readme
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - ravishar313
