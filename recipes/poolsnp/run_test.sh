@@ -16,7 +16,7 @@ bash ${PREFIX}/bin/PoolSNP.sh \
   jobs=4 \
   badsites=1 \
   allsites=1 \
-  output=${PREFIX}/share/PoolSNP/TestResult/test
+  output=${PREFIX}/share/PoolSNP/TestResult/test2
 
 # Optionally, check the output file to ensure it was created
 test -f ${PREFIX}/share/PoolSNP/TestResult/test.vcf.gz
