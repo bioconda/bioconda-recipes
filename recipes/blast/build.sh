@@ -206,7 +206,7 @@ windowmasker.exe \
 # link from final install path to lib build dir:
 ln -s "$RESULT_PATH/lib" "$LIB_INSTALL_DIR"
 
-n_workers="${CPU_COUNT:-1}"
+n_workers=${CPU_COUNT:-1}
 if [[ "$(uname -m)" == "aarch64" || "$(uname -m)" == "arm64" ]]; then
 	# double it on CircleCI as resource usage is quite low with 4 workers
 	n_workers=$((n_workers*2))
@@ -214,7 +214,7 @@ fi
 
 cd "$RESULT_PATH/build"
 echo "RUNNING MAKE" >&2
-make -j"$n_workers" -f Makefile.flat "$apps" >&2
+make -j $n_workers -f Makefile.flat $apps >&2
 
 # remove temporary link
 rm "$LIB_INSTALL_DIR"
