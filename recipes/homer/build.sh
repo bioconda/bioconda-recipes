@@ -33,6 +33,15 @@ cp -f configureHomer.pl $outdir/
 
 ( cd $outdir && perl configureHomer.pl -keepScript -install )
 
+if [[ ${target_platform} == linux-* ]]; then
+	# Resolve C++ runtime libraries from the installed prefix.
+	for tool in "$outdir"/bin/*; do
+		if [[ -f "$tool" && $(file -b "$tool") == ELF* ]]; then
+			patchelf --set-rpath '$ORIGIN/../../../lib' "$tool"
+		fi
+	done
+fi
+
 ls -1 $outdir/bin/ | grep -v old | sed -e "s/\*/ \\\/g" | while read id;
 do
 	chmod +x $outdir/bin/$id;

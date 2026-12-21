@@ -1,0 +1,40 @@
+{% set name = "hgvs-annotate" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "4367f4caec8854a2352c5a4f74a9989f07e88ac5d51c2f047513a4085f9f3909" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/jodyphelan/{{ name }}/archive/v{{ version }}.tar.gz
+  sha256: '{{ sha256 }}'
+
+build:
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation
+  noarch: python
+  number: 0
+  entry_points:
+    - vcf-hgvs = hgvs_annotate.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - flit-core >=3.11,<5
+  run:
+    - python >=3.11
+
+test:
+  imports:
+    - hgvs_annotate
+  commands:
+    - vcf-hgvs --help
+
+about:
+  home: https://github.com/jodyphelan/{{ name }}
+  license: MIT
+  license_file: LICENSE
+  summary: Tool to annotate genomic variants using HGVS nomenclature
