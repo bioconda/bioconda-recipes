@@ -1,0 +1,73 @@
+{% set name = "cinch" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/grenaud/cinch/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 03b84d507bb05b013d816c61b7932176b8dce0e3d06db028c7a3fd2cf18b744b
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - cinch = cinch.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.8
+    - pip
+    # license = "MIT" as an SPDX string needs hatchling >=1.21
+    - hatchling >=1.21
+  run:
+    - python >=3.8
+    - numpy >=1.19
+    - scikit-learn >=0.24
+    # insize reads the alignment files; the package is only built for linux-64
+    - insertsize >=1.0.2
+    # only used with --bed and --winsize
+    - samtools >=1.10
+
+test:
+  source_files:
+    - tests
+  requires:
+    - pytest >=6
+  imports:
+    - cinch
+  commands:
+    - cinch --version | grep -q "^cinch {{ version }}$"
+    - cinch --help
+    - cinch train --help
+    - cinch predict --help
+    - cinch extract --help
+    # the unit tests and, since insize and samtools are installed, the
+    # integration tests that simulate BAM files and train and predict (about 15 s)
+    - python -m pytest -q tests
+
+about:
+  home: "https://github.com/grenaud/cinch"
+  dev_url: "https://github.com/grenaud/cinch"
+  doc_url: "https://github.com/grenaud/cinch/blob/v{{ version }}/README.md"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Prediction of the ctDNA fraction of low-coverage cell-free DNA sequencing data from fragment-length distributions"
+  description: |
+    cinch predicts the fraction of circulating tumor DNA (ctDNA) in
+    low-coverage cell-free DNA (cfDNA) sequencing data from the lengths of the
+    DNA fragments. It learns a healthy and a tumor fragment-length signature
+    by non-negative matrix factorization from samples of known ctDNA fraction
+    and uses them to score new samples, whole files or windows along the
+    genome. Fragment lengths are counted with insize (package insertsize).
+
+extra:
+  identifiers:
+    - doi:10.7554/eLife.71569
+  recipe-maintainers:
+    - grenaud
