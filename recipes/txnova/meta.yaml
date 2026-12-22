@@ -1,22 +1,28 @@
 {% set name = "txnova" %}
-{% set version = "0.1.11" %}
+{% set version = "0.2.1" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: "5aa8da736709789d797e9ccf5e71d330e5570f525385dcdce6f0b448384604fb"
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 22397d14baee6de9afac6ab692b9909d95693e11e2d62c74f2c4ba059fa6c7b9
 
 build:
   number: 0
   skip: true  # [win]
+  ignore_run_exports_from: # see https://github.com/bioconda/bioconda-recipes/pull/71542
+    - clangdev
+    - libclang
+    - llvmdev
   script:
     - export LIBCLANG_PATH="${PREFIX}/lib"
-    - "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - txnova = txnova.cli:app
   run_exports:
-    - {{ pin_subpackage('txnova', max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
@@ -24,24 +30,27 @@ requirements:
     - {{ compiler('rust') }}
     - {{ stdlib('c') }}
   host:
-    - python >=3.10
+    - python
     - pip
     - maturin >=1.7,<2
-    - clangdev
-    - libclang
-    - llvmdev
+    - clangdev {{ c_compiler_version }}.*  # [osx]
+    - libclang {{ c_compiler_version }}.*  # [osx]
+    - llvmdev {{ c_compiler_version }}.*   # [osx]
+    - clangdev                             # [linux]
+    - libclang                             # [linux]
+    - llvmdev                              # [linux]
     - zlib
     - bzip2
     - xz
   run:
-    - python >=3.10
+    - python
     - typer >=0.12
     - pydantic >=2.5,<3
     - pyyaml >=6.0
     - pandas >=2.0,<3
     - rich >=13.0
     - jinja2 >=3.1
-    - pydeseq2 >=0.4
+    - pydeseq2 >=0.5
     - numpy >=1.23,<3
     - scipy >=1.9
 
@@ -54,14 +63,18 @@ test:
     - txnova --help
 
 about:
-  home: https://github.com/leelieber2025/TxNova
-  dev_url: https://github.com/leelieber2025/TxNova
-  doc_url: https://txnova.readthedocs.io
-  summary: Experimental-group-specific novel intergenic transcripts from bulk RNA-seq BAMs
-  license: Apache-2.0
+  home: "https://github.com/leelieber2025/TxNova"
+  dev_url: "https://github.com/leelieber2025/TxNova"
+  doc_url: "https://txnova.readthedocs.io"
+  summary: "Experimental-group-specific novel intergenic transcripts from bulk RNA-seq BAMs."
+  license: "Apache-2.0"
+  license_family: APACHE
   license_file: LICENSE
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - leelieber2025
   notes: |
