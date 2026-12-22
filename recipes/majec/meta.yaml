@@ -10,7 +10,7 @@ source:
   sha256: a4bb1f529255ac02d41720405e51cf969fb0d0e532059044e93c3f118bbbaf49
 
 build:
-  number: 0
+  number: 1  # adds majec-core
   noarch: python
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   entry_points:
@@ -43,11 +43,8 @@ requirements:
     # majec_build_db: sqlite3). majec_run_pipeline reads BAMs itself.
     - subread >=2.0.2
     - sqlite        # majec_build_db loads tables with the sqlite3 command-line tool
-    # The compiled builder, majec-core (Rust), is not a dependency yet. Short-read
-    # runs fall back to the pure-Python pysam builder, but --long_read requires
-    # majec-core; until it is on bioconda (recipe in majec-core/), install the
-    # PyPI wheel into the environment: pip install "majec-core>=0.3.0"
-    # Once it is on bioconda, add `- majec-core >=0.3.0` here and bump the build number.
+    # Compiled BAM scanner: required by --long_read, and much faster for short reads
+    - majec-core >=0.3.0
     # --- Optional: visualization & analysis ---
     # Uncomment if you want these installed by default:
     # - plotly >=6.3
@@ -58,11 +55,14 @@ requirements:
 test:
   imports:
     - majec
+    - majec_core
     - pysam  # the EqC builder imports it lazily, so --help alone cannot catch its absence
     - majec.pipeline
     - majec.preprocess
   commands:
     - majec_run_pipeline --help
+    # majec accepts this majec-core build
+    - python -c "import majec.eqc_builder_rust as r; assert r.RUST_AVAILABLE and r.core_incompatibility() is None"
     - majec_precompute_annotations --help
 
 about:
@@ -76,7 +76,7 @@ about:
     and individual transposable element loci from aligned RNA-seq reads (BAM files)
     in a single analysis. It uses a junction-informed Expectation-Maximization
     algorithm operating on a joint gene+TE feature space. Long-read mode
-    (--long_read) requires the compiled majec-core package.
+    (--long_read) supports ONT and PacBio libraries.
   dev_url: https://github.com/calico/majec
 
 extra:
