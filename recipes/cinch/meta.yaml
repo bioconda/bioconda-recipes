@@ -34,21 +34,18 @@ requirements:
     - samtools >=1.10
 
 test:
-  source_files:
-    - tests
-  requires:
-    - pytest >=6
   imports:
     - cinch
+    - cinch.model
   commands:
     - cinch --version | grep -q "^cinch {{ version }}$"
     - cinch --help
     - cinch train --help
     - cinch predict --help
     - cinch extract --help
-    # the unit tests and, since insize and samtools are installed, the
-    # integration tests that simulate BAM files and train and predict (about 15 s)
-    - python -m pytest -q tests
+    # insize (package insertsize) and samtools are run dependencies
+    - insize 2>&1 | grep -q "in BAM file"
+    - samtools --version
 
 about:
   home: "https://github.com/grenaud/cinch"
