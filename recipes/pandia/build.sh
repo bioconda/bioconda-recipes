@@ -2,6 +2,12 @@
 set -euxo pipefail
 
 # Self-contained C++17 program: the standard library and zlib only.
+# std::filesystem is marked unavailable by libc++ for the default osx-64 deployment target (10.13);
+# the conda-forge workaround is to turn the availability annotations off.
+if [[ "${target_platform:-}" == osx-* ]]; then
+  export CXXFLAGS="${CXXFLAGS:-} -D_LIBCPP_DISABLE_AVAILABILITY"
+fi
+
 # -DPANDIA_BUILD_TESTS=ON (the default) builds the unit tests, which are run
 # below together with the end-to-end test on examples/apes6.fasta.
 cmake -S . -B build \
