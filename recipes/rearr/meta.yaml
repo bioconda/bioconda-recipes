@@ -1,44 +1,47 @@
-{% set name = "rearr" %}
-{% set version = "1.0.16" %}
+{% set version = "1.1.3" %}
+{% set sha256 = "949478a8b117c706a13945030ac8757b401ee529a2bc1104410448dcd7f884e6" %}
 
 package:
-  name: {{ name|lower }}
+  name: rearr
   version: {{ version }}
 
 source:
-  url: https://github.com/ljw20180420/rearr/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 83c9253b6647f8122185cd373e81eb6fd5c7ed626f8fccfc3f336b9b4d351614
+  url: https://files.pythonhosted.org/packages/source/r/rearr/rearr-{{ version }}.tar.gz
+  sha256: {{ sha256 }}
 
 build:
-  run_exports:
-    - {{ pin_subpackage(name, max_pin="x") }}
-  script:
-    - prefix=${PREFIX} ./install.sh
+  script: {{ PYTHON }} -m pip install . -vv
   number: 0
-  skip: True # [not linux]
+  run_exports:
+    - {{ pin_subpackage("rearr", max_pin="x.x") }}
+  skip: true  # [not linux or py != 312]
 
 requirements:
   build:
-    - make
+    - {{ stdlib("c") }}
+    - {{ compiler("c") }}
+    - {{ compiler("cxx") }}
     - cmake
-    - {{ compiler('cxx') }}
-    - {{ stdlib('c') }}
+    - make
+  host:
+    - python
+    - scikit-build-core >=1.1
+    - pip
   run:
     - make
     - file
     - sed
     - gawk
-    - python
-    - numpy
     - samtools
     - bowtie2
 
 test:
-  source_files:
-    - test
+  commands:
+    - rearrangement -h
+    - rearrangement --version
 
 about:
-  home: https://github.com/ljw20180420/rearr
+  home: https://pypi.org/project/rearr
   summary: 'Chimeric alignment of CRISPR-seq'
   description: |
     rearr is a package to demultiplex and align CRISPR-seq data.
@@ -51,3 +54,6 @@ about:
 extra:
   recipe-maintainers:
     - ljw20180420
+  watch:
+    enable: false
+  
