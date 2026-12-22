@@ -1,0 +1,62 @@
+{% set name = "majec-core" %}
+{% set version = "0.3.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # PyPI normalises the sdist file name to majec_core-<version>.tar.gz
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/majec_core-{{ version }}.tar.gz
+  sha256: b05d19ee565072e1a4f320c3ada3ed855123a51c2b5c163a4ccb8b7c2af32b46
+
+build:
+  number: 0
+  skip: True  # [py < 311]
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    # Pure Rust: BGZF decompression uses flate2's zlib-rs backend, so no C compiler or zlib
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+  host:
+    - python
+    - pip
+    - maturin >=1.9.3,<2  # PEP 639 license metadata
+  run:
+    - python
+
+test:
+  imports:
+    - majec_core
+  commands:
+    # majec checks these rule markers before using the builder; LONG_READ_RULE marks the --long_read scanner
+    - python -c "import majec_core as m; print(m.JUNCTION_COUNT_RULE, m.JUNCTION_PRIORS_RULE, m.LONG_READ_RULE)"
+
+about:
+  home: https://github.com/calico/majec
+  license: Apache-2.0
+  license_family: Apache
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Compiled (Rust) equivalence-class builder and junction-prior kernels for MAJEC"
+  description: |
+    majec-core is the compiled BAM scanner, equivalence-class builder and
+    junction-prior kernels used by MAJEC (bioconda package majec). Short-read
+    runs can fall back to MAJEC's pure-Python pysam builder; long-read mode
+    (--long_read) requires majec-core.
+  dev_url: https://github.com/calico/majec
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - ajfirestone
