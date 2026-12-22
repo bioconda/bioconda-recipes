@@ -16,6 +16,9 @@ java -Djava.awt.headless=true -jar PanOgraphics.jar --check examples/toy.gfa
 
 install -d "${PREFIX}/share/${PKG_NAME}" "${PREFIX}/bin"
 install -m 0644 PanOgraphics.jar "${PREFIX}/share/${PKG_NAME}/PanOgraphics.jar"
+# the tiny example graph, also used by the package test (the container test has no source files)
+install -d "${PREFIX}/share/${PKG_NAME}/examples"
+install -m 0644 examples/toy.gfa "${PREFIX}/share/${PKG_NAME}/examples/toy.gfa"
 
 # Launcher. Extra JVM options (e.g. -Xmx6g for euka's database) go in PANOGRAPHICS_JAVA_OPTS.
 cat > "${PREFIX}/bin/panographics" <<'EOF'
