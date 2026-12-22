@@ -1,0 +1,56 @@
+{% set name = "panographics" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/grenaud/PanOgraphics/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: ded3951833cbea403348e04abb9a9ebf944bebce4a5cb5bf944ae1d2d0b71474
+
+build:
+  number: 0
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    # upstream build.sh needs only javac and jar (no Maven or Gradle)
+    - openjdk >=17
+  run:
+    - openjdk >=17
+
+test:
+  source_files:
+    - examples/toy.gfa
+  commands:
+    # no display is needed: --help and --check do not open a window
+    - panographics --help | grep -q "pangenome graphs"
+    - panographics --check examples/toy.gfa > check.txt 2>&1
+    - grep -q "^9 haplotypes" check.txt
+    - grep -q "^OK: valid pangenome" check.txt
+
+about:
+  home: "https://github.com/grenaud/PanOgraphics"
+  dev_url: "https://github.com/grenaud/PanOgraphics"
+  doc_url: "https://github.com/grenaud/PanOgraphics/blob/v{{ version }}/README.md"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "A gooey viewer for pangenome graphs (GBZ, GFA) and the reads aligned to them"
+  description: |
+    PanOgraphics lays a pangenome graph out along one backbone genome. Wherever
+    genomes differ, the backbone splits into one strand per allele, as thick as
+    the number of genomes carrying it. Haplotypes and clades of a Newick tree
+    can be followed through the graph; a circular graph is shown as a turning
+    wheel, a linear one as a strip. Aligned reads (GAM, GAF, BAM, SAM) can be
+    shown underneath, with a ranking of the genomes that fit them best. It
+    reads GBZ and GFA, exports the view as PNG or PDF, and has command-line
+    modes (--check, --mutations, --export-gfa, --export-fasta, --render) that
+    work without a display.
+
+extra:
+  recipe-maintainers:
+    - grenaud
