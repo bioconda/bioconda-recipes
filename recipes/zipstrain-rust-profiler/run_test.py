@@ -2,14 +2,13 @@
 
 import hashlib
 import importlib.metadata
-import importlib.util
 import json
 import platform
-import subprocess
-import tempfile
+import shutil
 from pathlib import Path
 
 import pyarrow.parquet as pq
+import pytest
 
 
 DATA = Path("tests/data")
@@ -22,7 +21,7 @@ EXPECTED_HASHES = {
     "null_model.parquet": "992b57b9892a9955c1004a506ea502dec102236eb9fd4b7d9e719fe11e9cd0ae",
     "expected/small_profile.parquet": "3c1c617c1b91b2f3e672017195953706784e583f771ce6d56a0c49680b055d9b",
     "expected/small_gene_stats.parquet": "0e3c8d816beadd9b95a0b7073dfb90d38056b5fb126fa61f40cba55b8baa5b28",
-    "expected/small_genome_stats.parquet": "2835f76a9ea367a5bae5e7a0bd45ae85af174979ebd0bebe73b74250bfa18d7d",
+    "expected/small_genome_stats.parquet": "009375813bf01ba4404e728fc763c159dbf01b2f9f580d8f83fb7e22298930f8",
 }
 
 
@@ -34,60 +33,51 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-emit("environment", {"platform": platform.platform(), **{
-    name: importlib.metadata.version(name)
-    for name in ("zipstrain", "zipstrain-rust-profiler", "polars", "pyarrow")
-}})
-for filename, expected_hash in EXPECTED_HASHES.items():
-    actual_hash = sha256(DATA / filename)
-    emit("input", {"file": filename, "sha256": actual_hash, "expected": expected_hash})
-    assert actual_hash == expected_hash, f"Unexpected fixture bytes: {filename}"
+class ParityResults:
+    def __init__(self):
+        self.passed = 0
+        self.skipped = []
 
-null_rows = pq.read_table(DATA / "null_model.parquet").to_pylist()
-emit("null-model", {
-    "rows": len(null_rows),
-    "coverage_min": min(row["cov"] for row in null_rows),
-    "coverage_max": max(row["cov"] for row in null_rows),
-    "max_error_counts": sorted({row["max_error_count"] for row in null_rows}),
-})
-
-original_run = subprocess.run
+    def pytest_runtest_logreport(self, report):
+        if report.when == "call" and report.passed:
+            self.passed += 1
+        if report.skipped:
+            self.skipped.append(report.nodeid)
 
 
-def traced_run(command, *args, **kwargs):
-    if isinstance(command, (list, tuple)) and Path(command[0]).name == "zipstrain-rust-profiler":
-        emit("command", command)
-        emit("binary", {"path": command[0], "sha256": sha256(Path(command[0]))})
-    return original_run(command, *args, **kwargs)
+def main():
+    emit("environment", {"platform": platform.platform(), **{
+        name: importlib.metadata.version(name)
+        for name in ("zipstrain", "zipstrain-rust-profiler", "duckdb", "polars", "pyarrow")
+    }})
+    for filename, expected_hash in EXPECTED_HASHES.items():
+        actual_hash = sha256(DATA / filename)
+        emit("input", {"file": filename, "sha256": actual_hash, "expected": expected_hash})
+        assert actual_hash == expected_hash, f"Unexpected fixture bytes: {filename}"
+
+    null_rows = pq.read_table(DATA / "null_model.parquet").to_pylist()
+    emit("null-model", {
+        "rows": len(null_rows),
+        "coverage_min": min(row["cov"] for row in null_rows),
+        "coverage_max": max(row["cov"] for row in null_rows),
+        "max_error_counts": sorted({row["max_error_count"] for row in null_rows}),
+    })
+
+    assert importlib.metadata.version("zipstrain").split(".")[0] == "2"
+    assert shutil.which("zipstrain-rust-profiler"), "Native profiler executable is missing"
+    assert shutil.which("samtools"), "samtools is required for the upstream BAM parity tests"
+    assert importlib.metadata.entry_points(group="zipstrain.profile_backends", name="rust_profiler")
+
+    results = ParityResults()
+    exit_code = pytest.main(
+        ["-q", "-ra", "-s", "-p", "no:cacheprovider", "tests/test_profile_parity.py"],
+        plugins=[results],
+    )
+    assert exit_code == pytest.ExitCode.OK, "Upstream native profiler parity tests failed"
+    assert not results.skipped, f"Parity tests must not be skipped: {results.skipped}"
+    assert results.passed >= 7, f"Expected the complete upstream suite, got {results.passed} tests"
+    emit("result", {"passed": results.passed, "skipped": results.skipped})
 
 
-spec = importlib.util.spec_from_file_location("upstream_parity", "tests/test_profile_parity.py")
-test = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(test)
-with tempfile.TemporaryDirectory(prefix="zipstrain-parity-") as output:
-    output = Path(output)
-    subprocess.run = traced_run
-    try:
-        test.test_installed_backend_matches_python_fixture(output)
-    finally:
-        subprocess.run = original_run
-        expected = pq.ParquetFile(DATA / "expected/small_profile.parquet")
-        actual_file = output / "small_profile.parquet"
-        if actual_file.is_file():
-            actual = pq.ParquetFile(actual_file)
-            for name, file in (("expected", expected), ("actual", actual)):
-                emit("metadata", {"profile": name, "values": {
-                    k.decode(): v.decode() for k, v in (file.metadata.metadata or {}).items()
-                    if k.startswith(b"zipstrain_")
-                }})
-            want = {(r["chrom"], r["pos"]): r for r in expected.read().to_pylist()}
-            got = {(r["chrom"], r["pos"]): r for r in actual.read().to_pylist()}
-            differences = [key for key in sorted(want.keys() | got.keys()) if want.get(key) != got.get(key)]
-            emit("comparison", {"expected_rows": expected.metadata.num_rows,
-                                "actual_rows": actual.metadata.num_rows,
-                                "table_equals": actual.read().equals(expected.read()),
-                                "different_positions": len(differences)})
-            for key in differences[:20]:
-                emit("difference", {"chrom": key[0], "pos": key[1],
-                                    "expected": want.get(key), "actual": got.get(key)})
-emit("result", "All upstream profile and statistics parity assertions passed")
+if __name__ == "__main__":
+    main()
