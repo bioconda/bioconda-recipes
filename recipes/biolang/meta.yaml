@@ -1,0 +1,50 @@
+{% set name = "biolang" %}
+{% set version = "1.9.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/oriclabs/biolang/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: d1cf092887ff5a7397968b6b462bae0e5c69be733c3894a4520afb42eef4cbf9
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+    - make
+
+test:
+  commands:
+    - bl --version | grep {{ version }}
+    - bl --help
+    - echo 'println(gc_content(dna"GGCCAATT"))' > gc.bl
+    - bl run gc.bl | grep 0.5
+
+about:
+  home: https://biolang.dev
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: A pipe-first language for bioinformatics, with DNA, RNA and protein types.
+  doc_url: https://biolang.dev/docs/
+  dev_url: https://github.com/oriclabs/biolang
+
+extra:
+  recipe-maintainers:
+    - Rajbandi
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - biotools:biolang
