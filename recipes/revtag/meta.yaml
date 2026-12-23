@@ -1,5 +1,5 @@
 {% set name = "revtag" %}
-{% set version = "1.0.0" %}
+{% set version = "1.0.1" %}
 
 package:
   name: {{ name }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/clintval/{{ name }}/archive/{{ version }}.tar.gz
-  sha256: 0276bf17279e1674f68480d520ac0fa1b01b985ef7e918c26a34c3f82002a923
+  sha256: f9fcd81cb8ffd59685a8def410d85c34c53514e3a7b43b983ba55e1272028122
 
 build:
   number: 0
@@ -17,10 +17,13 @@ build:
 requirements:
   build:
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
     - {{ compiler('cxx') }}
     - {{ compiler('rust') }}
     - cargo-bundle-licenses
-    - clangdev
+    # clangdev breaks rustc on osx: https://github.com/conda-forge/rust-feedstock/issues/320
+    - clangdev  # [not osx]
+    - libclang  # [osx]
     - pkg-config
     - make
     - cmake
