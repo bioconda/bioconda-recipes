@@ -1,0 +1,515 @@
+diff --git a/src/bileactome/catalog.py b/src/bileactome/catalog.py
+index be2c1ac..bc8b57e 100644
+--- a/src/bileactome/catalog.py
++++ b/src/bileactome/catalog.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import json
+ import shutil
+ import sys
+ from pathlib import Path
+@@ -36,6 +37,7 @@ def run_catalog(
+     id_regex: str | None = None,
+     force: bool = False,
+     verbose: bool = False,
++    duplicate_policy: str = "best",
+ ) -> Path:
+     if threads < 1 or min(evalue, dom_evalue, epsilon) <= 0:
+         raise ValueError("threads must be >= 1; evalue, dom-evalue and epsilon must be > 0")
+@@ -48,8 +50,15 @@ def run_catalog(
+         raise ValueError("Database verification failed: " + "; ".join(db_report["errors"]))
+     _require_tools()
+     output_dir = ensure_output_dir(output_dir)
++    if duplicate_policy not in {"best", "first", "all"}:
++        raise ValueError("Invalid duplicate policy")
++    previous = output_dir / "run_manifest.json"
++    if not force and any((output_dir / name).exists() for name in ("02_target_cds", "05_results")):
++        old = json.loads(previous.read_text()) if previous.is_file() else {}
++        if old.get("parameters", {}).get("duplicate_policy") != duplicate_policy:
++            raise ValueError("Legacy or different duplicate policy. Use a new output directory or --force.")
+     logger = setup_logging(output_dir / "bileactome_catalog.log", verbose)
+-    parameters = {"threads": threads, "evalue": evalue, "dom_evalue": dom_evalue, "epsilon": epsilon, "id_regex": id_regex, "force": force}
++    parameters = {"duplicate_policy": duplicate_policy, "threads": threads, "evalue": evalue, "dom_evalue": dom_evalue, "epsilon": epsilon, "id_regex": id_regex, "force": force}
+     inputs = {"protein_fasta": str(protein_fasta), "cds_fasta": str(cds_fasta), "reads_dir": str(reads_dir), "database_dir": str(database_dir), "database_version": db_report["database_version"]}
+     manifest = create_manifest(output_dir, "non_redundant_gene_catalog", parameters, inputs)
+     save_manifest(output_dir, manifest)
+@@ -112,7 +121,7 @@ def run_catalog(
+         set_step(manifest, "rpkm", "completed")
+ 
+         set_step(manifest, "merge_abundance", "running")
+-        command = [sys.executable, str(_script("step5_merge_abundance_with_function.py")), "--abundance-dir", str(abundance_dir), "--function-map", str(function_map), "--out-xlsx", str(merged_xlsx), "--out-tsv", str(merged_tsv)]
++        command = [sys.executable, str(_script("step5_merge_abundance_with_function.py")), "--abundance-dir", str(abundance_dir), "--function-map", str(function_map), "--out-xlsx", str(merged_xlsx), "--out-tsv", str(merged_tsv), "--duplicate-policy", duplicate_policy]
+         if force:
+             command.append("--force")
+         if not nonempty(merged_xlsx) or force:
+diff --git a/src/bileactome/cli.py b/src/bileactome/cli.py
+index 95cb9e0..d5792e8 100644
+--- a/src/bileactome/cli.py
++++ b/src/bileactome/cli.py
+@@ -78,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
+     catalog_run.add_argument("--evalue", type=positive_float, default=1e-3)
+     catalog_run.add_argument("--dom-evalue", type=positive_float, default=1e-3)
+     catalog_run.add_argument("--epsilon", type=positive_float, default=1e-12)
++    catalog_run.add_argument(
++        "--duplicate-policy", choices=["best", "first", "all"], default="best",
++        help="best ranks full E and score, then domain i-E and score (default). "
++             "first reproduces legacy order. all can count abundance multiple times.",
++    )
+     catalog_run.add_argument("--id-regex", default=None)
+     catalog_run.add_argument("--force", action="store_true")
+     catalog_run.add_argument("--verbose", action="store_true")
+@@ -123,7 +128,7 @@ def dispatch(args: argparse.Namespace) -> int:
+     if args.command == "catalog" and args.catalog_command == "run":
+         from .catalog import run_catalog
+ 
+-        print(run_catalog(args.protein_fasta, args.cds_fasta, args.reads_dir, args.output_dir, args.database_dir, args.threads, args.evalue, args.dom_evalue, args.epsilon, args.id_regex, args.force, args.verbose))
++        print(run_catalog(args.protein_fasta, args.cds_fasta, args.reads_dir, args.output_dir, args.database_dir, args.threads, args.evalue, args.dom_evalue, args.epsilon, args.id_regex, args.force, args.verbose, duplicate_policy=args.duplicate_policy))
+         return 0
+     if args.command == "self-test":
+         from .selftest import run_selftest
+diff --git a/src/bileactome/data/toy/toy_gene_catalog/scripts/step2_extract_matched_cds.py b/src/bileactome/data/toy/toy_gene_catalog/scripts/step2_extract_matched_cds.py
+index 8512baf..e2d557c 100644
+--- a/src/bileactome/data/toy/toy_gene_catalog/scripts/step2_extract_matched_cds.py
++++ b/src/bileactome/data/toy/toy_gene_catalog/scripts/step2_extract_matched_cds.py
+@@ -17,7 +17,7 @@ Typical inputs
+ Outputs
+ -------
+ 1. target_cds.fa: CDS sequences matched to any HMM family
+-2. gene_to_function.tsv: mapping table with columns gene_id and function
++2. gene_to_function.tsv: one row per gene and family with full and domain scores
+ 3. missing_ids.txt: matched IDs not found in the CDS FASTA, useful for checking
+    protein/CDS ID compatibility
+ """
+@@ -25,6 +25,7 @@ Outputs
+ from __future__ import annotations
+ 
+ import argparse
++import math
+ import os
+ import re
+ import sys
+@@ -120,14 +121,19 @@ def function_name_from_file(path: Path, strip_suffix: str) -> str:
+     return path.stem
+ 
+ 
++# Smaller tuples win. Negate bit scores to rank higher scores first.
++Hit = Tuple[float, float, float, float, int, int]
++Hits = Dict[str, Dict[str, Hit]]
++
++
+ def parse_domtblout(
+     result_files: Iterable[Path],
+     strip_suffix: str,
+     hmmer_program: str,
+     id_regex: Optional[str],
+-) -> Dict[str, Set[str]]:
+-    """Parse HMMER domtblout files and return gene_id -> set(functions)."""
+-    matched: Dict[str, Set[str]] = defaultdict(set)
++) -> Hits:
++    """Parse HMMER domtblout files and return the strongest domain per gene/family."""
++    matched: Hits = defaultdict(dict)
+ 
+     # domtblout columns are whitespace separated. For hmmscan, query name is field 4
+     # (0-based index 3). For hmmsearch, target name is field 1 (0-based index 0).
+@@ -136,14 +142,25 @@ def parse_domtblout(
+     for result_file in result_files:
+         function = function_name_from_file(result_file, strip_suffix)
+         with result_file.open("r", encoding="utf-8", errors="replace") as handle:
+-            for line in handle:
++            for number, line in enumerate(handle, 1):
+                 if not line.strip() or line.startswith("#"):
+                     continue
+                 fields = line.strip().split()
+-                if len(fields) <= gene_idx:
+-                    continue
++                try:
++                    # domtblout has 22 fixed fields for both programs.
++                    # Use independent domain E (not conditional E) and sequence coordinates.
++                    if len(fields) < 22:
++                        raise ValueError("incomplete domtblout row")
++                    hit = (float(fields[6]), -float(fields[7]), float(fields[12]),
++                           -float(fields[13]), int(fields[17]), int(fields[18]))
++                    if not all(map(math.isfinite, hit[:4])) or min(hit[0], hit[2]) < 0:
++                        raise ValueError("invalid score or E-value")
++                except ValueError as exc:
++                    raise ValueError(f"{result_file}:{number}: {exc}") from exc
+                 gene_id = normalize_id(fields[gene_idx], id_regex)
+-                matched[gene_id].add(function)
++                families = matched[gene_id]
++                if function not in families or hit < families[function]:
++                    families[function] = hit
+ 
+     return matched
+ 
+@@ -161,7 +178,7 @@ def ensure_output_paths(args: argparse.Namespace) -> None:
+ 
+ def extract_cds(
+     cds_fasta: str,
+-    matched: Dict[str, Set[str]],
++    matched: Hits,
+     out_cds: str,
+     id_regex: Optional[str],
+ ) -> Tuple[int, Set[str]]:
+@@ -185,19 +202,21 @@ def extract_cds(
+     return n_written, found
+ 
+ 
+-def write_mapping(matched: Dict[str, Set[str]], found: Set[str], out_map: str) -> int:
++def write_mapping(matched: Hits, found: Set[str], out_map: str) -> int:
+     """Write gene-to-function mapping for IDs found in the CDS FASTA."""
+     n_rows = 0
+     with open(out_map, "w", encoding="utf-8") as handle:
+-        handle.write("gene_id\tfunction\n")
++        handle.write("gene_id\tfunction\tfull_evalue\tfull_score\tdomain_evalue\tdomain_score\tali_from\tali_to\n")
+         for gene_id in sorted(found):
+             for function in sorted(matched[gene_id]):
+-                handle.write(f"{gene_id}\t{function}\n")
++                e, neg_score, ie, neg_bits, start, end = matched[gene_id][function]
++                row = (gene_id, function, e, -neg_score, ie, -neg_bits, start, end)
++                handle.write("\t".join(map(str, row)) + "\n")
+                 n_rows += 1
+     return n_rows
+ 
+ 
+-def write_missing(matched: Dict[str, Set[str]], found: Set[str], out_missing: str) -> int:
++def write_missing(matched: Hits, found: Set[str], out_missing: str) -> int:
+     """Write matched IDs that were not found in the CDS FASTA."""
+     missing = sorted(set(matched) - found)
+     with open(out_missing, "w", encoding="utf-8") as handle:
+diff --git a/src/bileactome/data/toy/toy_gene_catalog/scripts/step5_merge_abundance_with_function.py b/src/bileactome/data/toy/toy_gene_catalog/scripts/step5_merge_abundance_with_function.py
+index e9c664f..b3eb216 100644
+--- a/src/bileactome/data/toy/toy_gene_catalog/scripts/step5_merge_abundance_with_function.py
++++ b/src/bileactome/data/toy/toy_gene_catalog/scripts/step5_merge_abundance_with_function.py
+@@ -13,7 +13,7 @@ or
+     Gene<TAB>sample_abundance
+ 
+ Expected function map format:
+-    gene_id<TAB>function
++    gene_id<TAB>function followed by Step 2 HMM statistics
+ 
+ Output format:
+     gene_id | function | sample1 | sample2 | ...
+@@ -28,6 +28,7 @@ Example:
+ from __future__ import annotations
+ 
+ import argparse
++import math
+ import sys
+ from pathlib import Path
+ from typing import List, Optional
+@@ -92,12 +93,13 @@ def parse_args() -> argparse.Namespace:
+     )
+     parser.add_argument(
+         "--duplicate-policy",
+-        choices=["first", "all"],
+-        default="first",
++        choices=["best", "first", "all"],
++        default="best",
+         help=(
+             "How to handle genes mapped to multiple functions. "
+-            "first keeps the first gene-function pair; all keeps all gene-function pairs and may duplicate gene rows. "
+-            "Default: first."
++            "best selects the smallest full-sequence E-value, then highest score; "
++            "first preserves order-dependent legacy behavior; all retains all pairs. "
++            "Default: best."
+         )
+     )
+     parser.add_argument(
+@@ -118,32 +120,44 @@ def ensure_overwrite(path: Optional[Path], force: bool) -> None:
+ def read_function_map(path: Path, duplicate_policy: str) -> pd.DataFrame:
+     if not path.is_file():
+         raise FileNotFoundError(f"Function map not found: {path}")
+-
+-    # Header is expected, but this also works for a simple two-column TSV.
+     fmap = pd.read_csv(path, sep="\t", dtype=str)
+     if fmap.shape[1] < 2:
+-        raise ValueError("Function map must contain at least two columns: gene_id and function.")
+-
+-    # Normalize common column-name variants.
+-    cols = list(fmap.columns)
+-    gene_col = "gene_id" if "gene_id" in cols else cols[0]
+-    func_col = "function" if "function" in cols else cols[1]
+-    fmap = fmap[[gene_col, func_col]].rename(columns={gene_col: "gene_id", func_col: "function"})
+-    fmap = fmap.dropna(subset=["gene_id", "function"])
+-    fmap["gene_id"] = fmap["gene_id"].astype(str)
+-    fmap["function"] = fmap["function"].astype(str)
+-
++        raise ValueError("Expected at least two mapping columns")
++    if not {"gene_id", "function"}.issubset(fmap.columns):
++        fmap = fmap.rename(columns=dict(zip(fmap.columns[:2], ["gene_id", "function"])))
++    if fmap[["gene_id", "function"]].isna().any().any():
++        raise ValueError("Missing gene ID or function in mapping table")
+     before = len(fmap)
+-    if duplicate_policy == "first":
++    if duplicate_policy == "best":
++        required = ["full_evalue", "full_score", "domain_evalue", "domain_score"]
++        if not set(required).issubset(fmap.columns):
++            if fmap["gene_id"].duplicated().any():
++                raise ValueError("Ambiguous legacy map. Rerun Step 2 for HMM scores or select first/all explicitly.")
++            return fmap.set_index("gene_id")[["function"]]
++        for column in required:
++            fmap[column] = fmap[column].astype(float)
++            if not fmap[column].map(math.isfinite).all():
++                raise ValueError(f"Invalid values in {column}")
++            if column.endswith("evalue") and (fmap[column] < 0).any():
++                raise ValueError(f"Negative E-value in {column}")
++        fmap = fmap.sort_values(
++            ["gene_id", "full_evalue", "full_score", "domain_evalue", "domain_score", "function"],
++            ascending=[True, True, False, True, False, True],
++            kind="mergesort",
++        )
+         fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
+-    else:
++    elif duplicate_policy == "first":
++        print("[WARNING] duplicate-policy=first is order-dependent and retained for legacy compatibility.")
++        fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
++    elif duplicate_policy == "all":
++        print("[WARNING] duplicate-policy=all may count one gene abundance in multiple families.")
+         fmap = fmap.drop_duplicates(subset=["gene_id", "function"], keep="first")
++    else:
++        raise ValueError(f"Unknown duplicate policy: {duplicate_policy}")
+     after = len(fmap)
+-
+     if before != after:
+         print(f"[INFO] Removed {before - after} duplicated mapping rows using policy: {duplicate_policy}")
+-
+-    return fmap.set_index("gene_id")
++    return fmap.set_index("gene_id")[["function"]]
+ 
+ 
+ def read_abundance_file(path: Path, sample_suffix: str, gene_col_candidates: List[str]) -> pd.DataFrame:
+diff --git a/src/bileactome/legacy/catalog/step2_extract_matched_cds.py b/src/bileactome/legacy/catalog/step2_extract_matched_cds.py
+index 8512baf..e2d557c 100644
+--- a/src/bileactome/legacy/catalog/step2_extract_matched_cds.py
++++ b/src/bileactome/legacy/catalog/step2_extract_matched_cds.py
+@@ -17,7 +17,7 @@ Typical inputs
+ Outputs
+ -------
+ 1. target_cds.fa: CDS sequences matched to any HMM family
+-2. gene_to_function.tsv: mapping table with columns gene_id and function
++2. gene_to_function.tsv: one row per gene and family with full and domain scores
+ 3. missing_ids.txt: matched IDs not found in the CDS FASTA, useful for checking
+    protein/CDS ID compatibility
+ """
+@@ -25,6 +25,7 @@ Outputs
+ from __future__ import annotations
+ 
+ import argparse
++import math
+ import os
+ import re
+ import sys
+@@ -120,14 +121,19 @@ def function_name_from_file(path: Path, strip_suffix: str) -> str:
+     return path.stem
+ 
+ 
++# Smaller tuples win. Negate bit scores to rank higher scores first.
++Hit = Tuple[float, float, float, float, int, int]
++Hits = Dict[str, Dict[str, Hit]]
++
++
+ def parse_domtblout(
+     result_files: Iterable[Path],
+     strip_suffix: str,
+     hmmer_program: str,
+     id_regex: Optional[str],
+-) -> Dict[str, Set[str]]:
+-    """Parse HMMER domtblout files and return gene_id -> set(functions)."""
+-    matched: Dict[str, Set[str]] = defaultdict(set)
++) -> Hits:
++    """Parse HMMER domtblout files and return the strongest domain per gene/family."""
++    matched: Hits = defaultdict(dict)
+ 
+     # domtblout columns are whitespace separated. For hmmscan, query name is field 4
+     # (0-based index 3). For hmmsearch, target name is field 1 (0-based index 0).
+@@ -136,14 +142,25 @@ def parse_domtblout(
+     for result_file in result_files:
+         function = function_name_from_file(result_file, strip_suffix)
+         with result_file.open("r", encoding="utf-8", errors="replace") as handle:
+-            for line in handle:
++            for number, line in enumerate(handle, 1):
+                 if not line.strip() or line.startswith("#"):
+                     continue
+                 fields = line.strip().split()
+-                if len(fields) <= gene_idx:
+-                    continue
++                try:
++                    # domtblout has 22 fixed fields for both programs.
++                    # Use independent domain E (not conditional E) and sequence coordinates.
++                    if len(fields) < 22:
++                        raise ValueError("incomplete domtblout row")
++                    hit = (float(fields[6]), -float(fields[7]), float(fields[12]),
++                           -float(fields[13]), int(fields[17]), int(fields[18]))
++                    if not all(map(math.isfinite, hit[:4])) or min(hit[0], hit[2]) < 0:
++                        raise ValueError("invalid score or E-value")
++                except ValueError as exc:
++                    raise ValueError(f"{result_file}:{number}: {exc}") from exc
+                 gene_id = normalize_id(fields[gene_idx], id_regex)
+-                matched[gene_id].add(function)
++                families = matched[gene_id]
++                if function not in families or hit < families[function]:
++                    families[function] = hit
+ 
+     return matched
+ 
+@@ -161,7 +178,7 @@ def ensure_output_paths(args: argparse.Namespace) -> None:
+ 
+ def extract_cds(
+     cds_fasta: str,
+-    matched: Dict[str, Set[str]],
++    matched: Hits,
+     out_cds: str,
+     id_regex: Optional[str],
+ ) -> Tuple[int, Set[str]]:
+@@ -185,19 +202,21 @@ def extract_cds(
+     return n_written, found
+ 
+ 
+-def write_mapping(matched: Dict[str, Set[str]], found: Set[str], out_map: str) -> int:
++def write_mapping(matched: Hits, found: Set[str], out_map: str) -> int:
+     """Write gene-to-function mapping for IDs found in the CDS FASTA."""
+     n_rows = 0
+     with open(out_map, "w", encoding="utf-8") as handle:
+-        handle.write("gene_id\tfunction\n")
++        handle.write("gene_id\tfunction\tfull_evalue\tfull_score\tdomain_evalue\tdomain_score\tali_from\tali_to\n")
+         for gene_id in sorted(found):
+             for function in sorted(matched[gene_id]):
+-                handle.write(f"{gene_id}\t{function}\n")
++                e, neg_score, ie, neg_bits, start, end = matched[gene_id][function]
++                row = (gene_id, function, e, -neg_score, ie, -neg_bits, start, end)
++                handle.write("\t".join(map(str, row)) + "\n")
+                 n_rows += 1
+     return n_rows
+ 
+ 
+-def write_missing(matched: Dict[str, Set[str]], found: Set[str], out_missing: str) -> int:
++def write_missing(matched: Hits, found: Set[str], out_missing: str) -> int:
+     """Write matched IDs that were not found in the CDS FASTA."""
+     missing = sorted(set(matched) - found)
+     with open(out_missing, "w", encoding="utf-8") as handle:
+diff --git a/src/bileactome/legacy/catalog/step5_merge_abundance_with_function.py b/src/bileactome/legacy/catalog/step5_merge_abundance_with_function.py
+index e9c664f..b3eb216 100644
+--- a/src/bileactome/legacy/catalog/step5_merge_abundance_with_function.py
++++ b/src/bileactome/legacy/catalog/step5_merge_abundance_with_function.py
+@@ -13,7 +13,7 @@ or
+     Gene<TAB>sample_abundance
+ 
+ Expected function map format:
+-    gene_id<TAB>function
++    gene_id<TAB>function followed by Step 2 HMM statistics
+ 
+ Output format:
+     gene_id | function | sample1 | sample2 | ...
+@@ -28,6 +28,7 @@ Example:
+ from __future__ import annotations
+ 
+ import argparse
++import math
+ import sys
+ from pathlib import Path
+ from typing import List, Optional
+@@ -92,12 +93,13 @@ def parse_args() -> argparse.Namespace:
+     )
+     parser.add_argument(
+         "--duplicate-policy",
+-        choices=["first", "all"],
+-        default="first",
++        choices=["best", "first", "all"],
++        default="best",
+         help=(
+             "How to handle genes mapped to multiple functions. "
+-            "first keeps the first gene-function pair; all keeps all gene-function pairs and may duplicate gene rows. "
+-            "Default: first."
++            "best selects the smallest full-sequence E-value, then highest score; "
++            "first preserves order-dependent legacy behavior; all retains all pairs. "
++            "Default: best."
+         )
+     )
+     parser.add_argument(
+@@ -118,32 +120,44 @@ def ensure_overwrite(path: Optional[Path], force: bool) -> None:
+ def read_function_map(path: Path, duplicate_policy: str) -> pd.DataFrame:
+     if not path.is_file():
+         raise FileNotFoundError(f"Function map not found: {path}")
+-
+-    # Header is expected, but this also works for a simple two-column TSV.
+     fmap = pd.read_csv(path, sep="\t", dtype=str)
+     if fmap.shape[1] < 2:
+-        raise ValueError("Function map must contain at least two columns: gene_id and function.")
+-
+-    # Normalize common column-name variants.
+-    cols = list(fmap.columns)
+-    gene_col = "gene_id" if "gene_id" in cols else cols[0]
+-    func_col = "function" if "function" in cols else cols[1]
+-    fmap = fmap[[gene_col, func_col]].rename(columns={gene_col: "gene_id", func_col: "function"})
+-    fmap = fmap.dropna(subset=["gene_id", "function"])
+-    fmap["gene_id"] = fmap["gene_id"].astype(str)
+-    fmap["function"] = fmap["function"].astype(str)
+-
++        raise ValueError("Expected at least two mapping columns")
++    if not {"gene_id", "function"}.issubset(fmap.columns):
++        fmap = fmap.rename(columns=dict(zip(fmap.columns[:2], ["gene_id", "function"])))
++    if fmap[["gene_id", "function"]].isna().any().any():
++        raise ValueError("Missing gene ID or function in mapping table")
+     before = len(fmap)
+-    if duplicate_policy == "first":
++    if duplicate_policy == "best":
++        required = ["full_evalue", "full_score", "domain_evalue", "domain_score"]
++        if not set(required).issubset(fmap.columns):
++            if fmap["gene_id"].duplicated().any():
++                raise ValueError("Ambiguous legacy map. Rerun Step 2 for HMM scores or select first/all explicitly.")
++            return fmap.set_index("gene_id")[["function"]]
++        for column in required:
++            fmap[column] = fmap[column].astype(float)
++            if not fmap[column].map(math.isfinite).all():
++                raise ValueError(f"Invalid values in {column}")
++            if column.endswith("evalue") and (fmap[column] < 0).any():
++                raise ValueError(f"Negative E-value in {column}")
++        fmap = fmap.sort_values(
++            ["gene_id", "full_evalue", "full_score", "domain_evalue", "domain_score", "function"],
++            ascending=[True, True, False, True, False, True],
++            kind="mergesort",
++        )
+         fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
+-    else:
++    elif duplicate_policy == "first":
++        print("[WARNING] duplicate-policy=first is order-dependent and retained for legacy compatibility.")
++        fmap = fmap.drop_duplicates(subset=["gene_id"], keep="first")
++    elif duplicate_policy == "all":
++        print("[WARNING] duplicate-policy=all may count one gene abundance in multiple families.")
+         fmap = fmap.drop_duplicates(subset=["gene_id", "function"], keep="first")
++    else:
++        raise ValueError(f"Unknown duplicate policy: {duplicate_policy}")
+     after = len(fmap)
+-
+     if before != after:
+         print(f"[INFO] Removed {before - after} duplicated mapping rows using policy: {duplicate_policy}")
+-
+-    return fmap.set_index("gene_id")
++    return fmap.set_index("gene_id")[["function"]]
+ 
+ 
+ def read_abundance_file(path: Path, sample_suffix: str, gene_col_candidates: List[str]) -> pd.DataFrame:
+diff --git a/src/bileactome/selftest.py b/src/bileactome/selftest.py
+index eb32718..8ea7960 100644
+--- a/src/bileactome/selftest.py
++++ b/src/bileactome/selftest.py
+@@ -57,6 +57,18 @@ def run_selftest(workflow: str = "all", fixture_dir: Path | None = None, output_
+             threads=threads,
+         )
+         reports["catalog"] = validate_project(catalog_project)
++        if fixture_dir is None:
++            import csv
++
++            merged = catalog_project / "05_results" / "abundance_merged_with_function.tsv"
++            with merged.open(encoding="utf-8") as handle:
++                rows = list(csv.DictReader(handle, delimiter="\t"))
++            expected = {"toy_gene_001_BaiE_final": "BaiE_final",
++                        "toy_gene_002_BaiN_final": "BaiN_final",
++                        "toy_gene_003_BSH_g_final": "BSH_g_final"}
++            if len(rows) != len(expected) or {r["gene_id"]: r["function"] for r in rows} != expected:
++                reports["catalog"]["ok"] = False
++                reports["catalog"]["errors"].append("Unexpected bundled toy gene-to-family assignments")
+     return {
+         "ok": all(report["ok"] for report in reports.values()),
+         "workflow": workflow,
