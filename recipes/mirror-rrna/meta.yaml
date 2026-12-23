@@ -1,0 +1,55 @@
+{% set name = "mirror-rrna" %}
+{% set version = "1.2.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/seoldh/MIrROR/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 5b72db80e86d81c2b7caea5f3fef5c90ba29c6ba89cc6405ab4338b56359ec84
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    # MIrROR.py finds its folder lib through the links in bin.
+    - mkdir -p "${PREFIX}/share/${PKG_NAME}" "${PREFIX}/bin"
+    - cp -r MIrROR.py lib "${PREFIX}/share/${PKG_NAME}/"
+    - ln -s "../share/${PKG_NAME}/MIrROR.py" "${PREFIX}/bin/MIrROR"
+    - ln -s "../share/${PKG_NAME}/MIrROR.py" "${PREFIX}/bin/MIrROR.py"
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - python >=3.7
+    - minimap2
+    - krona
+
+test:
+  commands:
+    - MIrROR --version
+    - MIrROR.py --help
+    - MIrROR --test -K
+    - test -s MIrROR_test/Visualization/krona/BC01.fastq.gz.html
+
+about:
+  home: https://github.com/seoldh/MIrROR
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "MIrROR tool: species-level metataxonomics with long reads of the 16S-ITS-23S rRNA operon."
+  description: |
+    MIrROR maps long reads of the 16S-ITS-23S rRNA operon to a curated database of
+    bacteria and archaea, and reports the species of each sample as tables and as an
+    HTML report. The database is downloaded separately with MIrROR --download-db.
+  doc_url: https://github.com/seoldh/MIrROR/blob/v{{ version }}/README.md
+  dev_url: https://github.com/seoldh/MIrROR
+
+extra:
+  identifiers:
+    - doi:10.1128/spectrum.02017-21
+    - doi:10.1038/s41597-026-06729-y
+  recipe-maintainers:
+    - seoldh
