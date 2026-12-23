@@ -31,3 +31,9 @@ cp "$SRC_DIR/src/ir/${target_platform}/blood0" "$PREFIX/bin/bloodhomer"
 for tool in makeTagDirectory makeUCSCfile findPeaks pos2bed.pl; do
     ln -s bloodhomer "$PREFIX/bin/$tool"
 done
+
+# Replay one golden case against the installed binary. This runs here rather than in test:,
+# because bioconda's mulled container test has no access to the source files.
+if [ "${build_platform}" = "${target_platform}" ]; then
+    (cd "$SRC_DIR/src" && BLOODHOMER="$PREFIX/bin/bloodhomer" bash scripts/parity.sh records)
+fi
