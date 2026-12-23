@@ -1,0 +1,50 @@
+{% set name = "atb-cli" %}
+{% set version = "0.22.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/AllTheBacteria/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 007cf4c7e2656721f9ebed0933a8daab1cbe1c90476538b297f0cd58c95e26b1
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('go') }}
+
+test:
+  commands:
+    - atb --help
+    - atb query --help
+    - atb amr --help
+    - atb version | grep "{{ version }}"
+
+about:
+  home: https://github.com/AllTheBacteria/atb-cli
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Command-line client for querying the AllTheBacteria bacterial genome collection
+  description: |
+    atb-cli provides the `atb` command, a single static binary for working with
+    the AllTheBacteria collection of ~3.2 million bacterial genome assemblies.
+    It fetches the AllTheBacteria metadata tables for local use, filters genomes
+    by species, GTDB/NCBI taxonomy and assembly quality, searches AMR, stress
+    and virulence gene calls, looks up MLST types, finds the closest genomes by
+    sketch distance, and downloads assemblies. It can also run as an MCP server
+    so that language models can query the collection.
+  doc_url: https://allthebacteria.github.io/atb-cli/
+  dev_url: https://github.com/AllTheBacteria/atb-cli
+
+extra:
+  recipe-maintainers:
+    - fmaguire
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
