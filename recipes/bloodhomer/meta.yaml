@@ -1,0 +1,63 @@
+{% set name = "bloodhomer" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # The release asset scripts/package-source.sh builds: the source plus per-platform LLVM IR.
+  url: https://github.com/edmundmiller/bloodhomer/releases/download/v{{ version }}/bloodhomer-{{ version }}-conda-src.tar.gz
+  sha256: 577ad25a73784aef120f2239d4c5150f137b5b1f64440c02d30ecdebd41ac1d1
+  folder: src
+
+build:
+  number: 0
+  # No IR is emitted for Intel macOS: Blood does not support it.
+  skip: true  # [osx and x86_64]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - lld  # [linux]
+    # The IR is compiled for x86-64-v3; this also keeps the package off older CPUs.
+    - x86_64-microarch-level 3  # [linux and x86_64]
+  run_constrained:
+    # Both packages install makeTagDirectory, makeUCSCfile, findPeaks and pos2bed.pl.
+    - homer <0.0a0
+
+test:
+  source_files:
+    - src/scripts/parity.sh
+    - src/golden/records
+    - src/golden/inputs/records.bam
+    - src/golden/inputs/records.fa
+  commands:
+    - bloodhomer --version | grep -Fx "bloodhomer {{ version }} (HOMER 4.11.1)"
+    - test "$(readlink "$PREFIX/bin/makeTagDirectory")" = bloodhomer
+    - test "$(readlink "$PREFIX/bin/makeUCSCfile")" = bloodhomer
+    - test "$(readlink "$PREFIX/bin/findPeaks")" = bloodhomer
+    - test "$(readlink "$PREFIX/bin/pos2bed.pl")" = bloodhomer
+    - BLOODHOMER="$PREFIX/bin/bloodhomer" bash src/scripts/parity.sh records
+
+about:
+  home: https://github.com/edmundmiller/bloodhomer
+  summary: Drop-in Blood port of the HOMER 4.11.1 GRO-seq transcript steps used by nf-core/nascent.
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file:
+    - src/LICENSE
+    - src/licenses/blood-LICENSE
+  dev_url: https://github.com/edmundmiller/bloodhomer
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - edmundmiller
+  identifiers:
+    - doi:10.1016/j.molcel.2010.05.004
