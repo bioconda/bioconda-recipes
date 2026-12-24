@@ -1,0 +1,69 @@
+{% set name = "eclipse-cli" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/eclipse_cli-{{ version }}.tar.gz
+  sha256: f8c3d783aeaa55ce7806c237fe0df4941fa0be0883045cf55eca66210e20bff3
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - eclipse = eclipse_cli:main
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools
+  run:
+    - python >=3.9
+    - pandas >=1.5.0
+
+test:
+  imports:
+    - eclipse_cli
+  commands:
+    - eclipse --version
+    - eclipse --examples
+    - eclipse --about
+    - test -d ${PREFIX}/share/eclipse/data/master
+    - test -f ${PREFIX}/share/eclipse/data/master/eclipse_master.tsv.gz
+    - test -f ${PREFIX}/share/eclipse/data/DATA_VERSION.gz || test -f ${PREFIX}/share/eclipse/data/DATA_VERSION
+    - eclipse --quiet --st 131 --count | grep -q "4,650"
+    - eclipse --quiet --serotype O25:H4 --count | grep -q "3,888"
+    - eclipse --quiet --phylogroup B2 --count | grep -q "12,400"
+    - eclipse --quiet --crab --count | grep -q "234"
+    - eclipse --quiet --plasmid IncFIB --count | grep -q "1,109"
+    - eclipse --quiet --vir aap --count | grep -q "141"
+
+about:
+  home: https://argus-db.org/eclipse/
+  license: MIT
+  license_file: LICENSE
+  summary: 'Command-line interface for the ECLIPSE Escherichia coli genomic surveillance database'
+  description: |
+    ECLIPSE-CLI provides programmatic, reproducible access to 431,592
+    Escherichia coli assemblies typed by Pasteur MLST, CHTyper
+    (fumC/fimH), O:H serotype, and Clermont phylogroup, plus assembly
+    quality metrics (CheckM completeness and contamination, contig N50,
+    GC content) and gene content from AMRFinderPlus, VFDB, PlasmidFinder,
+    and a point-mutation catalogue. Gene annotations are joined by
+    accession at query time, keeping the master table lean.
+
+    The full data bundle (v1.0.0, 15 gzipped files, 24 MB) ships inside
+    the package. After installation, queries run locally with no
+    downloads, no API keys, and no network access. ECLIPSE-CLI is part of
+    the ARGUS initiative, a family of open genomic surveillance tools
+    covering the WHO priority ESKAPE pathogens.
+  doc_url: https://argus-db.org/eclipse/cli.html
+  dev_url: https://github.com/bbeckley-hub/eclipse-cli
+
+extra:
+  recipe-maintainers:
+    - bbeckley-hub
