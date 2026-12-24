@@ -38,7 +38,13 @@ requirements:
 
 test:
   # conda-build does not copy the source tree into the test
-  # environment; the pytest command below needs the tests folder.
+  # environment; run_test.sh needs the tests folder. The pytest
+  # subset lives in run_test.sh, NOT in commands below: the
+  # mulled-build container test runs only test.commands in a
+  # minimal image containing the package and its runtime
+  # dependencies -- test.requires and source_files are not
+  # copied into it, so a pytest command there fails with
+  # "No module named pytest".
   source_files:
     - tests
   requires:
@@ -50,10 +56,6 @@ test:
     # The GTDB marker profiles must be installed with the package
     # (marker mode failed in installed copies before 2026-12-23):
     - python -c "import os, glimps.pipeline as p; d = p.Locate_Marker_Dir(); assert all(len([f for f in os.listdir(os.path.join(d, s)) if f.endswith('.hmm')]) == n for s, n in (('bac120', 120), ('ar53', 53))), d"
-    # Tool-free subset of the suite (pure + mocked tests; the
-    # end-to-end tests need the tools above and run in the
-    # project's own CI):
-    - python -m pytest tests/test_pure_functions.py tests/test_modern_engine.py tests/test_pipeline_error.py -q
 
 about:
   home: https://github.com/Mobolaji-Adeolu/GLIMPS
