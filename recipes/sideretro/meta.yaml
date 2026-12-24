@@ -1,14 +1,9 @@
-{% set version = "1.1.6" %}
-{% set sha256 = "378b49030bef1627494c81bbd285d85f3b78843f691f68963bd6e703ae7bac20" %}
+{% set version = "1.15.0" %}
+{% set sha256 = "48eba368d9b79c700e454456ce9ba43a38a599cfd4ec118b0573cd78d2eb6aef" %}
 
 package:
   name: sideretro
   version: {{ version }}
-
-build:
-  number: 0
-  run_exports:
-    - {{ pin_subpackage("sideretro", max_pin="x.x.x") }}
 
 source:
   url: https://github.com/galantelab/sideRETRO/archive/refs/tags/{{ version }}.tar.gz
@@ -16,9 +11,15 @@ source:
   patches:
     - fix-macos.patch
 
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('sideretro', max_pin="x") }}
+
 requirements:
   build:
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
     - meson >=0.58.0
     - ninja
   host:
@@ -28,19 +29,23 @@ requirements:
   run:
     - htslib
     - libsqlite
-    - zlib
 
 test:
   commands:
     - sider --help
 
 about:
-  home: https://github.com/galantelab/sideRETRO
-  license: GPL-3.0-only
+  home: "https://github.com/galantelab/sideRETRO"
+  license: "GPL-3.0-only"
   license_file: COPYING
   license_family: GPL3
-  summary: "A pipeline for detecting Somatic Insertion of DE novo RETROcopies"
+  summary: "A pipeline for detecting Somatic Insertion of DE novo RETROcopies."
+  dev_url: "https://github.com/galantelab/sideRETRO"
+  doc_url: "https://sideretro.readthedocs.io/en/latest"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   identifiers:
     - doi:10.1093/bioinformatics/btaa689

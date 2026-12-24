@@ -1,0 +1,77 @@
+{% set name = "kache-hash" %}
+{% set version = "0.8.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/jamshed/kache-hash/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: cafa11d5000517eb0c48f510e9fb6e86a6de48b3266e75ef2fdfc1dfb5a2f7a0
+
+build:
+  number: 0
+  # A 0.x release may change the interfaces, and the shared libraries' soname
+  # is major.minor (libkache_capi.so.0.8), so pin to x.x.
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+
+test:
+  # run_test.sh builds and runs the repository's consumers of an installed
+  # kache-hash, from source_files with these requirements; the commands also
+  # run in Bioconda's mulled test, which has the package alone.
+  source_files:
+    - test/consumer
+  requires:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+    - pkg-config
+  commands:
+    - test -f ${PREFIX}/include/kache_hash/kache_hash.hpp
+    - test -f ${PREFIX}/include/kache_hash/kache_capi.h
+    - test -f ${PREFIX}/include/kache_hash/Kmer_Set_Counter.hpp
+    - test -f ${PREFIX}/lib/libkache_capi.so          # [linux]
+    - test -f ${PREFIX}/lib/libkache_counter.so       # [linux]
+    - test -f ${PREFIX}/lib/libkache_capi.dylib       # [osx]
+    - test -f ${PREFIX}/lib/libkache_counter.dylib    # [osx]
+    - test -f ${PREFIX}/lib/libkache_capi.a
+    - test -f ${PREFIX}/lib/libkache_counter.a
+    - test -f ${PREFIX}/lib/cmake/kache_hash/kache_hashConfig.cmake
+    - test -f ${PREFIX}/lib/pkgconfig/kache_capi.pc
+    - test -f ${PREFIX}/share/pkgconfig/kache_hash.pc
+
+about:
+  home: "https://github.com/jamshed/kache-hash"
+  license: "BSD-3-Clause"
+  license_family: BSD
+  license_file:
+    - LICENSE
+    - NOTICE
+    - include/kache_hash/xxHash/LICENSE
+  summary: "A dynamic, concurrent, and cache-efficient hash table for streaming k-mer operations."
+  description: |
+    kache-hash provides concurrent sets of k-mers and maps from k-mers to
+    values: a header-only C++20 library, and static and shared libraries for
+    its C interface and for k-mer counting, with a CMake package and
+    pkg-config files. It needs an x86-64 CPU with AVX2; the compiled libraries
+    run their AVX-512 build on CPUs with AVX-512.
+  dev_url: "https://github.com/jamshed/kache-hash"
+  doc_url: "https://jamshed.github.io/kache-hash/"
+
+extra:
+  recipe-maintainers:
+    - jamshed
+  identifiers:
+    - doi:10.64898/2026.02.13.705625
+    - doi:10.5281/zenodo.24757448

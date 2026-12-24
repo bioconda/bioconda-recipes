@@ -1,0 +1,41 @@
+{% set version = "0.10.8" %}
+
+package:
+  name: gseek
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/g/gseek/gseek-{{ version }}.tar.gz
+  sha256: 529714c5599395f33f12f696dd9bc2af669df5c5fa1adf21380d0bae74d7416b
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - gseek = gseek.cli:main
+  script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage('gseek', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.12
+    - hatchling >=1.26
+    - pip
+  run:
+    - python >=3.12
+
+test:
+  imports:
+    - gseek
+  commands:
+    - gseek --help
+
+about:
+  home: "https://github.com/indexofire/gseek"
+  summary: "Unified, reproducible DNA alignment adapters for BLAST+, minimap2, MUMmer, KMA, BWA and MinHash tools."
+  doc_url: "https://indexofire.github.io/gseek"
+  dev_url: "https://github.com/indexofire/gseek"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE

@@ -1,4 +1,4 @@
-{% set version = "0.3.0" %}
+{% set version = "0.6.0" %}
 
 package:
   name: joltax
@@ -6,31 +6,33 @@ package:
 
 source:
   url: https://pypi.org/packages/source/j/joltax/joltax-{{ version }}.tar.gz
-  sha256: c023f729d04c3b6b826af48bdd008840568975d93b080dacd093af26c6a233bc
+  sha256: e73e33f13ab475cd2ee12b7a7006ae641215b60d3d0faf9d4c2d9161fd063f52
 
 build:
   noarch: python
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  entry_points:
+    - joltax = joltax.cli:main
   run_exports:
     - {{ pin_subpackage("joltax", max_pin="x.x") }}
 
 requirements:
   host:
-    - python >=3.8
-    - setuptools >=61.0
+    - python >=3.10
+    - setuptools >=77.0.0
     - pip
   run:
-    - python >=3.8
+    - python >=3.10
     - numpy >=1.20.0
     - polars >=0.20.0
-    - rapidfuzz >=3.0.0
 
 test:
   imports:
     - joltax
   commands:
     - pip check
+    - joltax --help
   requires:
     - pip
     - python
