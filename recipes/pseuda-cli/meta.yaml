@@ -1,0 +1,66 @@
+{% set name = "pseuda-cli" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/pseuda_cli-{{ version }}.tar.gz
+  sha256: 858fc84408aec9361fbd2d7319547d5d2950a4bc38e875c68865cef8778544f0
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - pseuda = pseuda_cli:main
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools
+  run:
+    - python >=3.9
+    - pandas >=1.5.0
+
+test:
+  imports:
+    - pseuda_cli
+  commands:
+    - pseuda --version
+    - pseuda --examples
+    - pseuda --about
+    - test -d ${PREFIX}/share/pseuda/data/master
+    - test -f ${PREFIX}/share/pseuda/data/master/pseuda_all.tsv.gz
+    - test -f ${PREFIX}/share/pseuda/data/DATA_VERSION || test -f ${PREFIX}/share/pseuda/data/DATA_VERSION.gz
+    - pseuda --quiet --st 235 --count | grep -q "3,674"
+    - pseuda --quiet --serotype O11 --count | grep -q "13,148"
+    - pseuda --quiet --crab --count | grep -q "20,498"
+
+about:
+  home: https://argus-db.org/pseuda/
+  license: MIT
+  license_file: LICENSE
+  summary: 'Command-line interface for the PSEUDA Pseudomonas aeruginosa genomic surveillance database'
+  description: |
+    PSEUDA-CLI (Pseudomonas aeruginosa Unified Database for Analysis)
+    provides programmatic, reproducible access to 59,409 Pseudomonas
+    aeruginosa genomes typed by Pasteur MLST and PAst O serotyping, plus
+    epidemiological metadata (country, region, continent, source, host,
+    collection year, super-group, sequencing platform), CheckM quality
+    metrics, and gene content from AMRFinderPlus/CARD/ResFinder, VFDB,
+    and PlasmidFinder.
+
+    The full data bundle (v1.2.0, 13 gzipped files, 13.4 MB) ships inside
+    the package. After installation, queries run locally with no
+    downloads, no API keys, and no network access. PSEUDA-CLI is part of
+    the ARGUS initiative, a family of open genomic surveillance tools
+    covering the WHO priority ESKAPE pathogens.
+  doc_url: https://argus-db.org/pseuda/
+  dev_url: https://github.com/bbeckley-hub/pseuda-cli
+
+extra:
+  recipe-maintainers:
+    - bbeckley-hub
