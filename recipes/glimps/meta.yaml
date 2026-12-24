@@ -1,0 +1,82 @@
+{% set version = "2.0.0" %}
+
+package:
+  name: glimps
+  version: {{ version }}
+
+source:
+  url: https://github.com/Mobolaji-Adeolu/GLIMPS/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 54e5ff46910484acff2094e228b236f7b59aa1c1e38cdb29987f197f43615f66
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.10
+    - dendropy
+    # External tools for GLIMPS v1 (--engine v1):
+    - cd-hit
+    - hmmer
+    - raxml
+    # Shared pipeline tools:
+    - mafft
+    - trimal
+    - fasttree
+    # External tools for GLIMPS v2 (default):
+    - mmseqs2 ==20.ae60e  # pinned to match environment.yml: family
+                          # clustering and the PoCP search depend on the release
+    - iqtree ==2.3.6
+
+test:
+  # conda-build does not copy the source tree into the test
+  # environment; the pytest command below needs the tests folder.
+  source_files:
+    - tests
+  requires:
+    - pytest
+  commands:
+    # CLI smoke tests (entry point installed by pyproject [project.scripts]):
+    - glimps --help > /dev/null
+    - glimps --version
+    # The GTDB marker profiles must be installed with the package
+    # (marker mode failed in installed copies before 2026-12-23):
+    - python -c "import os, glimps.pipeline as p; d = p.Locate_Marker_Dir(); assert all(len([f for f in os.listdir(os.path.join(d, s)) if f.endswith('.hmm')]) == n for s, n in (('bac120', 120), ('ar53', 53))), d"
+    # Tool-free subset of the suite (pure + mocked tests; the
+    # end-to-end tests need the tools above and run in the
+    # project's own CI):
+    - python -m pytest tests/test_pure_functions.py tests/test_modern_engine.py tests/test_pipeline_error.py -q
+
+about:
+  home: https://github.com/Mobolaji-Adeolu/GLIMPS
+  # GPL-3.0-or-later code; the bundled GTDB marker profiles are CC BY-SA 4.0.
+  license: GPL-3.0-or-later AND CC-BY-SA-4.0
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - GTDB Marker Protein Families/LICENCE_AND_ATTRIBUTION.md
+  summary: "Core-genome phylogenomics: core protein families, supermatrix trees, PA/PoCP/AAI matrices"
+  description: |
+    GLIMPS (Gupta Lab Integrated Microbial Phylogeny and Supermatrix)
+    identifies core protein families across bacterial genomes and
+    builds concatenated-protein phylogenetic trees with
+    presence/absence, percentage-of-conserved-proteins (PoCP) and
+    average amino-acid identity (AAI) matrices. The default, GLIMPS
+    v2, uses MMseqs2 + IQ-TREE 2; GLIMPS v1 (CD-HIT + HMMER +
+    RAxML) is preserved via --engine v1. Described in: Adeolu, M.
+    (2016). The Application of Molecular Signatures and
+    Phylogenomic Techniques to The Classification and
+    Identification of Prokaryotic Organisms (Doctoral
+    dissertation). MacSphere:
+    https://macsphere.mcmaster.ca/items/cf688d71-fb22-48e3-b530-5af116e77880
+    (Chapter 6 covers GLIMPS).
+
+extra:
+  recipe-maintainers:
+    - Mobolaji-Adeolu
