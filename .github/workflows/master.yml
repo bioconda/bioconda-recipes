@@ -11,19 +11,27 @@ env:
 
 jobs:
   build-linux:
-    name: Linux Upload
+    name: Linux ${{ matrix.package_platform }} Upload
     if: github.repository == 'bioconda/bioconda-recipes'
-    runs-on: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      max-parallel: 13
+      matrix:
+        include:
+          - package_platform: linux-64
+            runner: ubuntu-24.04
+          - package_platform: linux-aarch64
+            runner: ubuntu-24.04-arm
     steps:
       # Fetch the last two commits for the --git-range argument to bioconda-utils
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 
+          fetch-depth: 0
 
       - uses: ./.github/actions/setup-bioconda-utils
+
+      - name: Initialize mulled image records
+        run: mkdir -p /tmp/mulled-images && touch /tmp/mulled-images/EMPTY
 
       - name: Build and upload
         env:
@@ -42,8 +50,17 @@ jobs:
             --repo bioconda/bioconda-recipes \
             --git-range ${GITHUB_SHA}~1...${GITHUB_SHA} \
             --container-upload-target biocontainers \
+            --platform ${{ matrix.package_platform }} \
+            --image-records-dir /tmp/mulled-images \
             --fallback build \
             --artifact-source github-actions
+
+      - name: Archive mulled image records
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mulled-images-${{ matrix.package_platform }}
+          path: /tmp/mulled-images
 
   build-osx-64:
     name: OSX-64 Upload
@@ -83,54 +100,8 @@ jobs:
           --fallback build \
           --artifact-source github-actions
 
-
-  # Disabled due to concurrency limits on GHA for OSX. osx-arm64 builds are on CircleCI.
-  # build_and_upload-osx-arm64:
-  #   name:  OSX-ARM64 Upload
-  #   if: github.repository == 'bioconda/bioconda-recipes'
-  #   runs-on: macOS-14 # M1
-  #   strategy:
-  #     fail-fast: false
-  #     max-parallel: 4
-  #   steps:
-  #     # Fetch the last two commits for the --git-range argument to bioconda-utils
-  #     - uses: actions/checkout@v4
-  #       with:
-  #         fetch-depth: 0
-
-  #     # bail if there's no osx-arm64 recipes
-  #     - name: Check for Additional Platforms
-  #       id: additional_platforms
-  #       run: |
-  #         result=$(./scripts/check-for-additional-platforms.sh "${GITHUB_SHA}~1 ${GITHUB_SHA}" "build_and_upload" "${GITHUB_JOB}")
-  #         if [[ ${result} != "build" ]]
-  #         then
-  #             echo "No recipes using this platform, skipping rest of job."
-  #             echo "skip_build=true" >> $GITHUB_OUTPUT
-  #         fi
-
-  #     - uses: ./.github/actions/setup-bioconda-utils
-  #       if: steps.additional_platforms.outputs.skip_build != 'true'
-
-  #     - name: Build and Upload
-  #       if: steps.additional_platforms.outputs.skip_build != 'true'
-  #       env:
-  #         QUAY_LOGIN: ${{ secrets.QUAY_LOGIN }}
-  #         QUAY_OAUTH_TOKEN: ${{ secrets.QUAY_OAUTH_TOKEN }}
-  #         ANACONDA_TOKEN: ${{ secrets.ANACONDA_TOKEN }}
-  #         INVOLUCRO_AUTH: ${{ secrets.INVOLUCRO_AUTH }}
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  #         # Mimic circleci
-  #         OSTYPE: "darwin"
-  #         CI: "true"
-  #       run: |
-  #         set -xe
-  #         source scripts/activate-bioconda-utils.sh
-  #         # Sets up OSX SDK
-  #         run_conda_forge_build_setup
-
-  #         bioconda-utils handle-merged-pr recipes config.yml \
-  #           --repo bioconda/bioconda-recipes \
-  #           --git-range ${GITHUB_SHA}~1...${GITHUB_SHA} \
-  #           --fallback build \
-  #           --artifact-source github-actions
+  publish-mulled-manifests:
+    if: always() && needs.build-linux.result != 'skipped'
+    needs: build-linux
+    uses: ./.github/workflows/publish-mulled-manifests.yml
+    secrets: inherit

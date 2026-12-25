@@ -1,0 +1,43 @@
+{% set version = "0.1.0" %}
+
+package:
+  name: ednaflow-lca
+  version: {{ version }}
+
+source:
+  url: https://github.com/csiro/ednaflow-lca/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: aafc9f33fd07ca34ce272dc24cc7328f36f7fe3912adb5ad8ac776b481b623df
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage('ednaflow-lca', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77.0.0
+  run:
+    - python >=3.10
+
+test:
+  imports:
+    - ednaflow_lca
+  commands:
+    - ednaflow-lca --help
+
+about:
+  home: https://github.com/csiro/ednaflow-lca
+  license: GPL-3.0-only
+  license_file:
+    - LICENSE
+    - NOTICE
+  summary: Offline standalone adaptation of eDNAFlow LCA taxonomy assignment
+  dev_url: https://github.com/csiro/ednaflow-lca
+
+extra:
+  recipe-maintainers:
+    - ollybolly

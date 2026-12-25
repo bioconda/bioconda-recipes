@@ -1,0 +1,47 @@
+{% set name = "smart-align" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name.replace('-', '_') }}-{{ version }}.tar.gz
+  sha256: 8a0eecec7ed0e5ebf84539934cf27e726c2bae7b7c6982ef423869083643a79f
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools
+  run:
+    - python >=3.10
+    - mafft >=7.490
+
+test:
+  imports:
+    - smart_align
+  commands:
+    - smart-align --help
+    - smart-align --version
+    - smart-align validate --help
+
+about:
+  home: https://github.com/jsede/smart-align
+  dev_url: https://github.com/jsede/smart-align
+  doc_url: https://github.com/jsede/smart-align#readme
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: LICENSE
+  summary: Codon-aware, synteny-partitioned multiple sequence aligner for multi-gene viral genomes.
+
+extra:
+  recipe-maintainers:
+    - jsede

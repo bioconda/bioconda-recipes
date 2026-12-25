@@ -1,5 +1,5 @@
 {% set name = "blobtk" %}
-{% set version = "0.8.0" %}
+{% set version = "0.9.3" %}
 
 package:
   name: {{ name }}
@@ -7,23 +7,29 @@ package:
 
 source:
   url: https://github.com/genomehubs/blobtk/archive/{{ version }}.tar.gz
-  sha256: a32c7e532a550b74cbbf649e7d1d37879f6404336ca5d4c5c7690d9d4d0a8c19
+  sha256: a7285e759d65b4a87000630fb27cf1490880263043e3a293784244dd1c43aafd
 
 build:
   number: 0
   run_exports:
-    - {{ pin_subpackage('blobtk', max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
+    - {{ stdlib('c') }}
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ compiler('rust') }}
+    - cargo-bundle-licenses
     - cmake
     - make
-    - clangdev
-    - llvmlite
     - pkg-config
+    # bindgen (via hts-sys) needs libclang plus clang's builtin headers.
+    # Do NOT use clangdev: it pulls in llvmdev, whose lib/libLLVM.dylib
+    # overwrites the one shipped by rust on macOS and breaks rustc.
+    - clang                                # [linux]
+    - libclang                             # [linux]
+    - libclang {{ cxx_compiler_version }}  # [osx]
   host:
     - python
     - pip
@@ -31,6 +37,7 @@ requirements:
     - curl
     - wget
     - openssl
+    - libiconv  # [osx]
     - zlib
   run:
     - python
@@ -39,7 +46,12 @@ test:
   imports:
     - blobtk
   commands:
+    - blobtk --version
     - blobtk --help
+    - blobtk depth --help
+    - blobtk filter --help
+    - blobtk plot --help
+    - python -c "from blobtk import depth, filter, plot"
 
 about:
   home: "https://github.com/genomehubs/blobtk"

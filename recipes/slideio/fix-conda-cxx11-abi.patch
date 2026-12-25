@@ -1,0 +1,20 @@
+Disable the legacy C++ ABI flag used for upstream manylinux wheels. Conda-forge
+toolchains and Conan packages (including GTest) are built with the C++11 ABI,
+so forcing _GLIBCXX_USE_CXX11_ABI=0 causes link failures such as missing
+testing::internal::EqFailure symbols when building slideio_tests.
+
+--- a/install.py
++++ b/install.py
+@@ -221,11 +221,7 @@ def single_configuration(config_name, build_dir, project_dir):
+         generator = "Unix Makefiles"
+         cmake = "cmake"
+         cmake_props["CMAKE_BUILD_TYPE"] = config_name
+-        plt = distro.id()
+-        if plt == "centos":
+-            cmake_props["CMAKE_CXX_FLAGS"] = (
+-                "-D_GLIBCXX_USE_CXX11_ABI=0"  # Needed for multilinux
+-            )
++        # Conda-forge toolchains and Conan packages use the C++11 ABI.
+ 
+     cmake_props["CMAKE_TOOLCHAIN_FILE"] = "./cmake/conan_toolchain.cmake"
+ 

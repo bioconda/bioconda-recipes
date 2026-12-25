@@ -1,0 +1,61 @@
+{% set name = "gxz" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/karel-brinda/gxz/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: e7625df1ba471170229d67ad8f15ddd6f836f0a8d08d1f2952af04a341a991a7
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+    - pkg-config
+  host:
+    - xz
+    - zlib
+    - bzip2
+
+test:
+  requires:
+    - xz
+    - bzip2
+  commands:
+    - gxz --version
+    - gxz --help
+    - printf '>g1\nACGTACGTAAAACCCGGGTTTACGT\n' > g1.fa
+    - printf '>g2\nACGTACGTAAAACCCGGGTTTACGA\n' > g2.fa
+    - gxz phylo g1.fa g2.fa out.tar.xz
+    - xz -t out.tar.xz
+    - gxz raw g1.fa g1.xz
+    - xz -dc g1.xz | cmp - g1.fa
+    - printf 'ACGTTT' > s && printf '111100' > m
+    - gxz bms s m x.bms
+    - tar -xOf x.bms s.xz | xz -dc | grep -q '^ACGTTT$'
+    - tar -xOf x.bms m.bz2 | bzip2 -dc | grep -q '^111100$'
+
+about:
+  home: https://github.com/karel-brinda/gxz
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "XZ for genomic data: fast compression of phylogenetically ordered genomes and masked superstrings into standard .xz archives."
+  dev_url: https://github.com/karel-brinda/gxz
+  doc_url: https://github.com/karel-brinda/gxz#readme
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - karel-brinda

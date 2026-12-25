@@ -1,0 +1,57 @@
+{% set version = "1.0.0" %}
+
+package:
+  name: permutect-propose-variants
+  version: {{ version }}
+
+source:
+  url: https://github.com/broadinstitute/permutect/archive/v{{ version }}.tar.gz
+  sha256: 443d9707672773b4d0adf0f92525511a1bb2e6ef0315a257dc63769c42141ccc
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('permutect-propose-variants', max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    # rust-htslib's hts-sys runs bindgen, which needs libclang and clang's own headers, of the same version, and
+    # statically links the htslib, curl, OpenSSL, zlib-ng, lzma, bzip2 and libdeflate that it builds from source.  On
+    # macOS the compiler is clang, which brings its headers; there, clangdev would have to match its LLVM, older than
+    # rustc's, which then refuses to run.
+    - libclang  # [osx]
+    - clangdev  # [linux]
+    - cmake
+    - make
+    - perl
+    - pkg-config
+
+test:
+  commands:
+    - propose_variants --version
+    - propose_variants --help
+    - concordance --version
+    - collect_str_slippage_counts --version
+
+about:
+  home: https://github.com/broadinstitute/permutect
+  license: Apache-2.0
+  license_family: Apache
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Permutect's variant proposals: GATK Mutect2's calling, ported to Rust, with positional assembly"
+  description: |
+    The Rust command-line tools of Permutect: propose_variants, which proposes the candidate variants that Permutect
+    filters and writes Permutect's training and test datasets; concordance, which scores calls against a truth VCF;
+    and collect_str_slippage_counts, which counts the polymerase slippage that Permutect's slippage model learns from.
+  dev_url: https://github.com/broadinstitute/permutect
+  doc_url: https://github.com/broadinstitute/permutect/blob/main/README.md
+
+extra:
+  additional-platforms:
+    - osx-arm64

@@ -1,0 +1,56 @@
+{% set name = "phads" %}
+{% set version = "0.6.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/George-nsn/PhADS/archive/refs/tags/PhADS--V{{ version }}.tar.gz
+  sha256: 0a4874cae16e26cdf17ac9b50ae969ee0cae1ee6e15913e69e46e6eb20b1d3b0
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - phads = phads:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage("phads", max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68
+  run:
+    - python >=3.10
+    - biopython
+    - foldseek
+    - hmmer
+    - huggingface_hub
+    - numpy
+    - onnxruntime
+    - pandas
+    - pyrodigal
+    - pyrodigal-gv
+    - pytorch
+    - sentencepiece
+    - tqdm
+    - transformers >=4.55,<5
+
+test:
+  commands:
+    - phads --help
+    - test -d ${PREFIX}/share/phads/database
+    - test -f ${PREFIX}/share/phads/scripts/predict_residue_pool_gate.py
+
+about:
+  home: https://github.com/George-nsn/PhADS
+  summary: PHADS-style anti-defense protein inference pipeline
+  description: |
+    PHADS provides a command-line anti-defense protein inference pipeline using
+    residue-level ESM2 and ProtT5 embeddings, HMM features, prototype inference,
+    optional Foldseek structure search, and bundled PHADS databases.
+  license: Apache-2.0
+  license_file: LICENSE

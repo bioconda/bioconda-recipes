@@ -1,0 +1,50 @@
+{% set name = "r-barsa" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/workflow4metabolomics/barsa/archive/refs/tags/{{ version }}.tar.gz
+  sha256: 3a2a054115b9a978cdfacc71ae5a80910104cec53398a62c61c62905089e74fc
+
+build:
+  number: 0
+  noarch: generic
+  script: $R CMD INSTALL --build . ${R_ARGS}
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - r-base >=3.5
+    - r-ggplot2
+    - r-stringr
+    - r-viridislite
+  run:
+    - r-base >=3.5
+    - r-ggplot2
+    - r-stringr
+    - r-viridislite
+
+test:
+  commands:
+    - $R -e "library('barsa')"
+
+about:
+  home: https://github.com/workflow4metabolomics/barsa
+  dev_url: https://github.com/workflow4metabolomics/barsa
+  license: GPL-3.0-or-later
+  license_file:
+    - LICENSE.md
+  license_family: GPL
+  summary: Annotation of 2D NMR peak lists acquired from COSY, HMBC, HSQC, JRES, and TOCSY NMR pulse sequences.
+
+extra:
+  recipe-maintainers:
+    - hechth
+    - mtremblay

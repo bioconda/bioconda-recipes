@@ -1,5 +1,5 @@
 {% set name = "disassembler" %}
-{% set version = "0.1.1" %}
+{% set version = "0.2.0" %}
 
 package:
   name: {{ name }}
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://github.com/nekrut/disassembler/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 8be464163a939c1a01e9d0399e72af63c0b583397945596b6d6b1c332d61c3a0
+  sha256: 6c41c99e07a23b5de0a01625976cbc2c5ff151e97ba196c71e2b9e5445f8a375
 
 build:
-  number: 1
+  number: 0
   noarch: python
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
   entry_points:
@@ -26,35 +26,40 @@ requirements:
   run:
     - python >=3.11
     - biopython
-    - requests
-    - logan-walker >=0.1.1,<0.2
-    - kmer-diversity-sieve >=0.1.0,<0.2
-    - mafft >=7.526
-    - fasttree
+    - logan-walker >=0.2.0,<0.3
+    - kmer-diversity-sieve >=0.3.0,<0.4
 
 test:
   source_files:
-    - tests/fixture_query.fasta
     - tests/fixture_reconstructed.fasta
+    - tests/fixtures/merge/walk_shard_1.fasta
+    - tests/fixtures/merge/walk_shard_2.fasta
+    - tests/fixtures/merge/walk_whole.fasta
   imports:
     - disassembler
     - disassembler.cli
   commands:
     - disassembler --version | grep -q "disassembler {{ version }}"
     - disassembler --help
-    - disassembler walker --version | grep -q "logan-walker"
-    - l1_pipeline_serial 2>&1 | grep -q -- "--input required"
+    - disassembler stratify --help
+    - disassembler walk --help
+    - disassembler tile --help
+    - disassembler merge --help
+    - disassembler sieve --help
+    - disassembler walk --version | grep -q "logan-walker"
+    - l1_pipeline_serial --version | grep -q "kmer-diversity-sieve"
 
 about:
   home: https://github.com/nekrut/disassembler
   summary: Reconstruct coding haplotypes of a target gene from planetary sequence indexes (Logan, kmindex, LexicMap).
   description: |
-    Reconstructs in-frame coding haplotypes across many SRA runs from the Logan assemblies.
-    The kmindex route harvests candidate accessions from a kmindex query, stratifies them by
-    score and walks each accession's unitig graph with logan-walker. The LexicMap route tiles
-    LexicMap hits against Logan contigs into a codon-checked cohort. Both routes can thin
-    near-duplicates with kmer-diversity-sieve and end in a reference-guided codon alignment
-    (MAFFT) and a FastTree phylogeny.
+    Reconstructs the coding haplotypes of a gene across thousands of SRA runs from the Logan
+    assemblies, and writes them as one alignment on the reference's coordinates with each
+    run's frame and stop codons checked. Five tools: stratify chooses a cohort from a kmindex
+    or LexicMap result; walk reconstructs each run's gene from its Logan unitig graph with
+    logan-walker; tile assembles LexicMap hits into the same kind of alignment; merge combines
+    the alignments of a cohort run in pieces; sieve thins near-duplicates with
+    kmer-diversity-sieve. The alignment is ready for any tree builder.
   license: MIT
   license_family: MIT
   license_file:

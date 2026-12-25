@@ -1,0 +1,68 @@
+# Replace imgaug augmentations with equivalent NumPy ops and drop the imgaug
+# dependency, so bidcell works with NumPy 2 (imgaug 0.4.0 uses np.sctypes,
+# removed in NumPy 2.0, and is unmaintained). Also drop the
+# np.VisibleDeprecationWarning filterwarnings call, which references an
+# attribute removed in NumPy 2.0, and remove imgaug from pyproject.toml so
+# the wheel metadata stays consistent with the conda run requirements
+# (pip check validates wheel Requires-Dist).
+#
+# Flipud(1.0) reverses each image along the height axis: np.flip(batch, 1).
+# Rot90(k, keep_size=True) rotates each image clockwise by 90*k degrees,
+# implemented in imgaug as np.rot90(img, k, axes=(1, 0)): on the (1, H, W, C)
+# batch this is np.rot90(batch, k, axes=(2, 1)). Equivalence verified for all
+# 8 flip/rotation combinations against imgaug 0.4.0.
+
+--- a/bidcell/model/dataio/dataset_input.py
++++ b/bidcell/model/dataio/dataset_input.py
+@@ -3,11 +3,9 @@
+ import random
+ import re
+ import sys
+-import warnings
+ 
+ import cv2
+ import h5py
+-import imgaug.augmenters as iaa
+ import natsort
+ import numpy as np
+ import pandas as pd
+@@ -16,7 +14,6 @@
+ import torch.utils.data as data
+ from scipy.ndimage import rotate
+ 
+-warnings.filterwarnings("ignore", category=np.VisibleDeprecationWarning)
+ 
+ 
+ class DataProcessing(data.Dataset):
+@@ -174,17 +171,17 @@
+         if random_flip == 0:
+             batch_flip = batch_raw * 1
+         else:
+-            batch_flip = iaa.Flipud(1.0)(images=batch_raw)
++            batch_flip = np.flip(batch_raw, axis=1)
+ 
+         # Rotations
+         if random_rotate == 0:
+             batch_rotate = batch_flip * 1
+         elif random_rotate == 1:
+-            batch_rotate = iaa.Rot90(1, keep_size=True)(images=batch_flip)
++            batch_rotate = np.rot90(batch_flip, k=1, axes=(2, 1))
+         elif random_rotate == 2:
+-            batch_rotate = iaa.Rot90(2, keep_size=True)(images=batch_flip)
++            batch_rotate = np.rot90(batch_flip, k=2, axes=(2, 1))
+         else:
+-            batch_rotate = iaa.Rot90(3, keep_size=True)(images=batch_flip)
++            batch_rotate = np.rot90(batch_flip, k=3, axes=(2, 1))
+ 
+         images_aug_array = np.array(batch_rotate)
+ 
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -32,7 +32,6 @@
+     "pandas>=2.1.0",
+     "numpy>=1.24.4",
+     "tifffile>=2023.8.30",
+-    "imgaug>=0.4.0",
+     "h5py>=3.9.0",
+     "scipy>=1.11.2",
+     "matplotlib>=3.7.2",

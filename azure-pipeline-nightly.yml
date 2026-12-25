@@ -18,45 +18,8 @@ variables:
   TTY_INTERACTIVE: 0
 
 jobs:
-  - job: "build_and_push_linux"
-    pool:
-      vmImage: "ubuntu-latest"
-    strategy:
-      maxParallel: 8
-    timeoutInMinutes: 360
-
-    steps:
-      - script: |
-          git checkout master
-
-      - bash: bash scripts/setup-bioconda-utils.sh
-        displayName: Set up pinned bioconda-utils
-
-      - bash: |
-          set -e
-          source scripts/activate-bioconda-utils.sh
-          conda build --token $ANACONDA_TOKEN --user bioconda --quiet recipes/bioconda-repodata-patches
-        env:
-          ANACONDA_TOKEN: $(ANACONDA_TOKEN)
-        displayName: Rebuild and push the bioconda-repodata-patches package
-
-      - bash: |
-          set -e
-          source scripts/activate-bioconda-utils.sh
-
-          export OSTYPE="linux-gnu"
-          export CI="true"
-
-          # build and push all leftover packages
-          bioconda-utils build recipes config.yml \
-              --docker --container-build --anaconda-upload --container-upload-target biocontainers \
-              --lint --exclude bioconda-repodata-patches
-        env:
-          QUAY_OAUTH_TOKEN: $(QUAY_OAUTH_TOKEN)
-          ANACONDA_TOKEN: $(ANACONDA_TOKEN)
-          INVOLUCRO_AUTH: $(INVOLUCRO_AUTH)
-        displayName: Build and push leftover packages
-
+  # Linux nightly builds run as one multi-architecture GitHub Actions matrix,
+  # followed by one serialized manifest publication job.
   - job: "build_and_push_osx"
     pool:
       vmImage: "macOS-latest"

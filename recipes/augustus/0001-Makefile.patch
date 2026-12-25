@@ -1,0 +1,70 @@
+diff --git a/Makefile b/Makefile
+index c64aa38f..c60f8b04 100644
+--- a/Makefile
++++ b/Makefile
+@@ -51,9 +51,9 @@ clean:
+ 	fi
+ 
+ # DESTDIR is usually the empty string but can be set for staging
+-prefix ?= /usr/local
++prefix ?= $(PREFIX)
+ bindir = $(DESTDIR)$(prefix)/bin
+-INSTALLDIR = /opt/augustus-$(AUGVERSION)
++INSTALLDIR = $(prefix)/share/augustus-$(AUGVERSION)
+ 
+ install:
+ 	@echo Installing augustus executables into $(bindir)
+diff --git a/auxprogs/homGeneMapping/src/Makefile b/auxprogs/homGeneMapping/src/Makefile
+index c81dabd7..eb11f001 100644
+--- a/auxprogs/homGeneMapping/src/Makefile
++++ b/auxprogs/homGeneMapping/src/Makefile
+@@ -9,7 +9,7 @@ CXX ?= g++
+ #        - The order of object files in $(OBJS) IS IMPORTANT (see lldouble.hh)
+ CXXFLAGS := -Wall -Wno-sign-compare -ansi -pedantic -std=c++0x -pthread -O2 ${CXXFLAGS}
+ 
+-INCLS	+= -I../include
++INCLS	+= -I../include -I${PREFIX}/include
+ OBJS	= gene.o genome.o
+ 
+ # set SQLITE = false in common.mk to disable the usage of the SQLite library, option --dbaccess will not be available
+@@ -28,10 +28,10 @@ ifeq (,$(findstring $(BOOST),0 false False FALSE)) # if BOOST is not defined or
+ endif
+ 
+ ifneq (,$(findstring $(SQLITE),1 true True TRUE)) # if SQLITE is defined and contains 1, true, True or TRUE
+-	CPPFLAGS += -DM_SQLITE
++	CPPFLAGS += -DM_SQLITE -ldl
+ 	INCLS    += $(INCLUDE_PATH_SQLITE)
+ 	LDFLAGS  += $(LIBRARY_PATH_SQLITE)
+-	LDLIBS  += -lsqlite3 # add the sqlite library path here, if sqlite is not install system-wide
++	LDLIBS  += -lsqlite3 -L${PREFIX}/lib # add the sqlite library path here, if sqlite is not install system-wide
+ 	OBJS    += sqliteDB.o
+ endif
+ 
+diff --git a/auxprogs/utrrnaseq/Makefile b/auxprogs/utrrnaseq/Makefile
+index be5fd5db..63fa1033 100644
+--- a/auxprogs/utrrnaseq/Makefile
++++ b/auxprogs/utrrnaseq/Makefile
+@@ -3,7 +3,7 @@
+ include ../../common.mk
+ 
+ CXX ?= g++
+-CXXFLAGS := -Wall -O2 -pedantic -fmessage-length=0 -std=c++11 ${CXXFLAGS}
++CXXFLAGS := -Wall -O3 -pedantic -fmessage-length=0 -std=c++14 ${CXXFLAGS}
+ INCLS   += $(INCLUDE_PATH_BOOST) # set boost include path in INCLUDE_PATH_BOOST, if boost is not installed system-wide
+ LDFLAGS += $(LIBRARY_PATH_BOOST) # set boost library path in LIBRARY_PATH_BOOST, if boost is not installed system-wide
+ 
+@@ -29,6 +29,7 @@ utrrnaseq: $(OBJS)
+ 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
+ 	@echo 'Finished building target: $@'
+ 	@echo ' '
++	cp -f utrrnaseq ../../bin/utrrnaseq
+ 
+ $(OBJS): $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+ 	@echo 'Building file: $<'
+@@ -55,5 +56,6 @@ clean_test:
+ clean: clean_test
+ 	rm -rf $(OBJS) $(DEPS) $(OBJ_DIR) utrrnaseq
+ 	@echo ' '
++	rm ../../bin/utrrnaseq
+ 
+ -include $(DEPS)
