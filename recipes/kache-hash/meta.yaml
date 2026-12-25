@@ -1,5 +1,5 @@
 {% set name = "kache-hash" %}
-{% set version = "0.8.2" %}
+{% set version = "0.9.0" %}
 
 package:
   name: {{ name }}
@@ -7,12 +7,12 @@ package:
 
 source:
   url: https://github.com/jamshed/kache-hash/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: c9fc2a07d60e5e34234ed00e05cce2fb78fe5c784775fb8232b4b20f843926a7
+  sha256: 4b7ca7a1d3edfa581f2375771e0c7a9ffea0fed5ba2ee77c01bd0d19a97dcfb7
 
 build:
   number: 0
   # A 0.x release may change the interfaces, and the shared libraries' soname
-  # is major.minor (libkache_capi.so.0.8), so pin to x.x.
+  # is major.minor (libkache_capi.so.0.9), so pin to x.x.
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
@@ -64,12 +64,16 @@ about:
     kache-hash provides concurrent sets of k-mers and maps from k-mers to
     values: a header-only C++20 library, and static and shared libraries for
     its C interface and for k-mer counting, with a CMake package and
-    pkg-config files. It needs an x86-64 CPU with AVX2; the compiled libraries
-    run their AVX-512 build on CPUs with AVX-512.
+    pkg-config files. On x86-64, it needs a CPU with AVX2, and the compiled
+    libraries run their AVX-512 build on CPUs with AVX-512; on AArch64, it
+    uses NEON.
   dev_url: "https://github.com/jamshed/kache-hash"
   doc_url: "https://jamshed.github.io/kache-hash/"
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - jamshed
   identifiers:
