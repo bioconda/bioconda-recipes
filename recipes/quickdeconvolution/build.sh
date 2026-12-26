@@ -1,8 +1,11 @@
-mkdir -p $PREFIX/bin
+#!/bin/bash
+set -ex
 
-mkdir build
-cd build/
-cmake ..
-make
+cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="${PREFIX}" \
+    -DCMAKE_INSTALL_PREFIX="${PREFIX}"
+cmake --build build --parallel ${CPU_COUNT}
 
-cp -r ./QuickDeconvolution $PREFIX/bin
+mkdir -p "${PREFIX}/bin"
+cp QuickDeconvolution "${PREFIX}/bin/"
