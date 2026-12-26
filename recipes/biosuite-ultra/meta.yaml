@@ -1,0 +1,61 @@
+{% set name = "biosuite-ultra" %}
+{% set version = "7.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/a3/c1/bfa12014b5d1463ce890277a59ba7d3b5133e933c6e70e12f04b7d30de37/biosuite_ultra-{{ version }}.tar.gz
+  sha256: 45f86306a662d629bed4a374a16811c05a6f2d0e28686ab016e3c0699ca3c6e8
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - biosuite = biosuite.cli.menu:main_cli
+    - biosuite-gui = biosuite.cli.menu:main_cli_gui
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage('biosuite-ultra', max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68.0
+    - wheel
+  run:
+    - python >=3.10
+    - numpy >=1.24,<3
+    - pandas >=2.0,<3
+    - matplotlib-base >=3.9,<4
+    - seaborn >=0.12,<1
+    - scipy >=1.10,<2
+    - scikit-learn >=1.3,<2
+    - tqdm >=4.65,<5
+    - biopython >=1.81,<2
+    - networkx >=3.0,<4
+    - plotly >=5.0,<8
+
+test:
+  imports:
+    - biosuite
+    - biosuite.cli.menu
+  commands:
+    - biosuite --version
+    - biosuite --help
+    - biosuite gc ATCGATCG
+
+about:
+  home: https://github.com/sahandtkod-byte/BioSuite-Ultra
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Pure-Python bioinformatics platform with 47 analysis modules, a CLI, GUI, REST API and an MCP agent gateway"
+  dev_url: https://github.com/sahandtkod-byte/BioSuite-Ultra
+  doc_url: https://sahandtkod-byte.github.io/BioSuite-Ultra/
+
+extra:
+  recipe-maintainers:
+    - sahandtkod-byte
