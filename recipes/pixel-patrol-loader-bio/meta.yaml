@@ -1,0 +1,71 @@
+{% set name = "pixel-patrol-loader-bio" %}
+{% set version = "1.0.3" %}
+{% set python_min = "3.12" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/pixel_patrol_loader_bio-{{ version }}.tar.gz
+  sha256: f32b134964de5292b98f7fef38464a951bc86a25e39a7c2a534e083b85eb5d75
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - hatchling <1.27
+  run:
+    - python >={{ python_min }}
+    - pixel-patrol-base >=1.0.3,<1.1
+    - bioio ==3.5.1
+    - bioio-tifffile ==1.3.0
+    - bioio-ome-tiff ==1.4.0
+    - bioio-ome-zarr ==4.1.2
+    - bioio-imageio ==1.3.0
+    - bioio-lif ==1.4.2
+    - bioio-nd2 ==3.0.0
+    - bioio-czi ==3.0.0
+    - zarr ==3.1.6
+    - h5py ==3.16.0
+    - tifffile ==2025.9.9
+
+test:
+  imports:
+    - pixel_patrol_loader_bio
+    - pixel_patrol_loader_bio.plugin_registry
+    - pixel_patrol_loader_bio.plugins.loaders.bioio_loader
+    - pixel_patrol_loader_bio.plugins.loaders.h5_loader
+    - pixel_patrol_loader_bio.plugins.loaders.tifffile_loader
+    - pixel_patrol_loader_bio.plugins.loaders.zarr_loader
+  requires:
+    - python {{ python_min }}
+    - pip
+  commands:
+    - pip check
+    - python -c "from importlib.metadata import entry_points; assert any(ep.dist.name.replace('_','-') == 'pixel-patrol-loader-bio' for ep in entry_points(group='pixel_patrol.loader_plugins'))"
+
+about:
+  home: https://ida-mdc.github.io/pixel-patrol/
+  dev_url: https://github.com/ida-mdc/pixel-patrol
+  doc_url: https://ida-mdc.github.io/pixel-patrol/
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: PixelPatrol add-on package for loading images with bioio, zarr and HDF5
+  description: |
+    Loader plugins for PixelPatrol that read bioimage formats (CZI, ND2, LIF,
+    OME-TIFF, OME-Zarr, TIFF, common raster formats) via bioio, as well as
+    Zarr and HDF5 containers. Registers itself through the
+    pixel_patrol.loader_plugins entry point of pixel-patrol-base.
+
+extra:
+  recipe-maintainers:
+    - rmassei
