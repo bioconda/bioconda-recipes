@@ -1,32 +1,11 @@
 --- a/MitoSAlt.pl
 +++ b/MitoSAlt.pl
-@@ -188,6 +188,13 @@
- my $bg2bw = $User_Preferences->{bg2bw};
- 
+@@ -199,6 +199,8 @@
  #DATABASES
-+#CONDA: RELATIVE DATABASE PATHS ARE RESOLVED AGAINST $MITOSALT_DATA WHEN IT IS SET
-+if(defined $ENV{MITOSALT_DATA}){
-+  for my $key (qw(hsindex faindex lastindex mtfaindex gsize MT_fasta)){
-+    my $path = $User_Preferences->{$key};
-+    $User_Preferences->{$key} = "$ENV{MITOSALT_DATA}/$path" if defined $path && $path ne "" && $path !~ m{^/};
-+  }
-+}
- my $hsindex = $User_Preferences->{hsindex};
- my $faindex = $User_Preferences->{faindex};
- my $lastindex = $User_Preferences->{lastindex};
---- a/MitoSAlt_SE.pl
-+++ b/MitoSAlt_SE.pl
-@@ -185,6 +185,13 @@
- my $bg2bw = $User_Preferences->{bg2bw};
- 
- #DATABASES
-+#CONDA: RELATIVE DATABASE PATHS ARE RESOLVED AGAINST $MITOSALT_DATA WHEN IT IS SET
-+if(defined $ENV{MITOSALT_DATA}){
-+  for my $key (qw(hsindex faindex lastindex mtfaindex gsize MT_fasta)){
-+    my $path = $User_Preferences->{$key};
-+    $User_Preferences->{$key} = "$ENV{MITOSALT_DATA}/$path" if defined $path && $path ne "" && $path !~ m{^/};
-+  }
-+}
- my $hsindex = $User_Preferences->{hsindex};
- my $faindex = $User_Preferences->{faindex};
- my $lastindex = $User_Preferences->{lastindex};
+ #OPTIONAL dbdir: RELATIVE DATABASE PATHS ARE READ FROM IT, OTHERWISE FROM THE WORKING DIRECTORY
+ my $dbdir = defined $User_Preferences->{dbdir} ? $User_Preferences->{dbdir} : q{};
++#CONDA: WITHOUT dbdir IN THE CONFIGURATION, $MITOSALT_DATA IS USED
++$dbdir = $ENV{MITOSALT_DATA} if $dbdir eq q{} && defined $ENV{MITOSALT_DATA};
+ if($dbdir ne q{}){
+   abort(1,"Key 'dbdir' in $config_file is not a directory: '$dbdir'") unless -d $dbdir;
+   print "Database directory: $dbdir\n";

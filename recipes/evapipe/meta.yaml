@@ -1,0 +1,44 @@
+{% set name = "evapipe" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/Lantianqianmu/Evapipe/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: ffabb588cf910a1ada1c1e65c50c791aa41d3260304d1297f3a282c759677ad1
+
+build:
+  number: 0
+  skip: true  # [not linux64]
+  script: bash recipe/build.sh
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+  host:
+    - zlib
+  run:
+    - python >=3.11
+
+test:
+  commands:
+    - test "$(evapipe --version)" = "evapipe {{ version }}"
+    - evapipe index --help
+    - evapipe genotype --help
+    - python -c "import ctypes, pathlib, sys; d = pathlib.Path(sys.prefix) / 'share/evapipe/bin'; ctypes.CDLL(str(d / 'evapipe-joint.so')); sys.path.insert(0, str(d)); import joint_fit, annotations, four_field"
+    - python -c "import pathlib, subprocess, sys; p = subprocess.run([str(pathlib.Path(sys.prefix) / 'share/evapipe/bin/evapipe-kmers')], capture_output=True); assert b'expected dense' in p.stderr"
+
+about:
+  home: https://github.com/Lantianqianmu/Evapipe
+  license: MIT
+  license_file: LICENSE
+  summary: HLA genotyping from fragmented genomic DNA amplicons or spliced cDNA
+
+extra:
+  recipe-maintainers:
+    - Lantianqianmu

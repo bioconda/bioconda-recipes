@@ -10,7 +10,7 @@ source:
   sha256: {{ sha256 }}
 
 build:
-  number: 0
+  number: 1
   run_exports:
     - {{ pin_subpackage('ncbi-stxtyper', max_pin="x") }}
 
@@ -18,29 +18,33 @@ requirements:
   build:
     - make
     - {{ compiler('cxx') }}
-  host:
+    - {{ stdlib('c') }}
     - coreutils
   run:
     - blast >=2.9
 
 test:
   commands:
-    - echo "PREFIX=$PREFIX   CONDA_PREFIX=$CONDA_PREFIX  SRC_DIR=$SRC_DIR" # for debugging
     - stxtyper --help
-    - fasta_check -help
-    - fasta_extract -help
+    - 'test "$(stxtyper -v)" = "{{ version }}"'
+    - 'test "$(${PREFIX}/bin/stx/stxtyper -v)" = "{{ version }}"'
+    - ${PREFIX}/bin/stx/fasta_check -help
+    - ${PREFIX}/bin/stx/fasta_extract -help
+    - 'printf ">test\nATGCGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\n" > test.fa && stxtyper -n test.fa'
 
 about:
   home: https://github.com/ncbi/stxtyper
-  license: Public Domain
+  license: "Public Domain"
   license_file: LICENSE
-  summary: StxTyper identifies and types Stx operons from assembled genomic sequence.
+  summary: "StxTyper identifies and types Stx operons from assembled genomic sequence."
   description: |
-      This software and the included database use a standardized algorithm to accurately type both known and unknown Shiga toxin operons from assembled genomic sequence
+      This software and the included database use a standardized algorithm to accurately type both known and unknown Shiga toxin operons from assembled genomic sequence.
   doc_url: https://github.com/ncbi/stxtyper
+  dev_url: https://github.com/ncbi/stxtyper
 
 extra:
   additional-platforms:
     - linux-aarch64
+    - osx-arm64
   recipe-maintainers:
     - evolarjun

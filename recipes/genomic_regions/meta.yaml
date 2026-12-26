@@ -1,24 +1,30 @@
 {% set name = "genomic_regions" %}
-{% set version = "0.0.10" %}
+{% set version = "0.1.0" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
-  sha256: e5cbef7230be2f11a8dd84633939f35c7a5e6bfc1e839403adf986e66308e843
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: e0b1fddfd7bbf6d338a6557e52d31995102c6381f6bf54ebc83d4c21ee93ef1b
 
 build:
   number: 0
   noarch: python
-  script: "{{ PYTHON }} -m pip install . --no-deps --ignore-installed --no-cache-dir -vv"
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - convert-regions = genomic_regions.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
+    - python >=3.9
     - pip
-    - python >=3.6
+    - setuptools >=77
   run:
+    - python >=3.9
     - future
     - intervaltree
     - numpy
@@ -26,18 +32,19 @@ requirements:
     - pybedtools >=0.8.0
     - pybigwig
     - pysam
-    - python >=3.6
 
 test:
   imports:
     - genomic_regions
 
 about:
-  home: https://github.com/vaquerizaslab/genomic_regions
+  home: "https://github.com/vaquerizaslab/genomic_regions"
   license: MIT
-  summary: "Consistently handle genomic regions"
-  doc_url: https://vaquerizaslab.github.io/genomic_regions
-  dev_url: https://github.com/vaquerizaslab/genomic_regions
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Consistently handle genomic regions."
+  doc_url: "https://vaquerizaslab.github.io/genomic_regions"
+  dev_url: "https://github.com/vaquerizaslab/genomic_regions"
 
 extra:
   recipe-maintainers:

@@ -2,29 +2,23 @@
 
 set -xe
 
+export LDFLAGS="${LDFLAGS} -L${PREFIX}/lib"
+
 # fix error because of gnu++17 features. Suggested by https://conda-forge.org/docs/maintainer/knowledge_base.html#newer-c-features-with-old-sdk
-# CXXFLAGS="${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY"
+CXXFLAGS="${CXXFLAGS} -O3 -D_LIBCPP_DISABLE_AVAILABILITY"
+export CPPFLAGS="${CPPFLAGS} -I${PREFIX}/include"
 
-echo
-echo "Starting build.sh"
-echo
-echo "SRC_DIR=$SRC_DIR"
-echo "pwd -P"
-pwd -P
-echo "ls -l"
-ls -l
+case $(uname -m) in
+    aarch64 | arm64)
+        CXXFLAGS="${CXXFLAGS} -fsigned-char"
+        ;;
+    *)
+        ;;
+esac
 
-ARCH=$(uname -m)
-if [[ "${ARCH}" == "aarch64" ]]; then
-    CXXFLAGS="${CXXFLAGS} -fsigned-char"
-fi
+make -j"${CPU_COUNT}" CXX="$CXX $LDFLAGS" CPPFLAGS="$CXXFLAGS -I${PREFIX}/include" PREFIX="$PREFIX"
 
-# note that for version 3.7 the make command should be:
-make -j"${CPU_COUNT}" CXX="$CXX $LDFLAGS" CPPFLAGS="$CXXFLAGS" PREFIX="$PREFIX" 
-
-#echo "make CXX=\"$CXX $LDFLAGS\" CPPFLAGS=\"$CXXFLAGS\" PREFIX=\"$PREFIX\" DEFAULT_DB_DIR=\"$PREFIX/share/amrfinderplus/data\""
-
-#make CXX="$CXX $LDFLAGS" CPPFLAGS="$CXXFLAGS" PREFIX=$PREFIX DEFAULT_DB_DIR="$PREFIX/share/amrfinderplus/data"
-make install bindir=$PREFIX/bin
-
-echo "build.sh done"
+# Install into $PREFIX/bin/stx so amrfinder finds $PREFIX/bin/stx/stxtyper
+# and helper binaries (fasta_check, fasta_extract) do not clash with ncbi-amrfinderplus.
+make install bindir="${PREFIX}/bin/stx"
+ln -s stx/stxtyper "${PREFIX}/bin/stxtyper"
