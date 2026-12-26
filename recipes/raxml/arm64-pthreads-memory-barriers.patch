@@ -1,0 +1,33 @@
+--- a/axml.c
++++ b/axml.c
+@@ -10120,6 +10120,7 @@
+     sum;
+ 
+   jobCycle = !jobCycle;
++  __sync_synchronize();
+   threadJob = (jobType << 16) + jobCycle;
+ 
+   execFunction(tr, tr, 0, n);
+@@ -10132,6 +10133,8 @@
+     }
+   while(sum < n);  
+ 
++  __sync_synchronize();
++
+   for(i = 1; i < n; i++)
+     barrierBuffer[i] = 0;
+ }
+@@ -10178,11 +10181,13 @@
+   while(1)
+     {
+       while (myCycle == threadJob);
++      __sync_synchronize();
+       myCycle = threadJob;
+ 
+       execFunction(tr, localTree, tid, n);
+ 
+    
++      __sync_synchronize();
+       barrierBuffer[tid] = 1;     
+     }
+ 
