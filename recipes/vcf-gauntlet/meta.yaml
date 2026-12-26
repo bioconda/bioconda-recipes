@@ -1,0 +1,59 @@
+{% set name = "vcf-gauntlet" %}
+{% set version = "0.3.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/v/vcf-gauntlet/vcf_gauntlet-{{ version }}.tar.gz
+  sha256: d232e4a1d8d34af605e911ad416ee62f8d649170265b8423f34fa9dc72726106
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - vcf-gauntlet = vcf_gauntlet.cli:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - hatchling >=1.26
+    - hatch-fancy-pypi-readme >=25.1
+  run:
+    - python >=3.11
+
+test:
+  imports:
+    - vcf_gauntlet
+  commands:
+    - vcf-gauntlet --version
+    - vcf-gauntlet --help
+    - vcf-gauntlet explain tbx_index_build failed
+
+about:
+  home: https://mrimis.github.io/vcf-gauntlet/
+  summary: Test corpus of small VCF files with known defects, with a checker and a fixer for your own VCF files.
+  description: |
+    vcf-gauntlet is a corpus of small synthetic VCF files. Each file changes one
+    condition of a clean base file, and a catalogue defines every change. A results
+    table records how real tools react to each file. A checker looks for the same
+    defects in your own VCF file, and a fixer repairs the ones that it can repair
+    without changing a position, an allele or a genotype.
+  license: MIT AND CC-BY-4.0
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - LICENSE-DATA
+  dev_url: https://github.com/mrimis/vcf-gauntlet
+  doc_url: https://mrimis.github.io/vcf-gauntlet/use.html
+
+extra:
+  recipe-maintainers:
+    - mrimis
+  identifiers:
+    - doi:10.5281/zenodo.25027971
