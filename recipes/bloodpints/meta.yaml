@@ -1,0 +1,60 @@
+{% set name = "bloodpints" %}
+{% set version = "0.1.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # The release asset scripts/package-source.sh builds: the source plus per-platform LLVM IR.
+  url: https://github.com/edmundmiller/{{ name }}/releases/download/v{{ version }}/{{ name }}-{{ version }}-conda-src.tar.gz
+  sha256: c857c5fb4cae0c7bf6bf1ed1b6bf81bf3d34b3f6afcc0d73a37e747c5aa6a225
+  folder: src
+
+build:
+  number: 0
+  skip: true  # [osx and x86_64]
+  # The binary links only system libraries. Rewriting its rpath would invalidate
+  # the arm64 code signature and get it killed on launch.
+  binary_relocation: false  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - lld  # [linux]
+  run_constrained:
+    # Both provide bin/pints_caller.
+    - pypints <0.0a0
+
+test:
+  commands:
+    - test "$(bloodpints --version)" = "{{ version }}"
+    - test "$(bloodpints --upstream-version)" = "1.1.13"
+    - test "$(pints_caller --version)" = "1.1.13"
+    - test -L "$PREFIX/bin/pints_caller"
+
+about:
+  home: https://github.com/edmundmiller/bloodpints
+  dev_url: https://github.com/edmundmiller/bloodpints
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file:
+    - src/LICENSE
+    - src/THIRD-PARTY-NOTICES.md
+  summary: Native drop-in replacement for PINTS's pints_caller, a peak caller for nascent transcript data.
+  description: |
+    bloodpints reproduces the peak calls of pypints 1.1.13 `pints_caller` on
+    BAM input, byte for byte on its test cases, without Python. It installs
+    `bloodpints` and a `pints_caller` symlink.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1038/s41587-022-01211-7
+  recipe-maintainers:
+    - edmundmiller
