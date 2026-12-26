@@ -1,0 +1,63 @@
+{% set name = "biopack" %}
+{% set version = "6.0.0" %}
+{% set cli_sha = "3db28f7a4aba928dcaa93e7c5cca3f5b2c037ad65cb8ab41e72ea078136509ce" %}
+{% set reader_sha = "1decc94d5b24a385a8651245c867a3b8a9b0ad0cfb6f8c65030b53eb55b8a72f" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/welyt/biopack/releases/download/v{{ version }}/biopack
+    sha256: {{ cli_sha }}
+  - url: https://github.com/welyt/biopack/releases/download/v{{ version }}/biounpack
+    sha256: {{ reader_sha }}
+  - url: https://raw.githubusercontent.com/welyt/biopack/v{{ version }}/LICENSE
+    sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+  - url: https://raw.githubusercontent.com/welyt/biopack/v{{ version }}/docs/THIRD-PARTY.txt
+    sha256: b1e4caef0de3a4d092b3fa452f4ce94321a06e7f330172d8f5dcd5c645454c62
+
+build:
+  number: 0
+  # Rewriting the static PIE executables breaks startup.
+  binary_relocation: false
+  detect_binary_files_with_prefix: false
+  skip: true  # [not linux64]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+test:
+  commands:
+    - echo "{{ cli_sha }}  $PREFIX/bin/biopack" | sha256sum -c -
+    - echo "{{ reader_sha }}  $PREFIX/bin/biounpack" | sha256sum -c -
+    - biopack --version | grep -Fx "biopack {{ version }}"
+    - biounpack --version | grep -F "{{ version }}"
+    - biopack pack --help
+    - biopack verify --help
+    - biopack unpack --help
+    - biopack activate --help
+    - biopack --view-license > /dev/null
+    - printf 'BioPack round trip\n' > input.txt
+    - biopack pack input.txt -t 8 --verify -o sample.bp
+    - biounpack sample.bp -t 8 -o restored
+    - cmp input.txt restored/payload.raw
+    # Clean up the private output directory as its owner inside the test container.
+    - rm restored/payload.raw && rmdir restored
+
+about:
+  home: https://github.com/welyt/biopack
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - THIRD-PARTY.txt
+  summary: Lossless FASTQ compression and BAM archiving for NGS storage on Linux
+  doc_url: https://welyt.github.io/biopack/index-en.html
+  dev_url: https://github.com/welyt/biopack
+
+extra:
+  recipe-maintainers:
+    - welyt
+  # Both upstream binaries are prebuilt for Linux x86-64.
+  skip-lints:
+    - should_be_noarch_generic
+    - should_use_compilers
