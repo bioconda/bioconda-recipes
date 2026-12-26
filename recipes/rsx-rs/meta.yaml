@@ -1,0 +1,53 @@
+{% set name = "rsx-rs" %}
+{% set version = "0.3.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/rgbiotools/rsx-rs/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 93d176b6edf1c85cd6973d5455b4705187122975caf2cd436c9abc25a9c16a32
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install -v --locked --no-track --root "${PREFIX}" --path rsx-cli
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    - make
+  host:
+    - zlib
+
+test:
+  commands:
+    - rsx --version
+    - rsx process --help
+
+about:
+  home: https://rsx.rgoswami.me
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "RADSex-compatible sex-determination analysis of RAD-seq reads"
+  dev_url: https://github.com/rgbiotools/rsx-rs
+  doc_url: https://rsx.rgoswami.me
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1186/s12859-026-06628-4
+  recipe-maintainers:
+    - HaoZeke
