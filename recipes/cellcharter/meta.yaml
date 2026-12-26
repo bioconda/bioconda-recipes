@@ -1,0 +1,56 @@
+{% set name = "cellcharter" %}
+{% set version = "0.3.9" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/c/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 3f7f06aa9ae9027ab22dd2842cc9c0448098d06ea13c6104e6965f77f1cdc2fd
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage("cellcharter", max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.12
+    - hatchling
+    - pip
+  run:
+    - python >=3.12
+    - anndata
+    - rasterio
+    - scikit-learn
+    - scipy >=1.18
+    - session-info2
+    - sknw
+    - spatialdata
+    - spatialdata-plot
+    - squidpy >=1.6.3
+    - torchgmm >=0.1.5
+
+test:
+  imports:
+    - cellcharter
+  commands:
+    - pip check
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/CSOgroup/cellcharter
+  summary: A Python package for the identification, characterization and comparison of spatial clusters from spatial -omics data.
+  license: BSD-3-Clause
+  license_file: LICENSE
+  repository: https://github.com/CSOgroup/cellcharter
+  documentation: https://cellcharter.readthedocs.io/
+
+extra:
+  recipe-maintainers:
+    - nilchia
