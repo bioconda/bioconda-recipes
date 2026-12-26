@@ -1,0 +1,49 @@
+{% set name = "isomoira" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/mahmudsami/isomoira/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 865cbe9fc3f0fddd829ef22cef5e5e8d78150203b2637bd31d02922d71d268af
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler("c") }}
+    - {{ stdlib("c") }}
+    - {{ compiler("rust") }}
+    - cargo-bundle-licenses
+
+test:
+  files:
+    - test.fa
+  # The run on test.fa is in run_test.sh, because the container test runs only
+  # these commands and has no test files.
+  commands:
+    - isomoira --version
+    - isomoira --help
+
+about:
+  home: https://github.com/mahmudsami/isomoira
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Reference-free reconstruction of isoforms and their transcription start sites from long reads.
+  dev_url: https://github.com/mahmudsami/isomoira
+  doc_url: https://github.com/mahmudsami/isomoira/blob/v{{ version }}/README.md
+
+extra:
+  recipe-maintainers:
+    - mahmudsami
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
