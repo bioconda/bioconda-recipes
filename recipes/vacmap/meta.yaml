@@ -1,0 +1,51 @@
+{% set name = "vacmap" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/micahvista/VACmap/archive/refs/tags/v1.0.0.tar.gz
+  sha256: 099e9b7cde4b1faad85683fb2312c850c0aff5139821299b8b9544d42088600c
+
+build:
+  number: 0
+  noarch: python
+  run_exports:
+    - {{ pin_subpackage('vacmap', max_pin='x.x') }}
+
+requirements:
+  host:
+    - python 3.10.*
+    - pip
+    - setuptools
+    - numpy  # upstream setup.py does 'import numpy' at metadata time
+  run:
+    - python >=3.10,<3.11
+    - vacmap-index 0.0.3
+    - cigar 0.1.3
+    - numba
+    - numpy
+    - pysam
+    - edlib
+    - biopython
+    - pandas
+    - matplotlib-base
+    - psutil
+    - samtools
+    - minimap2 2.29
+
+test:
+  commands:
+    - test -f $PREFIX/bin/vacmap
+
+about:
+  home: https://github.com/micahvista/VACmap
+  license: GPL-3.0-or-later
+  license_file: LICENSE.txt
+  summary: Long-read aligner for complex structural variation discovery (non-linear chaining)
+
+extra:
+  recipe-maintainers:
+    - micahvista
