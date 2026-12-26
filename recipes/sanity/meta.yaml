@@ -1,0 +1,69 @@
+{% set name = "sanity" %}
+# 3.2.0 is the release that first has the GPU fit.
+{% set version = "3.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/nimwegenLab/Sanity/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: dba6156b1734f3ebac4744e31dbd0183088ae141cdc25d873648bd13add3caaa
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  ignore_run_exports:
+    # The CUDA runtime is linked statically
+    - cuda-version               # [linux64]
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - make
+    - cuda-nvcc                  # [linux64]
+    - cuda-cudart-dev            # [linux64]
+    # 12.9 works with Bioconda's gcc 14; CUDA 13 no longer builds for the oldest GPUs
+    - cuda-version 12.9.*        # [linux64]
+  host:
+    - zlib
+    - libgomp                    # [linux]
+    - llvm-openmp                # [osx]
+
+test:
+  source_files:
+    - tests/count_table.tsv
+  # run_test.sh fits tests/count_table.tsv. Bioconda's container test has no source files and runs
+  # only these commands.
+  commands:
+    - 'Sanity --version | grep -F "Sanity version {{ version }}"'
+    - 'Sanity_distance --version | grep -F "{{ version }}"'
+    - 'Sanity_gene_correlation --version | grep -F "{{ version }}"'
+
+about:
+  home: https://github.com/nimwegenLab/Sanity
+  dev_url: https://github.com/nimwegenLab/Sanity
+  doc_url: https://github.com/nimwegenLab/Sanity/blob/v{{ version }}/README.md
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: LICENSE
+  summary: "Sanity: Bayesian normalisation of single-cell RNA-seq counts that corrects for sampling noise"
+  description: |
+    Sanity (SAmpling-Noise-corrected Inference of Transcription ActivitY) infers the log transcription
+    quotients of every gene in every cell from a matrix of UMI counts, with error bars and without tunable
+    parameters. The package has Sanity, Sanity_distance and Sanity_gene_correlation.
+    On Linux x86-64 the MAP, EAP and MLE fits run on NVIDIA GPUs when there are any (only the NVIDIA
+    driver is needed) and on the CPU otherwise. The x86-64 builds need a CPU with AVX2 (x86-64-v3).
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - nstjhp
+    - dhdegroot
+    - mikhail-pachkov
+  identifiers:
+    - doi:10.1038/s41587-021-00875-x
