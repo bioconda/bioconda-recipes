@@ -1,0 +1,58 @@
+{% set name = "cellme" %}
+{% set version = "3.0.0" %}
+{% set python_min = "3.12" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: d992c193f494b725a038b2f98ab513957b9d1749064343efd4a02c4bea4caafe
+
+build:
+  noarch: python
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  entry_points:
+    - cellme = cellme.main:run
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - hatchling
+    - pip
+  run:
+    - python >={{ python_min }}
+    - defopt >=6.4,<8.0
+    - liftover >=1.5
+    - pysam >=0.23
+    - rapidfuzz >=3.14.5
+    - requests >=2.32
+    - rich >=15.0
+    - rich-argparse >=1.8
+    - typeline >=3.3,<4
+
+test:
+  imports:
+    - cellme
+  commands:
+    - pip check
+    - cellme --help
+  requires:
+    - pip
+    - python {{ python_min }}
+
+about:
+  home: https://github.com/clintval/cellme
+  summary: Convert a human cell line identifier into a truth-track VCF of its known mutations.
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/clintval/cellme
+
+extra:
+  recipe-maintainers:
+    - clintval
