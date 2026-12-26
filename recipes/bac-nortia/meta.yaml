@@ -1,0 +1,67 @@
+{% set name = "bac-nortia" %}
+{% set version = "0.2.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/bac_nortia-{{ version }}.tar.gz
+  sha256: e83e8641b18d17fd231b0805a6aa42abae62d42d3bfbe052146207fa1b0d61f3
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  entry_points:
+    - bac-nortia = bac_nortia.__main__:main
+  run_exports:
+    - {{ pin_subpackage('bac-nortia', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - setuptools >=68.0
+    - setuptools-scm >=8.0
+    - pip
+  run:
+    - python >=3.11
+    - numpy >=1.24
+    - scipy >=1.10
+    - pandas >=2.0
+    - scikit-learn >=1.6
+    - xgboost >=2.0
+    - catboost >=1.2
+    - lightgbm >=4.0
+    - pytorch >=2.0
+    - optuna >=3.4
+    - shap >=0.46
+    - numba >=0.59
+    - pysam >=0.22
+    - biopython >=1.80
+    - pyyaml >=6.0
+    - matplotlib-base >=3.7
+    - tqdm >=4.65
+    - tabpfn >=9.0.0
+    - tabicl >=2.2.0
+
+test:
+  imports:
+    - bac_nortia
+  commands:
+    - bac-nortia --help
+    - bac-nortia train --help
+    - bac-nortia predict --help
+
+about:
+  home: https://github.com/microbial-pangenomes-lab/bac-nortia
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "ML for bacterial phenotype prediction from microbial genetic variants"
+  dev_url: https://github.com/microbial-pangenomes-lab/bac-nortia
+
+extra:
+  recipe-maintainers:
+    - mgalardini
+    - mason-2000
