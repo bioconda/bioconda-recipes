@@ -1,0 +1,67 @@
+{% set name = "primerlab" %}
+{% set version = "1.3.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 9b3239f097ca42ccc47bafd95caa357c170a8825f47918c5ea3822ff1f30464b
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - primerlab = primerlab.cli.main:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage('primerlab', max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=61.0
+  run:
+    - python >=3.10
+    - primer3-py >=2.0.0
+    - pyyaml >=6.0
+    - rich >=13.0.0
+    - tqdm >=4.65.0
+    - openpyxl >=3.1.0
+    - matplotlib-base >=3.5.0
+    - biopython >=1.80
+    - viennarna >=2.5.0
+    - jinja2 >=3.1.0
+    - xhtml2pdf >=0.2.11
+    # Command-line tools PrimerLab calls at runtime (off-target search).
+    - blast >=2.14.0
+
+test:
+  imports:
+    - primerlab
+    - primerlab.api
+  commands:
+    - primerlab --version
+    - primerlab --help
+    - blastn -version
+    - RNAfold --version
+
+about:
+  home: https://github.com/CORE-Lab-Research/primerlab
+  license: GPL-2.0-only
+  license_family: GPL2
+  license_file: LICENSE
+  summary: Automated primer and probe design for PCR, qPCR and RAA/RPA assays.
+  description: |
+    PrimerLab designs and checks PCR, qPCR (TaqMan and SYBR) and RAA/RPA
+    primers and probes. It wraps Primer3 in reproducible, YAML-driven
+    workflows with thermodynamic QC, quality-score ranking, BLAST+ off-target
+    checks, in-silico PCR and automatic exo-probe label placement.
+  dev_url: https://github.com/CORE-Lab-Research/primerlab
+  doc_url: https://github.com/CORE-Lab-Research/primerlab#readme
+
+extra:
+  recipe-maintainers:
+    - engkinandatama
