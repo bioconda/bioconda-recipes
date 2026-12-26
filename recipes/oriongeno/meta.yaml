@@ -1,0 +1,64 @@
+{% set name = "oriongeno" %}
+{% set version = "1.1.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/BGIResearch/OrionGeno/archive/b538b79154a068348ed1a8350ddead347c22a72a.tar.gz
+  sha256: 569c6256e73ded50f9de631acae62b1236be1113e89ef5eb6547eeb020c25bf2
+
+build:
+  number: 0
+  include_recipe: false
+  noarch: python
+  entry_points:
+    - oriongeno = oriongeno.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin='x') }}
+
+requirements:
+  host:
+    - python 3.10
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.10,<3.11
+    - c-compiler
+    - cuda-cudart-dev >=12.6,<13
+    - pytorch 2.7.1 cuda*
+    - mamba-ssm 2.2.5
+    - causal-conv1d 1.5.2
+    - numpy 2.2.6
+    - numba 0.65.1
+    - biopython 1.85
+    - einops 0.8.*
+    - transformers 4.57.3
+    - tokenizers 0.22.*
+    - huggingface_hub 0.34.*
+    - typing_extensions >=4.12
+    - safetensors
+    - scipy
+    - py-xgboost 3.*
+    - tqdm >=4.66
+
+test:
+  imports:
+    - oriongeno
+  commands:
+    - oriongeno --version | grep -Fx '1.1.2'
+    - oriongeno predict --help
+    - oriongeno multi --help
+    - python -c "from importlib.metadata import distribution; d=distribution('oriongeno'); assert any(p.name=='LICENSE' and 'BIOCONDA DISTRIBUTION' in d.locate_file(p).read_text(encoding='utf-8') for p in d.files)"
+
+about:
+  home: https://github.com/BGIResearch/OrionGeno
+  license: LicenseRef-OrionGeno-NonCommercial-Bioconda
+  license_file: LICENSE
+  summary: Predict eukaryotic gene structures from genome assemblies
+
+extra:
+  recipe-maintainers:
+    - caixudong2001
