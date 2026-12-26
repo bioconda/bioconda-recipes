@@ -1,0 +1,57 @@
+{% set name = "pandia" %}
+{% set version = "2.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/grenaud/pandia/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 876502dfea99011985a299d70c83969bcd12f5604f6b44c8d36c6253127718d3
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.13
+    - make
+  host:
+    - zlib
+
+test:
+  source_files:
+    - examples/apes6.fasta
+    - examples/apes6.truth.tsv
+  # run_test.sh: --version, then pandia on the six great-ape mitogenomes of
+  # the quick start, checked against the truth table (all placed, the three
+  # reverse-complemented ones flipped, 6 paths in the GFA)
+
+about:
+  home: "https://github.com/grenaud/pandia"
+  dev_url: "https://github.com/grenaud/pandia"
+  doc_url: "https://github.com/grenaud/pandia/blob/v{{ version }}/README.md"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Rotate and reverse-complement circular genomes to a common start and strand before multiple sequence alignment"
+  description: |
+    Database records of circular genomes (mitogenomes, plasmids, bacterial
+    chromosomes) start at arbitrary positions and are deposited on either
+    strand, which breaks multiple sequence alignment. Pandia orders the
+    genomes along an alignment-free k-mer guide tree, adds them one by one to
+    a pangenome variation graph (each is oriented by circular pairwise
+    alignment to its closest placed relatives and aligned to the graph), and
+    projects a common start through the graph onto every genome. The output
+    is a FASTA file ready for an MSA program, and the graph in GFA format.
+    Pandia is a self-contained C++17 program that needs only zlib.
+
+extra:
+  identifiers:
+    - doi:10.64898/2026.12.17.774946
+  recipe-maintainers:
+    - grenaud
