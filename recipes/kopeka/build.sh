@@ -17,6 +17,11 @@ make -C third_party/minimap2 -j"${CPU_COUNT}" \
     ${MM2_ARCH_FLAGS} \
     libminimap2.a
 
+# Allow C++17 std::filesystem on older osx-64 deployment targets (conda-forge KB)
+if [[ "${target_platform:-}" == osx-* ]]; then
+    CXXFLAGS="${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY"
+fi
+
 # Build and install kopeka
 export CONDA_PREFIX="${PREFIX}"
 make -j"${CPU_COUNT}" \
