@@ -1,12 +1,14 @@
-{% set version = "0.1.1" %}
+# host and run: the DESCRIPTION Imports, plus ggplot2, ggrastr and patchwork (DESCRIPTION Suggests) that the
+# installed plot_cells.R needs.
+{% set version = "0.2.0" %}
 
 package:
-  name: r-scphasedcn
+  name: r-lasco
   version: {{ version }}
 
 source:
-  url: https://github.com/ljwharbers/scphasedcn/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: 9161d19cf8d0b057bd91f472cb4cfcd5cf8e3967559d1fdf717eb05e331e1d46
+  url: https://github.com/ljwharbers/lasco/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 8ddf48ccd49e1c522d0624f7d7023d760933baae74867885edba250d1f373b78
 
 build:
   noarch: generic
@@ -14,18 +16,24 @@ build:
   rpaths:
     - lib/R/lib/
     - lib/
-  script: $R CMD INSTALL --build . && install -m 0755 inst/scripts/call_scn.R $PREFIX/bin/call_scn.R
+  script: >-
+    $R CMD INSTALL --build . &&
+    install -m 0755 inst/scripts/call_scn.R $PREFIX/bin/call_scn.R &&
+    install -m 0755 inst/scripts/plot_cells.R $PREFIX/bin/plot_cells.R
   run_exports:
-    - {{ pin_subpackage("r-scphasedcn", max_pin="x.x") }}
+    - {{ pin_subpackage("r-lasco", max_pin="x.x") }}
 
 requirements:
   host:
     - r-base >=4.2
     - r-data.table
     - r-fnn
+    - r-ggplot2 >=3.4.0
+    - r-ggrastr
     - r-irlba
     - r-mass
     - r-matrix
+    - r-patchwork
     - r-robustbase
     - r-yaml
     - bioconductor-genomicranges
@@ -36,9 +44,12 @@ requirements:
     - r-base >=4.2
     - r-data.table
     - r-fnn
+    - r-ggplot2 >=3.4.0
+    - r-ggrastr
     - r-irlba
     - r-mass
     - r-matrix
+    - r-patchwork
     - r-robustbase
     - r-yaml
     - bioconductor-genomicranges
@@ -46,21 +57,22 @@ requirements:
     - bioconductor-rhdf5
     - bioconductor-rsamtools
     - htslib
-    - scphasedcn ={{ version }}
+    - lasco ={{ version }}
 
 test:
   commands:
-    - $R -e "library('scphasedcn')"
+    - $R -e "library('lasco')"
     - call_scn.R --help
+    - plot_cells.R --help
 
 about:
-  home: https://github.com/ljwharbers/scphasedcn
+  home: https://github.com/ljwharbers/lasco
   license: MIT
   license_family: MIT
   license_file: LICENSE.md
   summary: Single-cell copy-number calling from SPLONGGET long-read single-cell DNA data (depth + read-phased alleles)
-  dev_url: https://github.com/ljwharbers/scphasedcn
-  doc_url: https://ljwharbers.github.io/scphasedcn/
+  dev_url: https://github.com/ljwharbers/lasco
+  doc_url: https://ljwharbers.github.io/lasco/
 
 extra:
   recipe-maintainers:

@@ -1,0 +1,57 @@
+{% set version = "0.2.0" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: lasco
+  version: {{ version }}
+
+source:
+  url: https://github.com/ljwharbers/lasco/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 8ddf48ccd49e1c522d0624f7d7023d760933baae74867885edba250d1f373b78
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install ./python --no-deps --no-build-isolation -vv
+  entry_points:
+    - lasco = lasco.cli:main
+    - lasco-extract = lasco.cli:main
+  run_exports:
+    - {{ pin_subpackage("lasco", max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - pysam >=0.22
+    - numpy >=1.24
+    - scipy >=1.10
+    - pandas >=2.0
+    - h5py >=3.8
+    - anndata >=0.10
+    - pyyaml >=6
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - lasco
+  commands:
+    - lasco --help
+    - lasco run --help
+
+about:
+  home: https://github.com/ljwharbers/lasco
+  license: MIT
+  license_family: MIT
+  license_file: python/LICENSE
+  summary: Per-cell depth, read-phased alleles and fragment tables from SPLONGGET single-cell long-read DNA BAMs (Python extraction layer of LASCO)
+  dev_url: https://github.com/ljwharbers/lasco
+  doc_url: https://ljwharbers.github.io/lasco/
+
+extra:
+  recipe-maintainers:
+    - ljwharbers
