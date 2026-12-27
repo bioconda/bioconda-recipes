@@ -1,0 +1,69 @@
+{% set name = "pylosat" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: ca7c27c14a63bd8a9556224507fa02579be6b74cf8e66cdd09826947aeefe7bc
+
+build:
+  number: 0
+  # The extension uses the stable ABI (abi3-py310): one build per platform serves every Python.
+  python_version_independent: True
+  skip: True  # [not is_python_min]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+  host:
+    - python {{ python_min }}
+    - python-abi3
+    - maturin >=1.9,<2
+    - pip
+  run:
+    - python >={{ python_min }}
+
+test:
+  requires:
+    - python {{ python_min }}
+    - pip
+  imports:
+    - pylosat
+  commands:
+    - pip check
+    - python -c "import pylosat; assert pylosat.__version__ == pylosat.ENGINE_VERSION == '{{ version }}'"
+    - python -c "import pylosat._pylosat as m; assert m.__file__.endswith('.abi3.so'), m.__file__"
+    # A small blastp search: the row is the one blastp 2.17.0+ writes with -outfmt 6.
+    - python -c "from pylosat import Search, Sequences as S; q = S.from_text('>q\nMKVLAAGIVGLCAKAYWTNRHDEFPQSLIKGEWRYHTCMNVADPLSKRF'); s = S.from_text('>s\nMKVLAAGIVGLCARAYWTNRHDEFPQSLIKGEWKYHTCMNVADPISKRF'); report, = Search('blastp').run(q, s, outfmt='6').reports; assert report.text.split() == 'q s 93.878 49 3 0 1 49 1 49 7.99e-38 104'.split(), report.text"
+
+about:
+  home: https://github.com/satoshikawato/LOSAT
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRD_PARTY_NOTICES
+    - THIRD_PARTY_LICENSES
+  summary: LOSAT, a pure-Rust reimplementation of NCBI BLAST+, as a Python library
+  description: |
+    pylosat runs the searches of LOSAT, a Rust reimplementation of NCBI BLAST+
+    2.17.0, inside the Python process. It takes the command line's options and
+    returns the command line's reports byte for byte, and the HSPs as a table
+    that pandas, Polars and PyArrow read without a copy. The losat command
+    itself is in the package losat.
+  dev_url: https://github.com/satoshikawato/LOSAT
+  doc_url: https://satoshikawato.github.io/LOSAT/libraries/python.html
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - satoshikawato
