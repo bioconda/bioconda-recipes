@@ -1,0 +1,53 @@
+{% set name = "reprodiff" %}
+{% set version = "2.2.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/dnncha/reprodiff-action/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 2b56ad3d82709ea102c9518be53854e4bba098410a0740344af26aa793df4194
+
+build:
+  number: 0
+  noarch: generic
+  script: |
+    mkdir -p "$PREFIX/bin" "$PREFIX/share/reprodiff"
+    cp reprodiff.mjs "$PREFIX/share/reprodiff/"
+    chmod +x "$PREFIX/share/reprodiff/reprodiff.mjs"
+    ln -s ../share/reprodiff/reprodiff.mjs "$PREFIX/bin/reprodiff"
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - nodejs >=22
+
+test:
+  source_files:
+    - example/baseline.tsv
+    - example/candidate.tsv
+  commands:
+    - reprodiff --version | grep -Fx 'ReproDiff {{ version }}'
+    - reprodiff example/baseline.tsv example/baseline.tsv --ci stable
+    - grep -F 'Checks passed' stable/summary.md
+    - reprodiff example/baseline.tsv example/candidate.tsv --ci changed --advisory
+    - grep -F 'Review required' changed/summary.md
+    - grep -F 'failures="1"' changed/junit.xml
+    - test -s changed/reprodiff_mqc.json
+
+about:
+  home: https://reprodiff.pages.dev
+  dev_url: https://github.com/dnncha/reprodiff-action
+  doc_url: https://reprodiff.pages.dev/pipelines
+  summary: Compare differential expression calls across pipeline releases
+  license: MIT AND OFL-1.1
+  license_file:
+    - LICENSE
+    - LICENSE-PublicSans.txt
+    - LICENSE-SourceSerif4.txt
+
+extra:
+  recipe-maintainers:
+    - dnncha
