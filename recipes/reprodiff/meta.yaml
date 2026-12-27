@@ -25,14 +25,13 @@ requirements:
     - nodejs >=22
 
 test:
-  source_files:
-    - example/baseline.tsv
-    - example/candidate.tsv
   commands:
+    - printf '%s\n' 'gene_id,log2FoldChange,padj' 'a,1,0.01' 'b,-1,0.02' > baseline.csv
+    - printf '%s\n' 'gene_id,log2FoldChange,padj' 'a,1,0.12' 'b,1,0.02' > candidate.csv
     - reprodiff --version | grep -Fx 'ReproDiff {{ version }}'
-    - reprodiff example/baseline.tsv example/baseline.tsv --ci stable
+    - reprodiff baseline.csv baseline.csv --ci stable
     - grep -F 'Checks passed' stable/summary.md
-    - reprodiff example/baseline.tsv example/candidate.tsv --ci changed --advisory
+    - reprodiff baseline.csv candidate.csv --ci changed --advisory
     - grep -F 'Review required' changed/summary.md
     - grep -F 'failures="1"' changed/junit.xml
     - test -s changed/reprodiff_mqc.json
