@@ -1,0 +1,65 @@
+{% set name = "tandemtwister" %}
+{% set version = "0.6.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/Lionward/tandemtwister/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: e31812d9e80eb9c03893558fd4cca949d1b092f916084f4a9d99c5640ff66a18
+
+build:
+  number: 0
+  skip: True  # [win or osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ stdlib('c') }}
+    - {{ compiler('cxx') }}
+    - make ==4.4.1
+  host:
+    - libdeflate >=1.22,<1.26
+    - htslib ==1.22.1
+    - abpoa ==1.5.7
+    - zlib
+    - mlpack ==4.5.0
+    - cereal ==1.3.2
+    - spdlog ==1.15.3
+    - fmt ==11.2.0
+    - libgomp  # [linux]
+  run:
+    - htslib ==1.22.1
+    - fmt ==11.2.0
+    - libgomp
+
+test:
+  commands:
+    - test -f ${PREFIX}/bin/tandemtwister
+    - tandemtwister --version 2>&1 | grep -q "{{ version }}"
+
+about:
+  home: "https://github.com/Lionward/tandemtwister"
+  license: "BSD-3-Clause-Non-Commercial"
+  license_family: BSD
+  license_file: LICENSE
+  summary: "Detection of interleaved and embedded tandem repeats from long reads."
+  description: |
+    TandemTwister is a tool designed for the detection of interleaved and embedded
+    tandem repeats from long reads, facilitating advanced genomic analysis.
+    This software is licensed for NON-COMMERCIAL USE ONLY under the BSD 3-Clause
+    Non-Commercial License. For commercial licensing inquiries, please contact
+    the author.
+  doc_url: "https://github.com/Lionward/tandemtwister"
+
+extra:
+  additional-platforms:
+    # missing mlpack package
+    #- linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1093/nargab/lqag096
+  recipe-maintainers:
+    - lionward

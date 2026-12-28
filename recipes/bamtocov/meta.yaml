@@ -1,6 +1,6 @@
 {% set name = "bamtocov" %}
-{% set version = "2.7.0" %}
-{% set sha256hash = "c911fe392bd02fe392ec5588afa7412473e00bf739d476fcc170cc8860338c3b" %}
+{% set version = "2.11.0" %}
+{% set sha256hash = "9ebd296d66f20267cc65567772ac74cf8eb8d52a3aaf7e95a54b736bc55d8583" %}
 
 package:
   name: {{ name|lower }}
@@ -12,12 +12,16 @@ source:
 
 
 build:
-  number: 3
+  number: 1
+  skip: True  # [win]
+  run_exports:
+    - {{ pin_subpackage('bamtocov', max_pin='x.x') }}
 
 requirements:
   build:
     - {{ compiler('c') }}
-    - nim
+    - {{ stdlib('c') }}
+    - nim  # [not arm64]
   host:
     - zlib
     - pcre
@@ -39,9 +43,14 @@ about:
   description: |
     A collection of tools to extract coverage information from BAM and CRAM files,
     supporting target (BED, GFF) and reporting the output in bedGraph (BED) or WIG format.
-  
+    
+    The suite includes:
+    - bamtocov: fast BAM/CRAM to coverage converter
+    - covtotarget: extract coverage for specific targets
 
 extra:
+  additional-platforms:
+    - osx-arm64
   recipe-maintainers:
     - telatin
   identifiers:

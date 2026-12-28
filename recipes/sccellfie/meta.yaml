@@ -1,0 +1,58 @@
+{% set name = "sccellfie" %}
+{% set version = "0.7.0" %}
+{% set python_min = "3.9" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/sccellfie-{{ version }}.tar.gz
+  sha256: 972804d077dd3caf455e686b80fdc0fb393447dd3fddfcc29f75fca98abe36e9
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('sccellfie', max_pin="x.x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+  run:
+    - python >={{ python_min }}
+    - scanpy
+    - numpy
+    - pandas >=1.0,<3.0
+    - cobra
+    - tqdm
+    - scipy
+    - anndata
+    - squidpy
+    - networkx
+    - geopandas
+    - esda
+    - matplotlib-base <3.9
+    - seaborn
+    - glasbey
+    - scikit-misc
+
+test:
+  imports:
+    - sccellfie
+  commands:
+    - pip check
+  requires:
+    - pip
+
+about:
+  home: https://github.com/earmingol/scCellFie
+  summary: A tool for inferring metabolic activities from single-cell and spatial transcriptomics
+  license: MIT
+  license_file: LICENSE.txt
+
+extra:
+  recipe-maintainers:
+    - nilchia

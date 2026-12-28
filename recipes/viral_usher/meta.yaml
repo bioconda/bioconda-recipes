@@ -1,0 +1,50 @@
+{% set name = "viral_usher" %}
+{% set version = "0.12.0" %}
+{% set sha256 = "788f228e878e6410f9e4a9b67e35ea4025646930832ff8774adbac8ae42fe835" %}
+
+package:
+  name: "{{ name|lower }}"
+  version: "{{ version }}"
+
+source:
+  url: "https://files.pythonhosted.org/packages/10/72/d4d62b61218cd4f9eafe4f35d8bd8914486a268c2b88a029b7856e9172c3/viral_usher-0.12.0.tar.gz"
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - viral_usher = viral_usher.cli:main
+  script: "{{ PYTHON }} -m pip install . -vv"
+  run_exports:
+    - {{ pin_subpackage('viral_usher', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools
+  run:
+    - python >=3.11
+    - requests
+    - biopython
+    - docker-py
+
+test:
+  imports:
+    - viral_usher
+  commands:
+    - viral_usher --help
+
+about:
+  home: "https://github.com/AngieHinrichs/viral_usher"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Easily configure and run a pipeline to build a tree of virus genomes using UShER"
+  doc_url: "https://github.com/AngieHinrichs/viral_usher"
+  dev_url: "https://github.com/AngieHinrichs/viral_usher"
+
+extra:
+  recipe-maintainers:
+    - AngieHinrichs

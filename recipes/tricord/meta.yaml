@@ -1,0 +1,49 @@
+{% set name = "tricord" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/fg-labs/{{ name }}/archive/v{{ version }}.tar.gz
+  sha256: f227e3f8e024ba102172d539a1a22696206e19f40f12f7c014af059ad0d225b9
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage("tricord", max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+    # bindgen only needs libclang. On osx, clangdev's llvmdev puts an unversioned libLLVM.dylib
+    # (LLVM 19) in BUILD_PREFIX/lib, where conda-forge rust >= 1.99 resolves its own
+    # @rpath/libLLVM.dylib (LLVM 23) and aborts with an LLVM version mismatch.
+    - clangdev  # [not osx]
+    - libclang  # [osx]
+
+test:
+  commands:
+    - tricorder --help
+
+about:
+  home: https://github.com/fg-labs/tricord
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Run a command and report its process tree's CPU, memory, and I/O usage
+  dev_url: https://github.com/fg-labs/tricord
+  doc_url: https://github.com/fg-labs/tricord/blob/v{{ version }}/README.md
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - nh13

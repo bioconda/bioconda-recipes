@@ -1,0 +1,54 @@
+{% set name = "panxpress" %}
+{% set version = "0.3" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/panxpress-{{ version }}.tar.gz
+  sha256: c0583d5617f8c0f19c0f3b46dbfd70ae59fce31c6497c15f5eca604f93a0c7a0
+
+build:
+  number: 0
+  entry_points:
+    - panxpress = panxpress.panxpress.panxpress_main:main
+    - alignpairs = panxpress.alignpairs.alignpairs_main:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python >=3.12
+    - setuptools >=69.0.3
+    - pip
+  run:
+    - python >=3.12
+    - numpy
+    - numba
+    - jsonargparse >=4.29.0
+    - pytest
+
+test:
+  imports:
+    - panxpress
+  commands:
+    - pip check
+    - panxpress --help
+    - alignpairs --help
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://gitlab.com/rahmannlab/panxpress
+  summary: Gene expression quantification with a pan-transcriptomic gapped k-mer index
+  license: MIT
+  license_file: LICENSE
+  dev_url: https://gitlab.com/rahmannlab/panxpress
+
+extra:
+  recipe-maintainers:
+    - JZentgraf

@@ -1,46 +1,38 @@
 {% set name = "piper" %}
-{% set version = "0.14.4" %}
+{% set version = "0.15.3" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
-  sha256: "70adf4d151cad655e882936ff49eaf77f6f91c1075338cd3af6ad53e12bb5215"
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 9a4dc6caa8dfc50fce26c26ff8ba9811b46914967f716eafdaec6f5879feb59c
 
 build:
   number: 0
   noarch: python
-  script: "2to3 . && {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv"
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  #script: 2to3 . && {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
-    - {{ pin_subpackage('piper', max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
     - pip
-    - python >=3
-    - setuptools
+    - python >=3.11
+    - hatchling
   run:
-    - logmuse >=0.2.4
-    - pandas
+    - logmuse >=0.3.0
+    - pipestat >=0.13.1
     - psutil
-    - python >=3
-    - ubiquerg >=0.8.0
-    - yacman >=0.9.3
-    - pipestat >=0.11.0
-    - importlib_metadata
+    - python >=3.11
+    - ubiquerg >=0.9.1
+    - yacman >=1.0.0
 
 test:
   imports:
     - pypiper
-  requires:
-    - coveralls >=1.1
-    - hypothesis
-    - mock ==2.0.0
-    - pytest >=4.2.1
-    - pytest-cov ==2.6.1
-    - veracitools
 
 about:
   home: "https://github.com/databio/pypiper"

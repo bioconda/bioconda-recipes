@@ -1,43 +1,58 @@
-{% set version = "2.0.1" %}
+{% set name = "glimpse-bio" %}
+{% set version = "2.1.0" %}
 
 package:
-  name: glimpse-bio
+  name: {{ name }}
   version: {{ version }}
-
-build:
-  number: 3
 
 source:
   url: https://github.com/odelaneau/GLIMPSE/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: dcdc06fc85ca9bae6a2255caf3f985a5e6ccab5a99a0c3fe4c2fd7f8d27b0b8e
+  sha256: eb367726140630e2777c7a73257434fbe94f6b6baa84b371e0cd4270015165a3
+
+build:
+  number: 1
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
     - make
-    - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
   host:
-    - htslib >=1.7
-    - bzip2
+    # GLIMPSE2_concordance can crash with HTSlib 1.22 and 1.23.
+    - htslib >=1.24
+    # No version bound, so the global pin applies. It must stay >=1.84: Boost
+    # 1.83 and older cannot read reference panels (.bin) written by 1.84+.
+    - libboost-devel
+    # Upstream vendors SIMDe v0.8.2 as the third_party/simde git submodule,
+    # which GitHub release tarballs do not include.
+    - simde >=0.8.2
     - zlib
-    - boost-cpp >=1.65
-    - openssl
-    - pthread-stubs
-  run:
-    - boost-cpp
-    - openssl
-    - pthread-stubs
 
 test:
   commands:
     - GLIMPSE2_chunk --help
     - GLIMPSE2_concordance --help
-    - GLIMPSE2_split_reference --help
+    - GLIMPSE2_inspect --help
     - GLIMPSE2_ligate --help
     - GLIMPSE2_phase --help
+    - GLIMPSE2_split_reference --help
 
 about:
-  home: https://odelaneau.github.io/GLIMPSE/
+  home: "https://github.com/odelaneau/GLIMPSE"
   license: MIT
+  license_family: MIT
   license_file: LICENSE
-  summary: GLIMPSE is a phasing and imputation method for large-scale low-coverage sequencing studies.
+  summary: "GLIMPSE is a phasing and imputation method for large-scale low-coverage sequencing studies."
+  dev_url: "https://github.com/odelaneau/GLIMPSE"
+  doc_url: "https://odelaneau.github.io/GLIMPSE"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1038/s41588-023-01438-3
+    - doi:10.1038/s41588-020-00756-0
+    - biotools:glimpse2

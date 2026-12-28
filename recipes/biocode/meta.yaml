@@ -1,31 +1,34 @@
 {% set name = "biocode" %}
-{% set version = "0.12.0" %}
+{% set version = "0.13.0" %}
 
 package:
-  name: "{{ name|lower }}"
-  version: "{{ version }}"
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
-  sha256: 42e6713223521337c04e3a7f92e1ae6229c5e00999b05a95a6c20643649475e2
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/biocode-{{ version }}.tar.gz
+  sha256: 9fedf4c0b7e7cf77e99b0902c0916eb78d7c09573496585827aab0ca6f1fdf3d
 
 build:
   noarch: python
   number: 0
-  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv"
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
+
 requirements:
   host:
     - pip
     - python >=3.6
-    - setuptools
+    - setuptools <82
   run:
     - jinja2
     - matplotlib-base
     - numpy
     - python >=3.6
+    - setuptools <82
     - python-igraph
+    - setuptools
     - taxadb
     - biopython
 
@@ -130,7 +133,8 @@ test:
     - split_molecules_on_gaps.py -h
 
 about:
-  home: "http://github.com/jorvis/biocode"
+  home: "https://github.com/jorvis/biocode"
   license: MIT
   license_family: MIT
-  summary: "Bioinformatics code libraries and scripts"
+  summary: "Bioinformatics code libraries and scripts."
+  dev_url: "https://github.com/jorvis/biocode"

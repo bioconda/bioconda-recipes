@@ -1,0 +1,48 @@
+{% set name = "staphscan" %}
+{% set version = "0.5.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/riccabolla/StaphSCAN/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: b9f6f7b22d884256e7fe253b70dfe3486e32fe2a87fa2fb51e8b96054de9de24
+  
+build:
+  number: 1
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  run_exports:
+    - {{ pin_subpackage('staphscan', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools
+  run:
+    - python >=3.10
+    - pandas
+    - biopython >=1.78
+    - blast
+    - mash >=2.0
+    - rauth
+    - requests
+    - minimap2
+    - samtools >=1.16
+
+test:
+  commands:
+    - staphscan --help
+
+about:
+  home: https://github.com/riccabolla/StaphSCAN
+  license: MIT
+  license_file: LICENSE
+  summary: "A tool for Staphylococcus aureus analysis."
+  doc_url: "https://staphscan.readthedocs.io/en/latest"
+
+extra:
+  recipe-maintainers:
+    - riccabolla 

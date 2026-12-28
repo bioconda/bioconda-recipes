@@ -1,0 +1,50 @@
+{% set name = "imexscan" %}
+{% set version = "0.2.0" %}
+{% set owner = "awingzhong" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/{{ owner }}/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 5b1def26bbb6f6e9a04919a1687f009263bd8e5bc4dd9226dfd3c4998d6fcfcf
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - imexscan = imexscan.cli:main
+  run_exports:
+    - {{ pin_subpackage('imexscan', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.9
+    - prodigal
+    - hmmer
+    - diamond
+
+test:
+  imports:
+    - imexscan
+  commands:
+    - imexscan --version
+    - imexscan run --help
+    - imexscan install-db --help
+
+about:
+  home: https://github.com/{{ owner }}/{{ name }}
+  license: MIT
+  license_file: LICENSE
+  summary: Mining non-tailed prophages (Inovirus + double jelly-roll) and their pHVR regions from bacterial genomes
+  dev_url: https://github.com/{{ owner }}/{{ name }}
+
+extra:
+  recipe-maintainers:
+    - {{ owner }}

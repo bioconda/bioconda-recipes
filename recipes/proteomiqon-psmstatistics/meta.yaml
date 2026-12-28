@@ -1,8 +1,9 @@
-{% set version = "0.0.8" %}
-{% set sha256 = "cfa9c106c852eb77dc259dab2b323976450015a049596f44fbb0048e92792342" %}
+{% set name = "proteomiqon-psmstatistics" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "2ce97ce50d53753c85df489b2f7844bc6201fc6a12bcf902b80574342a50d1b7" %}
 
 package:
-  name: proteomiqon-psmstatistics
+  name: '{{name}}'
   version: '{{ version }}'
 
 source:
@@ -12,29 +13,32 @@ source:
 build:
   noarch: generic
   number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
+  build: 
+    - {{ stdlib('c') }}
   host:
     - unzip
   run:
-    - openssl =1.1
-    - dotnet-runtime =5.0
+    - dotnet-runtime >=10.0, <11.0
+    - zlib
 
 test:
   commands:
-    - proteomiqon-psmstatistics --help
+    - test -x "$PREFIX/bin/proteomiqon-psmstatistics"
+    - test -f "$PREFIX/lib/dotnet/tools/PSMStatistics/ProteomIQon.PSMStatistics.dll"
+    # Sanity-check the wrapper is valid bash and points at the right DLL
+    - bash -n "$PREFIX/bin/proteomiqon-psmstatistics"
+    - grep -q "PSMStatistics/ProteomIQon.PSMStatistics.dll" "$PREFIX/bin/proteomiqon-psmstatistics"
+
 
 about:
   home: https://csbiology.github.io/ProteomIQon/
   license: MIT
-  summary: The PSMStatistics tool utilizes semi supervised machine learning techniques to integrate search engine scores as well as the mentioned quality scores into one single consensus score.
+  summary: "Scores and filters peptide-spectrum matches using q-values and posterior error probabilities."
   description: | 
-    To measure the similarity of in silico generated spectra and measured MS/MS scans we use our own implementations of three established search enginge scores: 
-    SEQUEST, Andromeda and XTandem. Additionally, we also record quality control parameters such as the mass difference between the precursor ion and the theoretically 
-    calulated mass or the uniquness of each score in comparison to 'competing' peptides within the search space. The PSMStatistics tool utilizes semi supervised machine 
-    learning techniques to integrate search engine scores as well as the mentioned quality scores into one single consensus score.
-    Since the search space is extended by so called decoys - reversed counterparts of peptides within the search space - we can estimate the distribution of 'true negatives' and 
-    calculate local (PEP values) and global (Q values) false discovery rates at each consensus score. The reported peptides at user defined local and global FDR cutoffs can then
-    be used as inputs for any downstream analysis be it ProteinInference or PSMBasedQuantification.
+    PeptideSpectrumMatching and PeptideSpectrumMatchingTIMs report several target and decoy candidates per spectrum, each with a SEQUEST-like, an Andromeda-like and an X!Tandem-like score. PSMStatistics combines these columns into one score with a FastTree classifier (ML.NET) trained to separate targets from decoys. It keeps the best candidate per scan by this score, computes its Q-value and PEP value, and writes the targets that pass both thresholds.
   dev_url: https://github.com/CSBiology/ProteomIQon
-  doc_url: https://csbiology.github.io/ProteomIQon/tools/PSMStatistics.html
+  doc_url: https://csbiology.github.io/ProteomIQon/tools/psm-statistics/

@@ -1,46 +1,67 @@
 {% set name = "verifybamid2" %}
-{% set version = "2.0.1" %}
-{% set sha256 = "03c85fa8712324a14b67e59e2c8e42544951f869235b22253fea803b11ca22a4" %}
+{% set version = "2.1.0" %}
+{% set sha256 = "4856a4b9ddd5003b3ac41113880fc09a7e0d132e8c3d962d3a62ad12263dcc0c" %}
 
 package:
-  name: {{ name|lower }}
+  name: {{ name }}
   version: {{ version }}
 
-build:
-  number: 12
-
+# The build also downloads, checks and statically links the htslib and
+# libdeflate releases that VerifyBamID pins, with their SHA256, in
+# cmake/BundledHtslib.cmake:
+#   https://github.com/samtools/htslib/releases
+#   https://github.com/ebiggers/libdeflate/releases
 source:
-  url: https://github.com/Griffan/VerifyBamID/archive/{{ version }}.tar.gz
+  url: https://github.com/Griffan/VerifyBamID/archive/refs/tags/v{{ version }}.tar.gz
   sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
-    - make
-    - {{ compiler('cxx') }}
+    - ninja
     - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - cmake
-    - autoconf
+    - make
+    - pkg-config
   host:
     - zlib
     - bzip2
-    - htslib
     - xz
-    - curl
-    - openssl
-  run:
-    - zlib
-    - bzip2
-    - htslib
-    - xz
-    - curl
-    - openssl
+    - libcurl
+    - openssl  # [not osx]
+    - llvm-openmp  # [osx]
 
 test:
   commands:
-    - verifybamid2 2>&1 | grep VerifyBamID2
-    - verifybamid2 -h 2>&1 | grep VerifyBamID2
+    - verifybamid2 2>&1 | grep "VerifyBamID2"
+    - verifybamid2 -h 2>&1 | grep "VerifyBamID2"
 
 about:
-  home: https://github.com/Griffan/VerifyBamID
+  home: "https://github.com/Griffan/VerifyBamID"
+  dev_url: "https://github.com/Griffan/VerifyBamID"
   license: MIT
-  summary: A robust tool for DNA contamination estimation from sequence reads using ancestry-agnostic method.
+  license_family: MIT
+  # VerifyBamID ships no licence file (its README states MIT); these are the
+  # licences of the statically linked htslib and libdeflate, where the build
+  # unpacks them.
+  license_file:
+    - build/htslib_external-prefix/src/htslib_external/LICENSE
+    - build/libdeflate_external-prefix/src/libdeflate_external/COPYING
+  summary: "A robust tool for DNA contamination estimation from sequence reads using ancestry-agnostic method."
+  doc_url: "https://griffan.github.io/VerifyBamID"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - tfenne
+  identifiers:
+    - biotools:verifybamid
+    - doi:10.1101/gr.246934.118

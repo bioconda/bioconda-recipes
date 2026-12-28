@@ -1,46 +1,34 @@
 {% set name = "percolator" %}
-{% set version = "3.7.1" %}
+{% set version = "4.0.3" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://github.com/percolator/percolator/archive/refs/tags/rel-3-07-01.tar.gz
-  sha256: f1c9833063cb4e99c51a632efc3f80c6b8f48a43fd440ea3eb0968af5c84b97a
-  patches:
-    - boost-dynamic.patch
+  url: https://github.com/percolator/percolator/archive/refs/tags/rel-4-00-03.tar.gz
+  sha256: dc4ed157a7ef1601455f26072525a443056a0d0c30a94663ddc4053df30e4cbd
+
 build:
-  number: 2
-  skip: True  # [osx]
+  number: 0
   run_exports:
     - {{ pin_subpackage('percolator', max_pin="x") }}
 
 requirements:
   build:
-    - make
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - cmake
+    - make
   host:
-    - boost-cpp
-    - sqlite
-    - bzip2
-    - xerces-c
-    - xsd
-    - zlib
+    - llvm-openmp  # [osx]
   run:
-    - boost-cpp
-    - sqlite
-    - xerces-c
-    - xsd
-    - zlib
+    - llvm-openmp  # [osx]
 
 test:
   commands:
-    #- sqt2pin -o testsqt.txt $PREFIX/testdata/target.sqt $PREFIX/testdata/target.sqt
-    #- tandem2pin -o testtandem.txt $PREFIX/testdata/target.t.xml $PREFIX/testdata/target.t.xml
-    #- msgf2pin -o testmzid.txt $PREFIX/testdata/target.mzid $PREFIX/testdata/target.mzid
-    - percolator -X test.xml $PREFIX/testdata/percolatorTab
+    - percolator "${PREFIX}/testdata/percolatorTab" > /dev/null
+    - test -x "${PREFIX}/bin/qvality"
 
 about:
   home: "https://github.com/percolator/percolator"
@@ -54,9 +42,7 @@ about:
 extra:
   additional-platforms:
     - linux-aarch64
-
-  container:
-    extended-base: True  # Add UTF-8 for percolator converters
+    - osx-arm64
   identifiers:
     - biotools:Percolator
     - doi:10.1007/s13361-016-1460-7

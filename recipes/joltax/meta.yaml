@@ -1,0 +1,48 @@
+{% set version = "0.6.0" %}
+
+package:
+  name: joltax
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/j/joltax/joltax-{{ version }}.tar.gz
+  sha256: e73e33f13ab475cd2ee12b7a7006ae641215b60d3d0faf9d4c2d9161fd063f52
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  entry_points:
+    - joltax = joltax.cli:main
+  run_exports:
+    - {{ pin_subpackage("joltax", max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - setuptools >=77.0.0
+    - pip
+  run:
+    - python >=3.10
+    - numpy >=1.20.0
+    - polars >=0.20.0
+
+test:
+  imports:
+    - joltax
+  commands:
+    - pip check
+    - joltax --help
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/SweBiTS/JolTax
+  summary: JolTax is a high-performance, vectorized taxonomy library for Python.
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - danisven

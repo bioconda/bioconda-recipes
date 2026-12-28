@@ -1,27 +1,28 @@
 {% set name = "kingfisher" %}
-{% set version = "0.4.1" %}
+{% set version = "0.6.0" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/kingfisher-{{ version }}.tar.gz
-  sha256: b74510c997db71432b4feb03398b8432b883d873d0d05eb2f0e5a1dafbce42f6
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/kingfisher-{{ version }}.tar.gz
+  sha256: 3a79d698ea50655f92846ce38840cd370c4b83a0f7420fd98c572ca75241853f
 
 build:
-  noarch: python
   number: 0
-  script: {{ PYTHON }} -m pip install . --no-build-isolation --no-deps -vvv
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-build-isolation --no-deps --no-cache-dir -vvv
   run_exports:
-    - {{ pin_subpackage('kingfisher', max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
-    - python
+    - python >=3.7
     - pip
+    - setuptools
   run:
-    - python
+    - python >=3.7
     - extern
     - requests
     - tqdm
@@ -30,23 +31,27 @@ requirements:
     - pyarrow
     - awscli
     - pigz
+    - gawk
     - curl
-    - sra-tools >=3.0.5
+    - sra-tools >=3.0.5,!=3.1.1
     - aria2 >=1.36.0
-    - sracat
+    - sracat-rs >=0.2.0
 
 test:
   imports:
     - kingfisher
   commands:
     - kingfisher --version | grep {{ version }}
+    - command -v sracat-rs
 
 about:
-  home: https://github.com/wwood/kingfisher-download
-  summary: Download/extract biological FASTA/Q read data and metadata
-  license: GPL-3.0-or-later
+  home: "https://github.com/wwood/kingfisher-download"
+  summary: "Download/extract biological FASTA/Q read data and metadata."
+  license: "GPL-3.0-or-later"
   license_family: GPL3
-  license_file: LICENCE.txt
+  license_file: "LICENCE.txt"
+  dev_url: "https://github.com/wwood/kingfisher-download"
+  doc_url: "https://wwood.github.io/kingfisher-download"
 
 extra:
   recipe-maintainers:

@@ -1,0 +1,48 @@
+{% set name = "pathofetch" %}
+{% set version = "0.7.2" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/pathofetch-{{ version }}.tar.gz
+  sha256: 2989bbf60ae669ac1942b9681758bf317410aafc26c56053386788427bfb4108
+
+build:
+  entry_points:
+    - pathofetch = pathofetch.cli:main
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python
+    - setuptools >=65.0.0
+    - wheel
+    - pip
+  run:
+    - python
+    - tqdm
+
+test:
+  imports:
+    - pathofetch
+  commands:
+    - pip check
+    - pathofetch --help
+  requires:
+    - pip
+
+about:
+  home: "https://github.com/erinyoung/pathofetch"
+  summary: Download SNP matrices from NCBI Pathogen Detection
+  license: GPL-3.0-only
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - erinyoung

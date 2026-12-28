@@ -1,0 +1,58 @@
+{% set name = "logan_blaster" %}
+{% set version = "0.1.7" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/pierrepeterlongo/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: dddd0a84762e7e28523c94c0c21532fb558f91c91aae0c5e6474a5a35259ab62
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - export SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - logan_blaster = logan_blaster:main
+  run_exports:
+    - {{ pin_subpackage('logan_blaster', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.8
+    - pip
+    - setuptools
+    - wheel
+    - setuptools-scm
+  run:
+    - python >=3.8
+    - blast
+    - pyarrow
+    - back_to_sequences
+    - wget
+    - count_logan_tig_coverage
+    
+test:
+  commands:
+    - logan_blaster --version
+    - logan_blaster --help
+
+about:
+  home: https://github.com/pierrepeterlongo/logan_blaster
+  summary: Align genomic sequences against Logan contigs or unitigs
+  description: |
+    logan_blaster downloads Logan contigs or unitigs for a list of SRA accessions,
+    recruits sequences sharing k-mers with a query using back_to_sequences, and
+    aligns them against the query with BLAST. Accessions and query can also be
+    retrieved from a logan-search.org session or from a brc-analytics Logan Search job.
+  license: GPL-3.0-only
+  license_file: LICENSE
+  doc_url: https://github.com/pierrepeterlongo/logan_blaster/blob/main/README.md
+  dev_url: https://github.com/pierrepeterlongo/logan_blaster
+
+extra:
+  recipe-maintainers:
+    - pierrepeterlongo

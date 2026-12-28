@@ -1,40 +1,64 @@
-{% set version = "0.6.10" %}
-{% set sha256 = "aec32bf75502a0270fa7b869a80397fe8431fc24ec86ea29e1ceeab42e372b76" %}
+{% set name = "trim-galore" %}
+{% set version = "2.7.0" %}
 
 package:
-  name: trim-galore
-  version: '{{version}}'
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: https://github.com/FelixKrueger/TrimGalore/archive/{{version}}.zip
-  sha256: '{{sha256}}'
+  url: https://github.com/FelixKrueger/TrimGalore/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: b7b8652521e1b75deca4ac49dc87e945ddca1f719c34c5337689f47e1cdbbf50
 
 build:
-  number: 1
-  noarch: generic
+  number: 0
+  skip: True  # [osx and x86_64]
   run_exports:
-    - {{ pin_subpackage("trim-galore", max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
-  run:
-    - perl
-    - fastqc
-    - cutadapt
+    - cargo-bundle-licenses
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+    - pkg-config
+  host:
+    - zlib
 
 test:
   commands:
-    - trim_galore --help | grep trim_galore > /dev/null
+    - which trim_galore
+    - trim_galore --version
 
 about:
-  home: https://github.com/FelixKrueger/TrimGalore
-  license: GPL
-  license_family: GPL
-  license_file: LICENSE
-  summary: Trim Galore! is a wrapper script to automate quality and adapter trimming
-    as well as quality control
+  home: https://www.trimgalore.com/
   dev_url: https://github.com/FelixKrueger/TrimGalore
+  summary: "Fast adapter and quality trimming for NGS data — Oxidized Edition (Rust)"
+  description: |
+    Trim Galore v2 is a Rust rewrite of the original Perl Trim Galore. A single
+    static binary with no external dependencies — no Python, Perl, Cutadapt,
+    Java, igzip or pigz install. Adapter detection and trimming, quality
+    trimming, filtering and compression run in one pass over the data, with
+    optional FastQC reporting from a bundled library (fastqc-rust) afterwards;
+    input and output can be either FASTQ or unaligned BAM. Adapter
+    auto-detection covers Illumina, Nextera, Small RNA and BGI/DNBSEQ, with
+    poly-G/poly-A trimming and RRBS support alongside. Existing v0.6.x command
+    lines and output filenames carry over, and CI checks the core flag paths
+    byte-for-byte against Perl 0.6.11. Deliberate departures are listed in the
+    migration notes at https://www.trimgalore.com/reference/migration/.
+  license: GPL-3.0-only
+  license_family: GPL
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
 
 extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
   identifiers:
     - usegalaxy-eu:trim_galore
+  recipe-maintainers:
+    - FelixKrueger
+    - ewels

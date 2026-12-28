@@ -1,0 +1,60 @@
+{% set name = "delscan" %}
+{% set version = "0.3.4" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/Kelzor/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 13b3110b02cd21492b2b3a46df594631d134a815a6f6d3c27ca245c3687924b9
+
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv"
+  entry_points:
+    - delscan = delscan.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.9
+    - numpy
+    - pysam
+
+test:
+  imports:
+    - delscan
+    - delscan.tree
+  commands:
+    - delscan --version
+    - delscan --help
+    - delscan genotype --help
+    - delscan events --help
+
+about:
+  home: https://github.com/Kelzor/delscan
+  dev_url: https://github.com/Kelzor/delscan
+  doc_url: https://github.com/Kelzor/delscan#readme
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: LICENSE
+  summary: Coverage-based deletion discovery and genotyping from short-read BAMs, with a phylogenetic view of the losses
+  description: |
+    delscan finds deleted regions in short-read data mapped end to end (for example with bwa aln),
+    where structural-variant callers have no soft-clipped or discordant reads to work with, and
+    genotypes every sample at every region. It tests each zero-coverage gap against a negative
+    binomial fitted per sample from the read density next to the gap, so a gap in a low-coverage
+    sample and one in a high-coverage sample are judged against what chance would produce in each.
+    Subcommands also place each locus's losses on a rooted phylogeny with irreversible
+    parsimony and render an interactive page.
+
+extra:
+  recipe-maintainers:
+    - Kelzor

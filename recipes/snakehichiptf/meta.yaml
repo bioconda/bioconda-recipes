@@ -1,0 +1,42 @@
+{% set name = "snakehichiptf" %}
+{% set version = "0.2.1" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 17b6ec200c71c2128f6a2405e6e0f04e8decfbfb66956979f8658c5b3d5c4ee2
+
+build:
+  noarch: python
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools
+  run:
+    - python >=3.11
+    - snakemake >=8.28.0
+
+test:
+  commands:
+    - snakehichiptf --help
+
+about:
+  home: https://github.com/YidanSunResearchLab/SnakeHichipTF
+  summary: Snakemake-based HiChIP/TF analysis pipeline
+  license: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/YidanSunResearchLab/SnakeHichipTF
+
+extra:
+  recipe-maintainers:
+    - YukivWu
+    - YidanSunResearchLab

@@ -1,0 +1,59 @@
+{% set name = "metagenomescope" %}
+{% set version = "1.4.0" %}
+{% set sha256 = "461188040ffe3282d18a6b7cbea9f8d77a0fd658860d5e73b443da21f69f8c2e" %}
+
+package:
+  name: "{{ name }}"
+  version: "{{ version }}"
+
+source:
+  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
+  sha256: "{{ sha256 }}"
+
+build:
+  number: 1
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+  run_exports:
+    - "{{ pin_subpackage(name, max_pin='x') }}"
+
+requirements:
+  host:
+    - python
+    - hatchling
+    - pip
+    - graphviz
+    - pygraphviz
+  run:
+    - python
+    - graphviz
+    - pygraphviz
+    - click
+    - networkx
+    - pyfastx
+    - pyfastg >=0.2.0
+    - pandas
+    - dash-bootstrap-components
+    - dash-ag-grid >=33.3.3
+    - dash >=3.0.0
+    - plotly
+    - wotplot >=0.4.0
+    - matplotlib-base
+    - minimap2
+
+test:
+  commands:
+    - mgsc --version
+  imports:
+    - "{{ name }}"
+
+about:
+  home: "https://github.com/marbl/MetagenomeScope"
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: COPYING.txt
+  summary: "Visualization tool for (meta)genome assembly graphs"
+
+extra:
+  recipe-maintainers:
+    - fedarko
