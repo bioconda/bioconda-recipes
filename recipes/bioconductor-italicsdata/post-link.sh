@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "italicsdata-2.48.0"
+installBiocDataPackage.sh "italicsdata-2.52.0"

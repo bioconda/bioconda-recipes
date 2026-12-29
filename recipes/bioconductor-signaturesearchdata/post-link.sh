@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "signaturesearchdata-1.24.0"
+installBiocDataPackage.sh "signaturesearchdata-1.28.0"

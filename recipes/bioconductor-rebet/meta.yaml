@@ -1,41 +1,47 @@
-{% set version = "1.28.0" %}
+{% set version = "1.32.0" %}
 {% set name = "REBET" %}
-{% set bioc = "3.22" %}
+{% set bioc = "3.24" %}
 
 package:
   name: bioconductor-{{ name|lower }}
   version: '{{ version }}'
+
 source:
   url:
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
     - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
     - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
     - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
-  md5: 014c1d8243e81111efdea2fc9b03f9b5
+  md5: 229b8147e43bf6f30213c9d2c53fd821
+
 build:
   number: 0
   rpaths:
     - lib/R/lib/
     - lib/
   run_exports: '{{ pin_subpackage("bioconductor-rebet", max_pin="x.x") }}'
+
 # Suggests: RUnit, BiocGenerics
 requirements:
   build:
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
     - make
   host:
-    - bioconductor-asset >=2.28.0,<2.29.0
+    - bioconductor-asset >=2.32.0,<2.33.0
     - r-base
     - libblas
     - liblapack
     - zlib
     - liblzma-devel
   run:
-    - bioconductor-asset >=2.28.0,<2.29.0
+    - bioconductor-asset >=2.32.0,<2.33.0
     - r-base
+
 test:
   commands:
     - $R -e "library('{{ name }}')"
+
 about:
   home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
   license: GPL-2

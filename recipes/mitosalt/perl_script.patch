@@ -1,98 +1,32 @@
---- MitoSAlt1.1.1.pl
-+++ MitoSAlt1.1.1_modified.pl
-@@ -3,6 +3,15 @@
- use warnings;
- use List::Util qw(first min max sum);
- use Data::Dumper;
-+use FindBin qw($RealBin);
-+
-+#CREATE NEW DIRECTORIES
-+mkdir("log");
-+mkdir("indel");
-+mkdir("bam");
-+mkdir("tab");
-+mkdir("bw");
-+mkdir("plot");
- 
- #INPUT 
- my $config_file = $ARGV[0];
-@@ -56,12 +65,12 @@
+--- a/MitoSAlt.pl
++++ b/MitoSAlt.pl
+@@ -188,6 +188,13 @@
  my $bg2bw = $User_Preferences->{bg2bw};
  
  #DATABASES
--my $hsindex = $User_Preferences->{hsindex};
--my $faindex = $User_Preferences->{faindex};
--my $lastindex = $User_Preferences->{lastindex};
--my $mtfaindex = $User_Preferences->{mtfaindex};
--my $gsize = $User_Preferences->{gsize};
--my $MT_fasta = $User_Preferences->{MT_fasta};
-+my $hsindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{hsindex};
-+my $faindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{faindex};
-+my $lastindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{lastindex};
-+my $mtfaindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{mtfaindex};
-+my $gsize = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{gsize};
-+my $MT_fasta = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{MT_fasta};
- 
- #COMPUTATION
- my $threads = $User_Preferences->{threads};
-@@ -200,7 +209,7 @@
- 
-   #PLOT DELETIONS
-   print scalar(localtime).":Plot deletions/duplications\n";
--  system("R CMD BATCH --no-save --no-restore \'--args $msize $orihs $orihe $orils $orile $sizelimit indel/$tag.cluster indel/$tag.breakpoint $tag $hplimit $MT_fasta $flank\' delplot.R");
-+  system("R CMD BATCH --no-save --no-restore \'--args $msize $orihs $orihe $orils $orile $sizelimit indel/$tag.cluster indel/$tag.breakpoint $tag $hplimit $MT_fasta $flank\' $RealBin/delplot.R");
- }
- 
- if($rmtmp eq 'yes'){
-@@ -1033,5 +1042,3 @@
-   }
-   close(CF);
- }
--
--
---- MitoSAlt_SE1.1.1.pl
-+++ MitoSAlt_SE1.1.1_modified.pl
-@@ -3,6 +3,15 @@
- use warnings;
- use List::Util qw(first min max sum);
- use Data::Dumper;
-+use FindBin qw($RealBin);
-+
-+#CREATE NEW DIRECTORIES
-+mkdir("log");
-+mkdir("indel");
-+mkdir("bam");
-+mkdir("tab");
-+mkdir("bw");
-+mkdir("plot");
- 
- #INPUT 
- my $config_file = $ARGV[0];
-@@ -52,12 +61,12 @@
++#CONDA: RELATIVE DATABASE PATHS ARE RESOLVED AGAINST $MITOSALT_DATA WHEN IT IS SET
++if(defined $ENV{MITOSALT_DATA}){
++  for my $key (qw(hsindex faindex lastindex mtfaindex gsize MT_fasta)){
++    my $path = $User_Preferences->{$key};
++    $User_Preferences->{$key} = "$ENV{MITOSALT_DATA}/$path" if defined $path && $path ne "" && $path !~ m{^/};
++  }
++}
+ my $hsindex = $User_Preferences->{hsindex};
+ my $faindex = $User_Preferences->{faindex};
+ my $lastindex = $User_Preferences->{lastindex};
+--- a/MitoSAlt_SE.pl
++++ b/MitoSAlt_SE.pl
+@@ -185,6 +185,13 @@
  my $bg2bw = $User_Preferences->{bg2bw};
  
  #DATABASES
--my $hsindex = $User_Preferences->{hsindex};
--my $faindex = $User_Preferences->{faindex};
--my $lastindex = $User_Preferences->{lastindex};
--my $mtfaindex = $User_Preferences->{mtfaindex};
--my $gsize = $User_Preferences->{gsize};
--my $MT_fasta = $User_Preferences->{MT_fasta};
-+my $hsindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{hsindex};
-+my $faindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{faindex};
-+my $lastindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{lastindex};
-+my $mtfaindex = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{mtfaindex};
-+my $gsize = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{gsize};
-+my $MT_fasta = $ENV{MITOSALT_DATA} . "/" . $User_Preferences->{MT_fasta};
- 
- #COMPUTATION
- my $threads = $User_Preferences->{threads};
-@@ -196,7 +205,7 @@
- 
-   #PLOT DELETIONS
-   print scalar(localtime).":Plot deletions/duplications\n";
--  system("R CMD BATCH --no-save --no-restore \'--args $msize $orihs $orihe $orils $orile $sizelimit indel/$tag.cluster indel/$tag.breakpoint $tag $hplimit $MT_fasta $flank\' delplot.R");
-+  system("R CMD BATCH --no-save --no-restore \'--args $msize $orihs $orihe $orils $orile $sizelimit indel/$tag.cluster indel/$tag.breakpoint $tag $hplimit $MT_fasta $flank\' $RealBin/delplot.R");
- }
- 
- if($rmtmp eq 'yes'){
++#CONDA: RELATIVE DATABASE PATHS ARE RESOLVED AGAINST $MITOSALT_DATA WHEN IT IS SET
++if(defined $ENV{MITOSALT_DATA}){
++  for my $key (qw(hsindex faindex lastindex mtfaindex gsize MT_fasta)){
++    my $path = $User_Preferences->{$key};
++    $User_Preferences->{$key} = "$ENV{MITOSALT_DATA}/$path" if defined $path && $path ne "" && $path !~ m{^/};
++  }
++}
+ my $hsindex = $User_Preferences->{hsindex};
+ my $faindex = $User_Preferences->{faindex};
+ my $lastindex = $User_Preferences->{lastindex};

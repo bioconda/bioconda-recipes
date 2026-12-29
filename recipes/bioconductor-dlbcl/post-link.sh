@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "dlbcl-1.50.0"
+installBiocDataPackage.sh "dlbcl-1.54.0"

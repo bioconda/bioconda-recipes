@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "micrornaome-1.32.0"
+installBiocDataPackage.sh "micrornaome-1.36.0"

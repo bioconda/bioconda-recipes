@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mvoutdata-1.46.0"
+installBiocDataPackage.sh "mvoutdata-1.50.0"

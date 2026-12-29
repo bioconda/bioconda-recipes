@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "colonca-1.52.0"
+installBiocDataPackage.sh "colonca-1.56.0"

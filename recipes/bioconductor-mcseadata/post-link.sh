@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mcseadata-1.30.0"
+installBiocDataPackage.sh "mcseadata-1.34.0"

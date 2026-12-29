@@ -1,13 +1,15 @@
 #!/bin/bash
+set -euo pipefail
 
-sed -i 's/from collections import namedtuple, Iterable/from collections import namedtuple\nfrom collections.abc import Iterable/' tabulate.py
-sed -i 's/from itertools import zip_longest as izip_longest/from itertools import zip_longest/' tabulate.py
+# eKLIPse vendors tabulate 0.7.7; use the conda package instead.
+rm -f tabulate.py
 
 chmod +x eKLIPse.py
 sed -i '1s|.*|#!/usr/bin/env python\n&|' eKLIPse.py
-mkdir -p ${PREFIX}/bin
-mkdir -p ${PREFIX}/bin/data
-mkdir -p ${PREFIX}/bin/doc
-cp -r data/* ${PREFIX}/bin/data/
-cp -r doc/* ${PREFIX}/bin/doc/
-cp -r *py  ${PREFIX}/bin/
+
+# Keep the modules out of $PREFIX/bin: there they shadow same-named
+# packages (e.g. tabulate) for every other Python script in the env.
+SHARE="${PREFIX}/share/${PKG_NAME}"
+mkdir -p "${SHARE}" "${PREFIX}/bin"
+cp -r data doc *.py "${SHARE}/"
+ln -s "../share/${PKG_NAME}/eKLIPse.py" "${PREFIX}/bin/eKLIPse.py"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "tabulamurissenisdata-1.16.0"
+installBiocDataPackage.sh "tabulamurissenisdata-1.20.0"

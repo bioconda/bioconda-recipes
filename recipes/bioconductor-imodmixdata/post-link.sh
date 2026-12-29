@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "imodmixdata-1.0.0"
+installBiocDataPackage.sh "imodmixdata-1.4.0"

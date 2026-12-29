@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "hapmap500ksty-1.52.0"
+installBiocDataPackage.sh "hapmap500ksty-1.56.0"

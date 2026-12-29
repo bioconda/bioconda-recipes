@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "xcoredata-1.14.0"
+installBiocDataPackage.sh "xcoredata-1.18.0"

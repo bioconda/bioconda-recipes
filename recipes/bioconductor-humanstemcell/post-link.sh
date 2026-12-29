@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "humanstemcell-0.50.0"
+installBiocDataPackage.sh "humanstemcell-0.54.0"

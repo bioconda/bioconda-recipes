@@ -3,14 +3,12 @@ set -euo pipefail
 
 "${PYTHON}" -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
 
-# Two data files are shipped with the source and are needed at runtime:
-# ecoli.fa (full-length E. coli 16S rRNA reference, J01859.1) and rf_model.pkl
-# (Random Forest model for primer presence prediction). Both are CC0-1.0, see
-# "LICENSE for files .pkl and .fa".
-DATA_DIR="${PREFIX}/share/${PKG_NAME}"
-mkdir -p "${DATA_DIR}"
-cp ecoli.fa rf_model.pkl "${DATA_DIR}/"
+# setup.py lists the data files twice: into share/hvrlocator, which is where
+# data_file_path() looks for them and where conda packages keep shared data, and
+# into the prefix root (a data_files entry with an empty destination). Keep only
+# the former.
+rm -f "${PREFIX}/ecoli.fa" "${PREFIX}/ecoli.tsv" "${PREFIX}/ecoli_rf_model.npz"
 
-# hvrlocator falls back to os.path.dirname(__file__)/ecoli.fa when --ecoli is
-# not given, so the reference has to be next to the module as well.
-cp ecoli.fa "${SP_DIR}/ecoli.fa"
+for data_file in ecoli.fa ecoli.tsv ecoli_rf_model.npz; do
+    test -s "${PREFIX}/share/hvrlocator/${data_file}"
+done

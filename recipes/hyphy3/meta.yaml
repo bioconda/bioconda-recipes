@@ -1,0 +1,85 @@
+# CLI-only package: the nanobind Python API ships separately as
+# python-hyphy3, so this recipe compiles once per platform instead of
+# once per python variant.
+
+{% set name = "hyphy3" %}
+{% set version = "0.2.0" %}
+{% set sha256 = "618b06856f136ade94fc35867ff3a770cfc65ba0d84bf989ff11a8626872e674" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/veg/hyphy-3/archive/refs/tags/v{{ version }}.tar.gz
+    sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x.x") }}
+
+requirements:
+  build:
+    - ninja
+    - cmake
+    - {{ compiler("cxx") }}
+    - {{ stdlib("c") }}
+  host:
+    # headers-only; build.sh points upstream's FetchContent at it
+    - eigen
+    - llvm-openmp  # [osx]
+    - libgomp      # [linux]
+  run:
+    - libgomp      # [linux]
+
+test:
+  commands:
+    # every hyphy3-* name is a symlink to the driver; --help exercises
+    # symlink -> argv[0] dispatch -> exit 0
+    - hyphy3 --help
+    - hyphy3-fel --help
+    - hyphy3-meme --help
+    - hyphy3-busted --help
+    - hyphy3-absrel --help
+    - hyphy3-relax --help
+    - hyphy3-fubar --help
+    - hyphy3-prime --help
+    - hyphy3-forecast --help
+    - hyphy3-gard --help
+    - hyphy3-slac --help
+    - hyphy3-dfel --help
+    - hyphy3-contrast-fel --help
+    - hyphy3-mss --help
+    - hyphy3-ohmic --help
+    - hyphy3-tree --help
+    - hyphy3-joint-align --help
+    - hyphy3-characterize --help
+    - hyphy3-walrus --help
+    - hyphy3-expcm --help
+
+about:
+  home: "https://hyphy.org"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Next-generation high-performance comparative sequence analysis and phylogenetics."
+  description: |
+    HyPhy 3 is a ground-up C++ rewrite of HyPhy providing site- and
+    branch-level selection analyses (FEL, MEME, BUSTED, aBSREL, RELAX, FUBAR,
+    PRIME, SLAC, dFEL, Contrast-FEL), recombination screening (GARD),
+    mutational fitness forecasting (FORECAST), co-selection networks
+    (OHMiC), joint alignment, and a unified `hyphy3`
+    dispatcher. This package contains the command-line binaries (installed
+    as `hyphy3-*` symlinks to the `hyphy3` driver); the `hyphy3` Python API
+    (nanobind bindings, including the differentiable-likelihood/autograd
+    interface) is provided by the separate `python-hyphy3` package.
+  dev_url: "https://github.com/veg/hyphy-3"
+  doc_url: "https://hyphy.org"
+
+extra:
+  recipe-maintainers:
+    - d-callan
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

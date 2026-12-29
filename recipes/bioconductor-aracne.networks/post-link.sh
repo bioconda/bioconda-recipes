@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "aracne.networks-1.36.0"
+installBiocDataPackage.sh "aracne.networks-1.40.0"

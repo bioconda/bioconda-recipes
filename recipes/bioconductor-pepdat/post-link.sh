@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "pepdat-1.30.0"
+installBiocDataPackage.sh "pepdat-1.34.0"

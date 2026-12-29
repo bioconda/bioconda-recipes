@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "minfidataepic-1.36.0"
+installBiocDataPackage.sh "minfidataepic-1.40.0"

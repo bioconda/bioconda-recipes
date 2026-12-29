@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "eatonetalchipseq-0.48.0"
+installBiocDataPackage.sh "eatonetalchipseq-0.52.0"

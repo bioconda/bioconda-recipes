@@ -1,0 +1,67 @@
+{% set name = "kinasm" %}
+{% set version = "0.3.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/hchenglab-bioinfo/kinasm/releases/download/v{{ version }}/kinasm-v{{ version }}-src.tar.gz
+  sha256: ce26c84b4f98e2abb03b0d9ae5e006f362e3f3d00a1980ab94f256f09cc1a8c6
+
+build:
+  number: 0
+  skip: true  # [not (linux and x86_64)]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script: |
+    set -euo pipefail
+    export KINASM_JOBS=1
+    cmake -S . -B build -G "Unix Makefiles" ${CMAKE_ARGS} -DCMAKE_BUILD_TYPE=Release -DKINASM_ENABLE_NATIVE=OFF -DKINASM_ENABLE_CURL=OFF
+    cmake --build build --target kinasm --parallel "${CPU_COUNT}"
+    install -Dm755 build/kinasm "${PREFIX}/bin/kinasm"
+    install -Dm644 completion/kinasm.bash "${PREFIX}/share/bash-completion/completions/kinasm"
+    install -Dm644 completion/conda_activate.sh "${PREFIX}/etc/conda/activate.d/kinasm.sh"
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.20
+    - make
+    - pkg-config
+  host:
+    - zlib
+    - bzip2
+    - xz
+
+test:
+  commands:
+    - export LC_ALL=C
+    - kinasm -v | grep -Fx '{{ version }}'
+    - printf 'H\tVN:Z:1.0\nS\tn1\tACGT\n' > tiny.gfa
+    - printf '>n1\nACGT\n' > expected.fa
+    - kinasm gfa2fa -g tiny.gfa -t 1 -o plain.fa
+    - cmp expected.fa plain.fa
+    - kinasm split -g tiny.gfa -n smoke -p parts -t 1
+    - kinasm gfa2fa -g parts.comp0.gfa.gz -t 1 | cmp expected.fa -
+    - kinasm gfa2fa -g parts.comp0.gfa.gz -t 1 -o round.fa.gz
+    - gzip -dc round.fa.gz | cmp expected.fa -
+    - bash -ec 'exe=$(command -v kinasm); export CONDA_PREFIX="${exe%/bin/kinasm}"; . "$CONDA_PREFIX/etc/conda/activate.d/kinasm.sh"; complete -p kinasm'
+
+about:
+  home: https://github.com/hchenglab-bioinfo/kinasm
+  license: MIT AND BSD-3-Clause AND CC0-1.0
+  license_file:
+    - LICENSE
+    - external/minimap2/LICENSE.txt
+    - external/WFA2-lib/LICENSE
+    - external/htslib/LICENSE
+    - external/htslib/htscodecs/LICENSE.md
+  summary: Merge the hifiasm graphs of related genomes, such as a family trio or several samples of one individual, and fill the gaps in their contigs
+  doc_url: https://kinasm.readthedocs.io
+
+extra:
+  recipe-maintainers:
+    - duzezhen

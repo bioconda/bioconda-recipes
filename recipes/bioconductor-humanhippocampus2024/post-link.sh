@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "humanhippocampus2024-1.2.0"
+installBiocDataPackage.sh "humanhippocampus2024-1.6.0"

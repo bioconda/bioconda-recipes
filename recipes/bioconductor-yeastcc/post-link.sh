@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "yeastcc-1.50.0"
+installBiocDataPackage.sh "yeastcc-1.54.0"

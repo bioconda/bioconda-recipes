@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "kodata-1.36.0"
+installBiocDataPackage.sh "kodata-1.40.0"

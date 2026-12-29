@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "sclcbam-1.42.0"
+installBiocDataPackage.sh "sclcbam-1.46.0"

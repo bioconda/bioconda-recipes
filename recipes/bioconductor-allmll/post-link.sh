@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "allmll-1.50.0"
+installBiocDataPackage.sh "allmll-1.54.0"

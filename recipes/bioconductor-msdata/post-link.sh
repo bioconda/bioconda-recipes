@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "msdata-0.50.0"
+installBiocDataPackage.sh "msdata-0.53.1"

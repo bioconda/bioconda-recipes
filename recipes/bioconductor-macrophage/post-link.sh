@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "macrophage-1.26.0"
+installBiocDataPackage.sh "macrophage-1.30.0"

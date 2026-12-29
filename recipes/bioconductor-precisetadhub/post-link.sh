@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "precisetadhub-1.18.0"
+installBiocDataPackage.sh "precisetadhub-1.22.0"

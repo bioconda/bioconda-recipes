@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "seqc-1.44.0"
+installBiocDataPackage.sh "seqc-1.48.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "prostatecancertaylor-1.38.0"
+installBiocDataPackage.sh "prostatecancertaylor-1.42.0"

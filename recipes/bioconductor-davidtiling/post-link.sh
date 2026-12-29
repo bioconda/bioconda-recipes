@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "davidtiling-1.50.0"
+installBiocDataPackage.sh "davidtiling-1.54.0"

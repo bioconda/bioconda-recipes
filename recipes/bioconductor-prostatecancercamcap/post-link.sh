@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "prostatecancercamcap-1.38.0"
+installBiocDataPackage.sh "prostatecancercamcap-1.42.0"

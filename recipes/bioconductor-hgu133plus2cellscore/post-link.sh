@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "hgu133plus2cellscore-1.30.0"
+installBiocDataPackage.sh "hgu133plus2cellscore-1.34.0"

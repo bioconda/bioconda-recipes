@@ -55,7 +55,7 @@ stages:
               export OSTYPE="linux-gnu"
               export CI="true"
               bioconda-utils build recipes config.yml \
-                  --docker --mulled-build-and-test \
+                  --docker --container-export /tmp/artifacts/images \
                   --git-range origin/"$SYSTEM_PULLREQUEST_TARGETBRANCH"...HEAD
             displayName: Test
 
@@ -69,18 +69,6 @@ stages:
               for n in index.html channeldata.json linux-64 osx-64 noarch; do
                 cp -rv $n /tmp/artifacts/packages || true
               done
-              if command -V docker >/dev/null; then
-                mkdir -p /tmp/artifacts/images
-                cd /tmp/artifacts/images
-                docker image ls --format='{{.Repository}}:{{.Tag}}' | \
-                  { grep biocontainers || true ; } | \
-                  xargs -n1 -P4 bash -c '
-                    test -n "${1+x}" || exit 0
-                    echo "Start compressing docker image ${1} ..."
-                    docker save "${1}" | gzip -c > "${1##*/}.tar.gz"
-                    echo "Finished compressing docker image ${1} ."
-                    ' --
-              fi
               ) || true
             displayName: Prepare artifacts
 

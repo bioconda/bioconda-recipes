@@ -1,0 +1,73 @@
+{% set name = "cleansweep" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/broadinstitute/cleansweep/archive/refs/tags/v{{ version }}.tar.gz
+  # Replace with the checksum of the release tarball (see bioconda/README.md)
+  sha256: 5490aed33d08d89491141591e07e27dbc42fb636a10e3ae44c9d7aede2f3aa9e
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - cleansweep = cleansweep.main:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - flit-core >=3.2,<4
+  run:
+    - python >=3.10
+    - numpy
+    - pandas
+    - scipy
+    - pymc >=5.12,<5.24
+    - arviz <1
+    - pytensor
+    - biopython
+    - joblib
+    - matplotlib-base
+    - seaborn-base
+    - typing_extensions
+    - bcftools
+    - mummer4
+    - bwa
+    - samtools
+
+test:
+  imports:
+    - cleansweep.main
+  commands:
+    - cleansweep --help
+    - cleansweep --version
+    - bcftools --version
+    - nucmer --version
+    # bwa has no --version option and exits with code 1 when run without arguments
+    - (bwa 2>&1 || true) | grep Version
+    - samtools --version
+
+about:
+  home: https://github.com/broadinstitute/cleansweep
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Strain-specific variant calling from plate sweep data.
+  description: |
+    CleanSweep calls the variants of one bacterial strain from sequencing
+    data of a plate sweep, a sample that contains several strains. It masks
+    regions shared with the other strains, aligns reads with BWA, and filters
+    the variants called by Pilon using the depth of coverage of the strain.
+  dev_url: https://github.com/broadinstitute/cleansweep
+  doc_url: https://broadinstitute.github.io/cleansweep
+
+extra:
+  recipe-maintainers:
+    - marcoteix

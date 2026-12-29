@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "mofadata-1.26.0"
+installBiocDataPackage.sh "mofadata-1.30.0"

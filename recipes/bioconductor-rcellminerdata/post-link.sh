@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "rcellminerdata-2.32.0"
+installBiocDataPackage.sh "rcellminerdata-2.36.0"

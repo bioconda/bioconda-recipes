@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "prebsdata-1.46.0"
+installBiocDataPackage.sh "prebsdata-1.50.0"

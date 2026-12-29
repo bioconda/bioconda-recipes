@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "yeastexpdata-0.56.0"
+installBiocDataPackage.sh "yeastexpdata-0.60.0"

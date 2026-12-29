@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "flowploidydata-1.36.0"
+installBiocDataPackage.sh "flowploidydata-1.40.0"

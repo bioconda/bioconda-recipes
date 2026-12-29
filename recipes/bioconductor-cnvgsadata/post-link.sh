@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "cnvgsadata-1.46.0"
+installBiocDataPackage.sh "cnvgsadata-1.50.0"

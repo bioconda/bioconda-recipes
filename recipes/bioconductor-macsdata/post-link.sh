@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "macsdata-1.18.0"
+installBiocDataPackage.sh "macsdata-1.22.0"

@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "affydata-1.58.0"
+installBiocDataPackage.sh "affydata-1.62.0"

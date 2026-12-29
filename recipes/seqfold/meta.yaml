@@ -1,5 +1,5 @@
 {% set name = "seqfold" %}
-{% set version = "0.9.0" %}
+{% set version = "0.10.2" %}
 
 package:
   name: {{ name|lower }}
@@ -7,24 +7,29 @@ package:
 
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 81d44a673c2dd18754276aaabaae8cfcad0c5eb3f33879cd134343369ffdcdb5
-  patches:
-    - requirements.patch
+  sha256: 45e090094ff240371301bde9926b781fcef6ce7e8a9da98df5580918a51b83af
 
 build:
-  noarch: python
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  # since 0.10, seqfold's folding is a Rust extension that maturin builds
   number: 0
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   run_exports:
     - {{ pin_subpackage(name|lower, max_pin="x.x") }}
 
 requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
   host:
-    - python >=3.5
+    - python
     - pip
-    - setuptools >=61.0
+    - maturin >=1.0,<2.0
   run:
-    - python >=3.5
+    - python
 
 test:
   imports:
@@ -39,8 +44,13 @@ about:
   home: https://github.com/Lattice-Automation/seqfold
   summary: Predict the minimum free energy and structure of nucleic acids.
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
 
 extra:
   recipe-maintainers:
     - jonas-fuchs
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

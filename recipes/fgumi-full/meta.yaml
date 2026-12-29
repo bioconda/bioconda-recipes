@@ -1,0 +1,68 @@
+{% set name = "fgumi-full" %}
+{% set upstream_name = "fgumi" %}
+{% set version = "0.9.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/fulcrumgenomics/{{ upstream_name }}/archive/v{{ version }}.tar.gz
+  sha256: 5c3afcfa5802ef6239534d02d778b533e23cbb0714b8a37079c9ed25338844b8
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+  host:
+    - zlib
+  run:
+    - r-base
+    - r-ggplot2
+    - r-scales
+  run_constrained:
+    - fgumi <0a0
+
+test:
+  commands:
+    - fgumi --version
+    - fgumi --help
+    - fgumi compare --help
+    - fgumi simulate --help
+    - fgumi runall --help
+
+about:
+  home: "https://github.com/fulcrumgenomics/{{ upstream_name }}"
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "High-performance tools for UMI-tagged sequencing data (with aligner-bwa-mem3, compare, and simulate features)."
+  description: |
+    fgumi built with the optional aligner-bwa-mem3, compare, and simulate features
+    enabled in addition to default consensus support.
+
+    Platform limitations:
+    - Supported on x86_64 and aarch64/arm64 only (the in-process bwa-mem3 aligner
+      requires x86_64 or arm64 SIMD support).
+    - On x86_64, the binary requires a CPU with AVX2 instructions; pre-AVX2 CPUs
+      will fail with SIGILL. Use the standard fgumi package on older x86_64 CPUs.
+  dev_url: "https://github.com/fulcrumgenomics/{{ upstream_name }}"
+  doc_url: "https://github.com/fulcrumgenomics/{{ upstream_name }}/blob/v{{ version }}/README.md"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - nh13
+    - tfenne

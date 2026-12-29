@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "flowsorted.cordblood.450k-1.38.0"
+installBiocDataPackage.sh "flowsorted.cordblood.450k-1.42.0"
