@@ -1,0 +1,67 @@
+{% set name = "assemblytrace" %}
+{% set version = "1.1.0" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/a/assemblytrace/assemblytrace-{{ version }}.tar.gz
+  sha256: 13b484f13232764fde799d2595698fe488865bd2ba9f5a5950c0aaca73a689e8
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - assemblytrace = assemblytrace.cli:cli_entry
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=68
+  run:
+    - python >={{ python_min }}
+    - biopython >=1.81,<2
+    - pysam >=0.22
+
+test:
+  requires:
+    - python {{ python_min }}
+  imports:
+    - assemblytrace
+    - assemblytrace.seqcol
+    - assemblytrace.project
+  commands:
+    - assemblytrace --version
+    - assemblytrace --help
+    - assemblytrace scan --help
+
+about:
+  home: https://github.com/maciejkochanowski/AssemblyTrace
+  summary: Identify genome assembly versions, attribute project files to them and lift annotations exactly between versions
+  description: |
+    A genome project accumulates assembly versions (a draft, polishing rounds,
+    curated and renamed copies for submission) and files made from them.
+    AssemblyTrace gives every FASTA GA4GH refget sequence-collection digests,
+    describes exactly how versions differ without an external aligner,
+    assesses which versions are consistent with annotations, proteins,
+    alignments, variant calls and QC reports, moves GFF3/GTF, BED and VCF
+    records exactly between versions, and writes an HTML report, PROV-JSON,
+    an RO-Crate and a lockfile. Insufficient evidence remains unresolved.
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/maciejkochanowski/AssemblyTrace
+  doc_url: https://github.com/maciejkochanowski/AssemblyTrace#readme
+
+extra:
+  identifiers:
+    - biotools:assemblytrace
+    - doi:10.5281/zenodo.24668118
+  recipe-maintainers:
+    - maciejkochanowski

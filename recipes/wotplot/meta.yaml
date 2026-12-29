@@ -1,0 +1,48 @@
+{% set name = "wotplot" %}
+{% set version = "0.5.1" %}
+{% set sha256 = "97b3242c533b6088dbfde57135925d2074a17134b0929edec5328f3e7200667d" %}
+{% set python_min = "3.6" %}
+
+package:
+  name: "{{ name }}"
+  version: "{{ version }}"
+
+source:
+  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
+  sha256: "{{ sha256 }}"
+
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+  run_exports:
+    - "{{ pin_subpackage(name, max_pin='x.x') }}"
+
+requirements:
+  host:
+    - python >={{ python_min }}
+    - pip
+    - setuptools
+    - numpy
+  run:
+    - python >={{ python_min }}
+    - scipy >=0.9
+    - matplotlib-base
+    - pydivsufsort
+
+test:
+  commands:
+    - python -c "import wotplot as wp; import numpy as np; assert np.array_equal(wp.DotPlotMatrix('ACGT', 'AT', 1).mat.toarray(), np.array([[-1, 0, 0, 1], [1,0,0,-1]]))"
+  imports:
+    - "{{ name }}"
+
+about:
+  home: "https://github.com/fedarko/wotplot"
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: "Small Python library for creating and visualizing dot plot matrices"
+
+extra:
+  recipe-maintainers:
+    - fedarko

@@ -1,66 +1,99 @@
 {% set name = "gargammel" %}
-{% set version = "1.1.4" %}
-{% set sha256_gargammel = "620631e18ee2b4094a154a85cbd2fba9a5771c04daa028d7d1401f8a115a2963" %}
-{% set sha256_libgab = "2cadc9dedccbd19f274585b830ecc3ecde635a001e7ddd7f88ba9fe8e3a537e3" %}
+{% set version = "1.3.1" %}
+{% set sha256_gargammel = "6111da08efa2e490a5b9c6cf7a5a2cb57474488830438f1fc00ba5925aaf0ead" %}
+# libgab master after 1.1.0 (gargammel clones libgab without a pin): it has the
+# FastQParser fix for EOF on aarch64, where char is unsigned
+{% set libgab_commit = "7342b985a8b731c4ae9fc6c2a38de5e865498768" %}
+{% set sha256_libgab = "c404578183fcb9ff02b550f45dcabda073f93925b4164cb2825f7717abdcb316" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  - url: https://github.com/grenaud/libgab/archive/304eeb83444201b4b5557e954ee6c7ffa367adc0.tar.gz
+  - url: https://github.com/grenaud/libgab/archive/{{ libgab_commit }}.tar.gz
     sha256: {{ sha256_libgab }}
     folder: gargammel/libgab
   - url: https://github.com/grenaud/gargammel/archive/refs/tags/{{ version }}.tar.gz
     sha256: {{ sha256_gargammel }}
     folder: gargammel
     patches:
-      - 0001-gargammel-Makefile-nobamtools.patch
       - 0002-libgab-Makefile-removed-CXX.patch
+      - test_seqprof_grep.patch  # macOS grep has no -P; in upstream after 1.3.1
+  # license of the statically linked bamtools
+  - url: https://raw.githubusercontent.com/pezmaster31/bamtools/v2.5.3/LICENSE
+    sha256: 5e7778d3cdfaa6fd80cb653d7a95fa76b1a89231c2ce62e6d875039464743fe1
+    folder: bamtools-LICENSE
 
 build:
   number: 0
   run_exports:
     - {{ pin_subpackage('gargammel', max_pin="x") }}
+  ignore_run_exports:
+    # libbamtools.a is linked statically
+    - bamtools
 
 requirements:
   build:
     - make
+    - coreutils  # md5sum and timeout, used by the test suite run in build.sh (macOS)
     - {{ compiler('cxx') }}
-    - pkg-config
+    - {{ stdlib('c') }}
   host:
-    - gsl
+    - bamtools
     - zlib
-    - bamtools ==2.5.3
   run:
-    - openssl
     - perl
-    - gsl
-    - art
+    - python  # src/makeTrustedBed.py
     - samtools
+    # gargammel.pl reads plain and gzipped size files with "gunzip -f -c" (needs GNU gzip)
+    - gzip
 
 test:
+  requires:
+    - coreutils  # md5sum and timeout, used by run_test.sh
+  source_files:
+    - gargammel/tests
+    - gargammel/examplesMapDamage
+    - gargammel/src/dnacomp.txt
+    - gargammel/src/seqsim_profiles
   commands:
-    - gargammel --help
-    - adptSim --help | grep -q 'adptSim'
-    - deamSim --help | grep -q 'deamSim'
-    - fasta2fastas --help | grep -q 'fasta2fastas'
-    - fragSim --help | grep -q 'fragSim'
+    - gargammel --help 2>&1 | grep -q "gargammel"
+    - fragSim 2>&1 | grep -q "fragSim"
+    - deamSim 2>&1 | grep -q "deamSim"
+    - adptSim 2>&1 | grep -q "adptSim"
+    - fasta2fastas 2>&1 | grep -q "fasta2fastas"
+    - damage_patterns2prof 2>&1 | grep -q "damage_patterns2prof"
+    - mapDamage2prof 2>&1 | grep -q "mapDamage2prof"
+    - seqSim -h 2>&1 | grep -q "seqSim"
+    - seqProf --help 2>&1 | grep -q "seqProf"
+    - makeTrustedBed.py --help | grep -q "makeTrustedBed"
+    - test -s ${PREFIX}/libexec/gargammel/src/matrices/single-5.dat
 
 about:
   home: "https://github.com/grenaud/gargammel"
+  dev_url: "https://github.com/grenaud/gargammel"
+  doc_url: "https://github.com/grenaud/gargammel/blob/{{ version }}/README.md"
   license: "GPL-3.0-only"
   license_family: GPL3
-  license_file: "gargammel/LICENSE"
+  license_file:
+    - gargammel/LICENSE
+    - gargammel/libgab/LICENSE
+    - gargammel/libgab/gzstream/COPYING.LIB
+    - bamtools-LICENSE/LICENSE
   summary: "Tool for simulating ancient DNA datasets."
   description: |
     gargammel is a set of programs aimed at simulating ancient DNA
-    fragments. For ancient hominin samples our program can also 
-    simulate various levels of present-day human contamination and 
-    microbial contamination.
-  dev_url: "https://github.com/grenaud/gargammel"
+    fragments. For ancient hominin samples our program can also
+    simulate various levels of present-day human contamination and
+    microbial contamination. The sequencing step is done by seqSim,
+    a re-implementation of ART's art_illumina (GPL-3.0-or-later,
+    Huang et al. 2012) with its quality profiles built in, so ART is
+    not needed; seqProf builds quality profiles from aligned reads.
 
 extra:
+  identifiers:
+    - doi:10.1093/bioinformatics/btw670
   additional-platforms:
     - linux-aarch64
     - osx-arm64

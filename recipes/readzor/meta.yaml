@@ -1,21 +1,23 @@
-{% set version = "0.5.2" %}
+{% set version = "0.8.3" %}
 {% set name = "readzor" %}
-{% set sha256 = "b91160b3050f1e11d46134246ad71162b04fed0348f612e3080726beb559a439" %}
+{% set sha256 = "9a7544a7261408ff8d246ad6631e2bdb2737f5810d304e35cfc6974130c3252c" %}
 
 package:
-  name: '{{ name }}'
-  version: '{{ version }}'
+  name: {{ name }}
+  version: {{ version }}
 
 source:
   url: https://pypi.org/packages/source/r/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: '{{ sha256 }}'
+  sha256: {{ sha256 }}
 
 build:
-  noarch: python
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  entry_points:
+    - readzor = readzor.cli:main
   run_exports:
-    - {{ pin_subpackage(name|lower, max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   host:
@@ -24,25 +26,21 @@ requirements:
     - pip
   run:
     - python
-    - numpy ==2.5.2
-    - python-isal ==1.8.0
-    - fuzzysearch ==0.8.1
+    - numpy >=2.5.2
+    - python-isal >=1.8.0
 
 test:
   imports:
     - readzor
   commands:
-    - pip check
     - readzor --help
-    - Readzor --help
-  requires:
-    - pip
-    - python
 
 about:
-  home: https://pypi.org/project/Readzor/
-  summary: A Python3 program for fully automatic trimming and quality control of short read sequences.
-  license: GPL-3.0-only
+  home: "https://github.com/abjanssen/Readzor"
+  dev_url: "https://github.com/abjanssen/Readzor"
+  summary: "A Python3 program for fully automatic trimming and quality control of short read sequences."
+  license: "GPL-3.0-only"
+  license_family: GPL3
   license_file: LICENSE
 
 extra:

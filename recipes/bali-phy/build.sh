@@ -2,10 +2,13 @@
 
 set -vex
 
-# Show the compiler used for the C++23 build on macOS.
-case "${target_platform}" in osx-*)
+# conda-forge's Linux jemalloc uses dynamic TLS and can crash during model loading.
+allocator=system
+if [[ ${target_platform} == osx-* ]]; then
+    allocator=jemalloc
+    # Show the compiler used for the C++23 build on macOS.
     ${CXX} -v
-esac
+fi
 
 export BOOST_ROOT="${PREFIX}"
 export PKG_CONFIG_LIBDIR="${PREFIX}/lib/pkgconfig:${PREFIX}/share/pkgconfig"
@@ -28,6 +31,7 @@ meson setup \
     --prefix="$PREFIX" \
     --buildtype=release \
     --wrap-mode=nodownload \
+    -Dallocator="$allocator" \
     -Db_ndebug=true \
     builddir .
 
