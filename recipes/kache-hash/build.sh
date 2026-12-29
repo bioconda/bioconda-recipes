@@ -3,9 +3,10 @@ set -euxo pipefail
 
 # The static and the shared libraries, side by side, with the headers, the
 # CMake package, and the pkg-config files; the shared build installs last, so
-# that its pkg-config file, which serves both types, is the one kept. The
-# libraries compile their tables for x86-64-v3 (AVX2) and for x86-64-v4
-# (AVX-512), and run the latter on CPUs with AVX-512. The tests and the
+# that its pkg-config file, which serves both types, is the one kept. On
+# x86-64, the libraries compile their tables for x86-64-v3 (AVX2) and for
+# x86-64-v4 (AVX-512), and run the latter on CPUs with AVX-512; on AArch64,
+# they compile them for the toolchain's baseline, with NEON. The tests and the
 # examples stay out of the builds.
 for shared in OFF ON; do
     cmake -S . -B build-${shared} ${CMAKE_ARGS} \
