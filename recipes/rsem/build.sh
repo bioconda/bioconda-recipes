@@ -1,7 +1,7 @@
 #!/bin/bash
 set -x
 
-export CPPFLAGS="${CPPFLAGS} -I${PREFIX}/include -I. -DBOOST_NO_CXX98_FUNCTION_BASE=1"
+export CPPFLAGS="${CPPFLAGS} -I${PREFIX}/include -I. -DBOOST_NO_CXX98_FUNCTION_BASE=1 -UNDEBUG"
 export LDFLAGS="${LDFLAGS} -L${PREFIX}/lib"
 export CXXFLAGS="${CXXFLAGS} -O3 -std=c++14"
 
