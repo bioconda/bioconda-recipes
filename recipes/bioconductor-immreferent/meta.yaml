@@ -1,0 +1,53 @@
+{% set version = "1.2.0" %}
+{% set name = "immReferent" %}
+{% set bioc = "3.24" %}
+
+package:
+  name: bioconductor-{{ name|lower }}
+  version: '{{ version }}'
+
+source:
+  url:
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
+    - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
+    - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
+  md5: 4ec0215245c4136e4d9942ad5f8da588
+
+build:
+  number: 0
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("bioconductor-immreferent", max_pin="x.x") }}'
+  noarch: generic
+
+# Suggests: BiocManager, BiocStyle, knitr, mockery, spelling, rmarkdown, testthat (>= 3.0.0), withr
+requirements:
+  host:
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - r-base
+    - r-httr
+    - r-jsonlite
+    - r-rvest
+    - r-tibble
+    - r-yaml
+  run:
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - r-base
+    - r-httr
+    - r-jsonlite
+    - r-rvest
+    - r-tibble
+    - r-yaml
+
+test:
+  commands:
+    - $R -e "library('{{ name }}')"
+
+about:
+  home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
+  license: MIT + file LICENSE
+  summary: An Interface for Immune Receptor and HLA Gene Reference Data
+  description: Provides a consistent interface for downloading, storing, and accessing immune receptor (TCR/BCR) and HLA sequences from IMGT, IPD-IMGT/HLA, and OGRDB (AIRR-C). Supports export to popular analysis tools including MiXCR, TRUST4, Cell Ranger, and IgBLAST. This package serves as a core dependency for immunogenomics packages, ensuring reliable and high-quality sequence access with local caching for reproducibility.
+  license_file: LICENSE

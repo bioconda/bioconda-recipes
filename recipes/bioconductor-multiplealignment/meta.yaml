@@ -1,0 +1,50 @@
+{% set version = "1.0.0" %}
+{% set name = "MultipleAlignment" %}
+{% set bioc = "3.24" %}
+
+package:
+  name: bioconductor-{{ name|lower }}
+  version: '{{ version }}'
+
+source:
+  url:
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
+    - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
+    - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
+  md5: 4c9a4bacaf8239605d53de05cdaa544f
+
+build:
+  number: 0
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("bioconductor-multiplealignment", max_pin="x.x") }}'
+  noarch: generic
+
+# Suggests: pwalign, testthat, knitr, rmarkdown, BiocStyle
+requirements:
+  host:
+    - bioconductor-biocgenerics >=0.60.0,<0.61.0
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-seqinfo >=1.4.0,<1.5.0
+    - r-base
+  run:
+    - bioconductor-biocgenerics >=0.60.0,<0.61.0
+    - bioconductor-biostrings >=2.82.0,<2.83.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-seqinfo >=1.4.0,<1.5.0
+    - r-base
+
+test:
+  commands:
+    - $R -e "library('{{ name }}')"
+
+about:
+  home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
+  license: Artistic-2.0
+  summary: Representation of multiple sequence alignments in Bioconductor
+  description: The package implements a set of S4 classes (DNAMultipleAlignment, RNAMultipleAlignment, AAMultipleAlignment) for representing Multiple Sequence Alignments (MSA). The classes allow users to represent groups of aligned DNA, RNA or amino acid sequences as a single object. The package also provides functions to read/write such object from/to traditional MSA file formats including Stockholm and Clustal.

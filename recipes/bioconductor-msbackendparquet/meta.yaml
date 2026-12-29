@@ -1,0 +1,69 @@
+{% set version = "1.0.0" %}
+{% set name = "MsBackendParquet" %}
+{% set bioc = "3.24" %}
+
+package:
+  name: bioconductor-{{ name|lower }}
+  version: '{{ version }}'
+
+source:
+  url:
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
+    - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
+    - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
+  md5: 37b4addf4033d8335c9cd5420ade1734
+
+build:
+  number: 0
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("bioconductor-msbackendparquet", max_pin="x.x") }}'
+
+# Suggests: BiocStyle, bench, dplyr, knitr, MsDataHub, MsExperiment, mzR, rmarkdown, SpectraQL, testthat (>= 3.0.0)
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-mscoreutils >=1.26.0,<1.27.0
+    - bioconductor-protgenerics >=1.46.0,<1.47.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spectra >=1.24.0,<1.25.0
+    - r-arrow >=14.0.0
+    - r-base
+    - r-dbi
+    - r-duckdb >=1.2.0
+    - r-jsonlite
+    - r-progress
+    - libblas
+    - liblapack
+    - zlib
+    - liblzma-devel
+  run:
+    - bioconductor-biocparallel >=1.48.0,<1.49.0
+    - bioconductor-iranges >=2.48.0,<2.49.0
+    - bioconductor-mscoreutils >=1.26.0,<1.27.0
+    - bioconductor-protgenerics >=1.46.0,<1.47.0
+    - bioconductor-s4vectors >=0.52.0,<0.53.0
+    - bioconductor-spectra >=1.24.0,<1.25.0
+    - r-arrow >=14.0.0
+    - r-base
+    - r-dbi
+    - r-duckdb >=1.2.0
+    - r-jsonlite
+    - r-progress
+
+test:
+  commands:
+    - $R -e "library('{{ name }}')"
+
+about:
+  home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
+  license: Artistic-2.0
+  summary: Apache Parquet-based Mass Spectrometry Data Backend
+  description: Mass spectrometry (MS) data backend for the Spectra Bioconductor package that stores and retrieves spectra and peak data from on-disk Apache Parquet datasets. Spectra metadata together with m/z and intensity values are stored in a columnar Parquet format that supports compression, dictionary encoding and Hive-style partitioning. Datasets are written with the Apache Arrow R bindings and queried with DuckDB. Spectra variables are held in a bounded in-memory index so that filtering and metadata access are fast while peak data remains on disk.
