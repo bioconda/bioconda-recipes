@@ -1,4 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-rm -f binaries/{darwin,linux}/*
-cp -r * $PREFIX/
+mkdir -p "${PREFIX}/bin" "${PREFIX}/etc" "${PREFIX}/perl5"
+cp -r bin/* "${PREFIX}/bin/"
+cp -r etc/* "${PREFIX}/etc/"
+cp -r perl5/* "${PREFIX}/perl5/"
