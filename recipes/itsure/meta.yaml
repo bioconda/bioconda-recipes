@@ -1,0 +1,50 @@
+{% set name = "itsure" %}
+{% set version = "0.4.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/ayobi/ITSure/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 07caced91eebb1659a25eec777d9499ceb921a0017d1f4b793410913ed50efd7
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - itsure = itsure.cli:main
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.9
+    - numpy
+    - vsearch >=2.31.0
+
+test:
+  imports:
+    - itsure
+  commands:
+    - itsure --version
+    - itsure demo
+
+about:
+  home: https://github.com/ayobi/ITSure
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Identify fungal ITS2 sequences at an error rate you choose
+  dev_url: https://github.com/ayobi/ITSure
+
+extra:
+  recipe-maintainers:
+    - ayobi
+  identifiers:
+    - doi:10.5281/zenodo.25636221
