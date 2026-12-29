@@ -1,0 +1,64 @@
+{% set name = "mimicneoai" %}
+{% set version = "0.2.0b0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 03a13a9332720d3b35744e461c7738dcd455b488a2cbd5fc19c0c70578ba977a
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - mimicneoai = mimicneoai.cli.main:main
+    - mimicneoai-train-immunogenicity = mimicneoai.immunogenicity.train_immunogenicity:main
+  run_exports:
+    - {{ pin_subpackage('mimicneoai', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77.0.3
+    - wheel
+  run:
+    - python >=3.10
+    - numpy >=2.0.2
+    - pandas >=2.3.3
+    - pysam
+    - pyyaml >=6.0.3
+    - tqdm >=4.67.1
+    - vatools >=5.2.0
+
+test:
+  imports:
+    - mimicneoai
+    - pysam
+  commands:
+    - ref-transcript-mismatch-reporter --help
+    - mimicneoai --version
+    - mimicneoai --help
+    - mimicneoai cryptic --help
+    - mimicneoai microbial --help
+    - mimicneoai mutation-derived --help
+    - mimicneoai tiering --help
+    - mimicneoai immunogenicity-prediction --help
+    - mimicneoai mimicry --help
+    - mimicneoai rsem --help
+    - mimicneoai download_database --help
+    - mimicneoai-train-immunogenicity --help
+
+about:
+  home: https://github.com/BioStaCs-public/MimicNeoAI
+  doc_url: https://biostacs-public.github.io/MimicNeoAI/
+  license: Apache-2.0
+  license_file: LICENSE
+  summary: Discover and prioritise cryptic, microbial and mutation-derived epitopes and assess potential molecular mimicry.
+
+extra:
+  recipe-maintainers:
+    - TaoChen-Code

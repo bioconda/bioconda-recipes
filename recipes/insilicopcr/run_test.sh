@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A 600-base genome with one 400-base product, as an assembly (BLAST+) and as reads (BBTools, then BLAST+).
+# A 600-base genome with one 400-base product, as an assembly and as reads (BBTools).
 # test-F melts at 50.9 C on its site: ta=50 judges the assay at 50 C (since insilicoPCR 2.0, a site needs ta - 5).
 set -euo pipefail
 insilicoPCR --version | grep -qxF "insilicoPCR ${PKG_VERSION}"
@@ -21,9 +21,9 @@ done
 
 for input in genomes reads; do
   insilicoPCR -i "${input}" -p primers.fasta -o "out_${input}" -t 2
-  report="out_${input}/consolidated_report/report.tsv"
+  report="out_${input}/report.tsv"
   cat "${report}"
   [[ "$(awk -F '\t' 'NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
         { print $c["Assay"], $c["AmpliconSize"], $c["SizeCheck"] }' "${report}")" == "test 400 target" ]]
 done
-grep -F "BBTools Location: ${PREFIX}/opt/bbmap" out_reads/QAlog.txt
+grep -F "BBTools Location: ${PREFIX}/opt/bbmap" out_reads/log.txt

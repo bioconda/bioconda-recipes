@@ -1,0 +1,59 @@
+{% set name = "wfa2-py" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/KGerhardt/wfa2-py/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: e165d1e402d8806819631abadfd7adce161605becad16c3cf613efdc4d354e62
+
+build:
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage('wfa2-py', max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+  host:
+    - python
+    - pip
+    - maturin >=1.5,<2
+  run:
+    - python
+
+test:
+  imports:
+    - wfa2py
+  commands:
+    - pip check
+    - python -c "from wfa2py import WavefrontAligner as W; r = W('ACGTACGTAC')('ACGTTCGTAC'); assert r.cigartuples == [(0, 4), (8, 1), (0, 5)] and r.score == -4"
+  requires:
+    - pip
+
+about:
+  home: https://github.com/KGerhardt/wfa2-py
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - LICENSE-WFA2-lib
+  summary: "Python bindings for WFA2-lib wavefront alignment; drop-in for the common pywfa API."
+  description: |
+    wfa2-py wraps WFA2-lib (v2.3.6, compiled into the package) with PyO3. It provides
+    pywfa's commonly used API (WavefrontAligner, AlignmentResult and helpers) with the
+    same defaults, CIGAR codes and coordinates, and builds on Linux and macOS without
+    OpenMP or -march=native. Used by TIR-Learner v4.
+  dev_url: https://github.com/KGerhardt/wfa2-py
+
+extra:
+  recipe-maintainers:
+    - KGerhardt
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

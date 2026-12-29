@@ -31,7 +31,6 @@ source_replacements = {
     "src/bam/record.rs": {
         "l: sam_copy.len(),": "l: sam_copy.len() as _,",
         "m: sam_copy.len(),": "m: sam_copy.len() as _,",
-        "core.isize_": "core.isize",
     },
     "src/bam/mod.rs": {
         "htslib::sam_hdr_parse(l_text + 1, text as *const c_char)": (
