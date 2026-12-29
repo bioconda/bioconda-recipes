@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "spatiallibd-1.25.5"
+installBiocDataPackage.sh "spatiallibd-1.26.4"

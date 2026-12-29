@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "duoclustering2018-1.31.0"
+installBiocDataPackage.sh "duoclustering2018-1.32.0"

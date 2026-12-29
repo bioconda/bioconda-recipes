@@ -1,2 +1,2 @@
 #!/bin/bash
-installBiocDataPackage.sh "singlecellmultimodal-1.26.0"
+installBiocDataPackage.sh "singlecellmultimodal-1.26.1"
