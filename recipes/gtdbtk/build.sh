@@ -15,6 +15,6 @@ touch "${GTDBTK_DATA_PATH}/.empty"
 # Copy script to download database
 mkdir -p "${PREFIX}/bin"
 echo '#!/usr/bin/env bash' > "$DOWNLOAD_SCRIPT_BIN"
-echo "export GTDBTK_DATA_PATH=\"${GTDBTK_DATA_PATH}\"" >> "$DOWNLOAD_SCRIPT_BIN"
+echo "export GTDBTK_DATA_PATH=\${GTDBTK_DATA_PATH:-\"${GTDBTK_DATA_PATH}\"}" >> "$DOWNLOAD_SCRIPT_BIN"
 cat "${RECIPE_DIR}/download-db.sh" >> "$DOWNLOAD_SCRIPT_BIN"
 chmod +x "$DOWNLOAD_SCRIPT_BIN"
