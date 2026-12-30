@@ -1,0 +1,63 @@
+{% set name = "vcf2gwas" %}
+{% set version = "1.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/v/vcf2gwas/vcf2gwas-{{ version }}.tar.gz
+  sha256: 3b62f75ee4339a0a29e2fa32ca6ab7e47b0572aec96ddd0e6f301d200988a97f
+
+build:
+  number: 0
+  noarch: python
+  run_exports:
+    - {{ pin_subpackage('vcf2gwas', max_pin="x") }}
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
+  entry_points:
+    - vcf2gwas = vcf2gwas.__main__:run_main
+
+requirements:
+  host:
+    - python >=3.10,<3.14
+    - pip
+    - setuptools >=68
+  run:
+    - python >=3.10,<3.14
+    - numpy >=1.24
+    - pandas >=2.0
+    - scipy >=1.11
+    - matplotlib-base >=3.7
+    - seaborn >=0.12
+    - scikit-learn >=1.3
+    - psutil >=5.9
+    - adjusttext >=0.8
+    - umap-learn >=0.5.6
+    - tomli
+    - bcftools >=1.17
+    - plink
+    - plink2
+    - gemma >=0.98.3
+
+test:
+  imports:
+    - vcf2gwas
+    - vcf2gwas.parsing
+    - vcf2gwas.utils
+  commands:
+    - vcf2gwas --help
+    - vcf2gwas --version
+
+about:
+  home: https://github.com/frankvogt/vcf2gwas
+  summary: Python API and CLI for comprehensive GWAS analysis using GEMMA, PLINK2, and REGENIE
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  dev_url: https://github.com/frankvogt/vcf2gwas
+
+extra:
+  recipe-maintainers:
+    - frankvogt
+  identifiers:
+    - doi:10.1093/bioinformatics/btab710
