@@ -1,0 +1,53 @@
+{% set version = "0.1.2" %}
+
+package:
+  name: kore
+  version: {{ version }}
+
+source:
+  url: "https://github.com/treangenlab/kore/archive/refs/tags/v{{ version }}.tar.gz"
+  sha256: 7349efef6b5351b07eb286c8e6c7a874b26f3c9602524821d8e0bf5f7c1150ac
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('kore', max_pin="x.x") }}
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install -v --locked --no-track --root $PREFIX --path .
+
+requirements:
+  build:
+    - {{ compiler("rust") }}
+    - {{ compiler("c") }}        # minimap2 (C) is compiled by the minimap2 crate
+    - {{ stdlib("c") }}
+    - cargo-bundle-licenses
+    - make
+  host:
+    - zlib
+  run:
+    - parsnp >=2.1               # kore build only
+    - skani >=0.3
+    - blast >=2.17
+
+test:
+  commands:
+    - kore --help
+    - kore estimate --help
+    - kore build --help
+
+about:
+  home: "https://github.com/treangenlab/kore"
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "kore: bacterial genome completeness and contamination estimation using core genomes"
+  doc_url: "https://github.com/treangenlab/kore/blob/main/README.md"
+  dev_url: "https://github.com/treangenlab/kore"
+
+extra:
+  recipe-maintainers:
+    - rdoughty10
+

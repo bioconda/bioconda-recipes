@@ -1,13 +1,13 @@
 {% set name = "dipgenie" %}
-{% set version = "1.0" %}
+{% set version = "2.1" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
 source:
-  url: https://github.com/gsc74/DipGenie/archive/v{{ version }}.tar.gz
-  sha256: 624de036528498de2f8ae88b1bbc5f7d571ca080a36904b4925552b01ff00a38
+  url: https://github.com/gsc74/DipGenie/releases/download/v{{ version }}/DipGenie-{{ version }}.tar.gz
+  sha256: 7ea7e2981e221b8710da3c408475a15c6f52ee2c98eef09fc227c1cc0cbd4a84
 
 build:
   number: 0
@@ -17,30 +17,34 @@ build:
 
 requirements:
   build:
+    - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
     - make
+    - patch
   host:
     - zlib
+    - libboost-headers
     - libgomp  # [linux]
   run:
     - zlib
 
 test:
   commands:
-    - DipGenie --version
+    - 'DipGenie --version | grep "DipGenie version: {{ version }}"'
 
 about:
   home: https://github.com/gsc74/DipGenie
-  license: MIT AND Apache-2.0
-  license_family: MIT
+  license: LicenseRef-Public-Domain AND MIT AND BSD-2-Clause
+  license_family: OTHER
   license_file: LICENSE
-  summary: "Diploid genome inference using pangenome graphs"
+  summary: "Pangenome graph-based phased diploid genome inference"
   description: |
-    DipGenie is a tool designed to infer haplotypes using pangenome graphs.
-    It estimates full haplotype sequences from low-coverage short-read
-    sequencing data for both haploid and diploid genomes. Users may provide
-    a pangenome reference in GFA or VCF format.
+    DipGenie infers the two haplotypes of a diploid genome from a pangenome
+    graph and paired-end short reads, Hi-C reads, or both, scoring read
+    coverage and read-pair linkage jointly. It accepts a phased VCF or a GFA
+    graph (acyclic or cyclic) and outputs both haplotypes in FASTA format
+    and, optionally, phased variant calls in VCF format.
   dev_url: https://github.com/gsc74/DipGenie
   doc_url: https://github.com/gsc74/DipGenie
 

@@ -1,6 +1,6 @@
 {% set name = "megahit" %}
-{% set version = "1.2.9" %}
-{% set sha256 = "09026eb07cc4e2d24f58b0a13f7a826ae8bb73da735a47cb1cbe6e4693118852" %}
+{% set version = "1.2.10" %}
+{% set sha256 = "9b197166bea1df7b75c755b4864009e7e0b6f7cda958a43ba53f26307c414b00" %}
 
 package:
   name: {{ name }}
@@ -8,14 +8,10 @@ package:
 
 source:
   sha256: {{ sha256 }}
-  url: https://github.com/voutcn/megahit/archive/v{{ version }}.tar.gz
-  patches:
-    - 0001-master.patch
-    - linux-aarch64-support-pr-368.patch
-    - gcc-13-support-pr-366.patch
+  url: https://github.com/voutcn/megahit/archive/{{ version }}.tar.gz
 
 build:
-  number: 8
+  number: 0
   run_exports:
     - {{ pin_subpackage('megahit', max_pin="x") }}
 
@@ -24,6 +20,7 @@ requirements:
     - ninja
     - cmake <4
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - pkg-config
   host:
     - zlib
@@ -37,8 +34,9 @@ requirements:
 
 test:
   commands:
-    - test -x ${PREFIX}/bin/megahit  # [osx]
-    - megahit --test --kmin-1pass || (echo "error log:" && cat /tmp/megahit_test_*/log && exit 1)  # [linux]
+    # -t 4: the macOS crash in 1.2.9 only appeared with more than 2 threads
+    - megahit --test -t 4 -o test_default || (echo "error log:" && cat test_default/log && exit 1)
+    - megahit --test -t 4 --kmin-1pass -o test_1pass || (echo "error log:" && cat test_1pass/log && exit 1)
 
 about:
   home: "https://github.com/voutcn/megahit"
@@ -46,7 +44,7 @@ about:
   license_file: LICENSE
   license_family: GPL3
   dev_url: "https://github.com/voutcn/megahit"
-  doc_url: "https://github.com/voutcn/megahit/blob/v{{ version }}/README.md"
+  doc_url: "https://github.com/voutcn/megahit/blob/{{ version }}/README.md"
   summary: "MEGAHIT: An ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph."
 
 extra:

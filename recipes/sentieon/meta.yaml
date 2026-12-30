@@ -1,33 +1,35 @@
-{% set version="202503.03" %}
+{% set version = "202503.05" %}
+{% set name = "sentieon" %}
 
 package:
-  name: sentieon
+  name: {{ name }}
   version: {{ version }}
+
 source:
-  - url: https://s3.amazonaws.com/sentieon-release/software/sentieon-genomics-{{ version }}.tar.gz  #[linux and x86_64]
-    sha256: 36eaa10c51c31547688bf715d6931ae12b24ab5ef45f95a73d23854411f45400  #[linux and x86_64]
-  - url: https://s3.amazonaws.com/sentieon-release/software/arm-sentieon-genomics-{{ version }}.tar.gz  #[linux and aarch64]
-    sha256: 1a26b99cbdf424846d36fd23e980d89f19575f6d54fe1d7d01690b28fcdf973f  #[linux and aarch64]
+  - url: https://s3.amazonaws.com/sentieon-release/software/sentieon-genomics-{{ version }}.tar.gz  # [linux and x86_64]
+    sha256: bf5798357cb38a36acc2cd635f5bb301c952a3f4e4c133870feacc8fcba962fb  # [linux and x86_64]
+  - url: https://s3.amazonaws.com/sentieon-release/software/arm-sentieon-genomics-{{ version }}.tar.gz  # [linux and aarch64]
+    sha256: 5f1225703a797f6f9ae40fa0bbaaada839f69fee681d44a88455f54a7e0193d5  # [linux and aarch64]
     patches:
       - sentieon_symlinks.patch
+
 build:
   number: 0
   skip: True  # [not linux]
-  binary_relocation: false
+  binary_relocation: False
   run_exports:
-    - {{ pin_subpackage('sentieon', max_pin='x') }}
+    - {{ pin_subpackage(name, max_pin=None) }}
 
 requirements:
   build:
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
     - {{ compiler('cxx') }}
-    - libudev
   host:
     - zlib
     - libudev
   run:
     - python >=2.7
-    - zlib
     - libudev
 
 test:
@@ -39,9 +41,10 @@ test:
     - sentieon util --help
 
 about:
-  home: https://www.sentieon.com
-  license: Commercial (requires license for use; redistribution allowed)
-  summary: Accelerated performance bioinformatics tools for mapping and variant calling
+  home: "https://www.sentieon.com"
+  license: "Commercial (requires license for use; redistribution allowed)"
+  summary: "Accelerated performance bioinformatics tools for mapping and variant calling."
+  doc_url: "https://www.sentieon.com"
 
 extra:
   additional-platforms:

@@ -1,59 +1,87 @@
 {% set name = "cctyper" %}
-{% set version = "1.8.0" %}
+{% set version = "1.9.0" %}
 
 package:
-  name: {{ name|lower }}
+  name: {{ name }}
   version: {{ version }}
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/cctyper-{{ version }}.tar.gz
-  sha256: 73a4bc661c35e88000d3141d571901cc617d9a4b5517667fcf3bc3e6afc3bffa
+  sha256: 843c5dea523473fca966b6c5fa01f6188244c298a1b098dc91b63e717621cc39
 
 build:
-  noarch: python
   number: 1
+  noarch: python
   run_exports:
-    - {{ pin_subpackage(name, max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
+  # The Cas HMM profiles, the repeat model and the scoring tables are shipped in
+  # cctyper/data, so pip install provides a complete database and no post-link
+  # download of the (outdated) 1.8.0 data is needed. cctyper 1.9.0 resolves its
+  # database itself (--db, then $CCTYPER_DB, then the packaged data), therefore no
+  # CCTYPER_DB is exported on activation either. Since 1.9.0 a database directory
+  # must contain cctyper_profiles.hmm or cctyper_profiles.hmm.zst, neither of which
+  # the old post-link data had. build.sh uncompresses the profiles so that cctyper
+  # never has to write into site-packages at runtime, and drops the unused 1.8.0
+  # Profiles.tar.gz archive of the individual profiles.
 
 requirements:
   host:
-    - python >=3.8,<3.9.0a0
+    - python >=3.10
     - pip
-    - setuptools
-
+    - setuptools <82
+    - zstd
   run:
-    - python >=3.8
-    - biopython >=1.78,<=1.79
-    - blast >=2.5,<3
+    - python >=3.10
+    - setuptools <82
+    - biopython >=1.76
+    - blast >=2.5
     - cairosvg
+    - diced >=0.1.1
+    - drawsvg >=2
     - grep
-    - hmmer >=3.0,<4
+    - hmmer >=3.0
     - imageio
-    - minced >=0.4.2,<0.5
-    - multiprocess >=0.70.14,<=0.70.15
-    - numpy >=1.16,<=1.24.3
-    - pandas >=1.3,<=2.0.3
-    - prodigal >=2.0,<=2.6.2
-    - libxgboost >=1.7,<2
-    - py-xgboost >=1.4,<2
-    - scikit-learn >=1.1.3,<=1.3.0
-    - scipy >=1,<=1.10.1
+    - joblib >=1.0
+    - minced >=0.4.2
+    - multiprocess >=0.70.14
+    - myers-batch
+    - numpy >=1.17.5
+    - pandas >=1.3
+    - prodigal >=2.0
+    - pyhmmer >=0.12
+    - pyrodigal-gv >=0.3
+    - python-edlib
+    - libxgboost >=1.7
+    - py-xgboost >=1.4
+    - scikit-learn >=0.22.0
+    - scipy >=1.4.1
     - sed
-    - tqdm >=4.64.1,<=4.66.5
-    - drawsvg >=1.8.0,<2
+    - tqdm >=4
+    - xgboost >=1.4
+    - zstandard
 
 test:
   commands:
     - cctyper --help
+    # the database must be found without any CCTYPER_DB being set and it must contain the
+    # uncompressed Cas HMM profiles that cctyper 1.9.0 reads, but neither the compressed
+    # copy that would make cctyper decompress into site-packages on the first run nor the
+    # unused cctyper 1.8.0 profile archive
+    - python -c "import os; from cctyper.resources import resolve_database_path; db = resolve_database_path(); assert os.path.isfile(os.path.join(db, 'cctyper_profiles.hmm')), db; assert not os.path.exists(os.path.join(db, 'cctyper_profiles.hmm.zst')), db; assert not os.path.exists(os.path.join(db, 'Profiles.tar.gz')), db"
+    # the profiles must be complete and parseable, i.e. pyhmmer can read all of them
+    - python -c "import os, pyhmmer; from cctyper.resources import resolve_database_path; p = os.path.join(resolve_database_path(), 'cctyper_profiles.hmm'); n = sum(1 for _ in pyhmmer.plan7.HMMFile(p)); assert n >= 704, (p, n)"
 
 about:
-  home: https://github.com/Russel88/CRISPRCasTyper
-  dev_url: https://github.com/Russel88/CRISPRCasTyper
-  summary: 'CRISPRCasTyper: Automatic detection and subtyping of CRISPR-Cas operons'
+  home: "https://github.com/Russel88/CRISPRCasTyper"
+  dev_url: "https://github.com/Russel88/CRISPRCasTyper"
+  summary: "CRISPRCasTyper: Automatic detection and subtyping of CRISPR-Cas operons."
   license: MIT
+  license_family: MIT
   license_file: LICENSE
-
+  doc_url: "https://typer.crispr.dk"
 
 extra:
   identifiers:
+    - biotools:crisprcastyper
+    - doi:10.1101/2020.05.15.097824
     - doi:10.1089/crispr.2020.0059

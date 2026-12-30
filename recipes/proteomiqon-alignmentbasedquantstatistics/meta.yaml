@@ -1,8 +1,9 @@
-{% set version = "0.0.3" %}
-{% set sha256 = "d5da3e78a58660dc67ace8c4d97e52fb1f1fc533daf0d4d0c0fb419018d4667b" %}
+{% set name = "proteomiqon-alignmentbasedquantstatistics" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "3ce77de7ac8443df0baf9d800404985ba5df94d8758d979618805a64ad08f0cc" %}
 
 package:
-  name: proteomiqon-alignmentbasedquantstatistics
+  name: '{{ name }}'
   version: '{{ version }}'
 
 source:
@@ -12,26 +13,33 @@ source:
 build:
   noarch: generic
   number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
 
 requirements:
+  build: 
+    - {{ stdlib('c') }}
   host:
     - unzip
   run:
-    - dotnet-runtime =5.0
-    - openssl =1.1
+    - dotnet-runtime >=10.0, <11.0
+    - zlib
 
 test:
   commands:
-    - proteomiqon-alignmentbasedquantstatistics --help
+    - test -x "$PREFIX/bin/proteomiqon-alignmentbasedquantstatistics"
+    - test -f "$PREFIX/lib/dotnet/tools/AlignmentBasedQuantStatistics/ProteomIQon.AlignmentBasedQuantStatistics.dll"
+    # Sanity-check the wrapper is valid bash and points at the right DLL
+    - bash -n "$PREFIX/bin/proteomiqon-alignmentbasedquantstatistics"
+    - grep -q "AlignmentBasedQuantStatistics/ProteomIQon.AlignmentBasedQuantStatistics.dll" "$PREFIX/bin/proteomiqon-alignmentbasedquantstatistics"
+  
 
 about:
   home: https://csbiology.github.io/ProteomIQon/
   license: MIT
-  summary: The tool ProteomIQon.AlignmentBasedQuantStatistics scores peptide ion quantifications obtained through alignment between runs.
+  summary: "Scores the confidence of peptide ion quantifications transferred across runs."
   description: | 
-    MS-based shotgun proteomics estimates protein abundances using a proxy: peptides. 
-    Due to the acquisition method for MS2, not every peptide ion present can be identified in every run. One approach to mitigate this problem is to 
-    align information obtained from similar runs to the current run, therefore getting more quantifications. This tool scores the quantifications 
-    obtained through alignment based on peak and run properties to obtain a measurement of reliability for the alignments.
+    A peptide ion transferred by QuantBasedAlignment and quantified by AlignmentBasedQuantification has no identification in the run, so nothing yet says whether the quantified peak is the ion.
   dev_url: https://github.com/CSBiology/ProteomIQon
-  doc_url: https://csbiology.github.io/ProteomIQon/tools/AlignmentBasedQuantStatistics.html
+  doc_url: https://csbiology.github.io/ProteomIQon/tools/alignment-based-quant-statistics/

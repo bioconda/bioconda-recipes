@@ -163,19 +163,27 @@ def _gen_new_index_per_key(repodata, packages_key, subdir):
         if has_dep(record, 'htslib'):
             # skip deps prior to 1.10, which was the first with soversion 3
             # TODO adjust replacement (exclusive) upper bound with each new compatible HTSlib
-            _pin_looser(fn, record, 'htslib', min_lower_bound='1.10', upper_bound='1.24')
+            _pin_looser(fn, record, 'htslib', min_lower_bound='1.10', upper_bound='1.25')
 
         # future libdeflate versions are compatible until they bump their soversion; relax dependencies accordingly
         if record_name in ['htslib', 'staden_io_lib', 'fastp', 'pysam'] and has_dep(record, 'libdeflate'):
             # skip deps that allow anything <1.3, which contained an incompatible library filename
             # TODO adjust the replacement (exclusive) upper bound each time a compatible new libdeflate is released
-            _pin_looser(fn, record, 'libdeflate', min_lower_bound='1.3', upper_bound='1.26')
+            _pin_looser(fn, record, 'libdeflate', min_lower_bound='1.3', upper_bound='1.27')
 
         # nanosim <=3.1.0 requires scikit-learn<=0.22.1
         if record_name.startswith('nanosim') and has_dep(record, "scikit-learn") and parse_version(version) <= parse_version("3.1.0"):
             for i, dep in enumerate(deps):
                 if dep.startswith("scikit-learn") and has_no_upper_bound(dep):
                     deps[i] += ",<=0.22.1"  # append an upper bound
+                    break
+
+        # bakta <1.12.0 calls .decode() on pyhmmer's text attributes, which are str from pyhmmer 0.12.0 on
+        # bakta 1.12.0 moved to pyhmmer >=0.12.0: https://github.com/oschwengers/bakta/pull/421
+        if record_name == 'bakta' and has_dep(record, "pyhmmer") and parse_version(version) < parse_version("1.12.0"):
+            for i, dep in enumerate(deps):
+                if dep.startswith("pyhmmer") and has_no_upper_bound(dep):
+                    deps[i] += ",<0.12"
                     break
 
         # snakemake <8.1.2 requires pulp <2.8.0
