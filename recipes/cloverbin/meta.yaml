@@ -1,0 +1,61 @@
+{% set name = "cloverbin" %}
+{% set version = "1.0.1" %}
+
+package:
+  name: "{{ name }}"
+  version: "{{ version }}"
+
+source:
+  url: "https://github.com/Rasmus-allesoee/CloverBin/archive/refs/tags/v{{ version }}.tar.gz"
+  sha256: b65190b85808cedc3cd99d1ec4174987fa0acb4536d581a1fe796dd8b2571ca2
+
+build:
+  noarch: python
+  number: 0
+  entry_points:
+    - cloverbin = cloverbin.cli:main
+  script: {{ PYTHON }} -m pip install --no-deps --no-build-isolation . -vvv
+  run_exports:
+    - {{ pin_subpackage('cloverbin', max_pin="x") }}
+
+requirements:
+  host:
+    - pip
+    - python >=3.11
+    - setuptools >=77
+  run:
+    - python >=3.11
+    - numpy >=1.26
+    - scipy >=1.11
+    - scikit-learn >=1.5
+    - pyyaml >=6
+    - pyrodigal >=3.6
+    - pyhmmer >=0.11
+    - leidenalg >=0.10
+    - python-igraph >=0.11
+    - numba >=0.60
+    - pytorch >=2.4
+    - rich >=13.7
+    - strobealign >=0.20
+    - minimap2
+    - spades >=4
+
+test:
+  imports:
+    - cloverbin
+  commands:
+    - cloverbin --help
+    - cloverbin --version
+
+about:
+  home: "https://github.com/Rasmus-allesoee/CloverBin"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Metagenomic genome binning with contrastive learning, overlap-linked co-assembly and recruitment"
+  dev_url: "https://github.com/Rasmus-allesoee/CloverBin"
+  doc_url: "https://github.com/Rasmus-allesoee/CloverBin#readme"
+
+extra:
+  recipe-maintainers:
+    - Rasmus-allesoee
