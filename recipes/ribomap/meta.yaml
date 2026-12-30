@@ -1,0 +1,57 @@
+{% set name = "ribomap" %}
+{% set version = "1.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/Kingsford-Group/ribomap/archive/refs/tags/v{{ version }}.tar.gz
+    sha256: d5fbb6b9f5c61b33c901a3c7c44fdadfadbc51f2b860493c692fab8e6c01569a
+    patches:
+      - patches/0001-python3-compatibility.patch
+      - patches/0002-fix-default-directories.patch
+  # ribomap ships against SeqAn 1.x headers, which are not packaged on conda-forge/bioconda
+  - url: https://github.com/seqan/seqan/releases/download/seqan-v1.4.2/seqan-library-1.4.2.tar.bz2
+    sha256: 77fb437c6f17d41ec41ce0a3bcc3533f91a3482ca63a3a55400e14cb73e64317
+    folder: seqan
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - zlib
+    - bzip2
+    - libboost-headers
+  run:
+    - star
+    - salmon
+    - python >=3.8
+    - biopython
+
+test:
+  commands:
+    - riboprof 2>&1 | grep -q "USAGE"
+    - run_ribomap.sh 2>&1 | grep -q "Usage"
+    - build_contaminant.py 2>&1 | grep -q "Usage"
+    - test -f "${PREFIX}/share/ribomap/offset.txt"
+    - python -c "import sys; sys.path.insert(0, '${PREFIX}/bin'); import filter_gencode_transcript, translation; assert translation.encode_peptide('ATGTTTTAA', translation.build_codon_to_aa('U')) == 'MFU'"
+
+about:
+  home: https://github.com/Kingsford-Group/ribomap
+  license: Apache-2.0
+  summary: "Isoform-level ribosome profiles from ribosome profiling data"
+  description: |
+    Ribomap generates isoform-level ribosome profiles from ribosome profiling
+    data. Ribosome-protected reads are assigned to transcript origins
+    proportional to transcript abundance estimated from RNA-seq, with STAR and
+    Salmon used for read mapping and transcript quantification and riboprof
+    used for footprint assignment.
+  dev_url: https://github.com/Kingsford-Group/ribomap

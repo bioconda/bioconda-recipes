@@ -1,0 +1,208 @@
+--- a/scripts/build_contaminant.py	2016-03-19 04:20:53
++++ b/scripts/build_contaminant.py	2026-12-30 15:18:19
+@@ -3,7 +3,7 @@
+ from Bio import SeqIO
+ 
+ if len(sys.argv)!=5:
+-    print "Usage: python build_contaminant.py rrna_fa trna_fa trna_species ofile"
++    print("Usage: python build_contaminant.py rrna_fa trna_fa trna_species ofile")
+     exit(1)
+ 
+ rrna_fa = sys.argv[1]
+@@ -19,7 +19,7 @@
+         SeqIO.write(rec, ofile, "fasta")
+         i += 1
+ trna_file.close()
+-print "{0} tRNA seqs included".format(i)
++print("{0} tRNA seqs included".format(i))
+ 
+ j = 0
+ rrna_file = open(rrna_fa)
+@@ -33,10 +33,10 @@
+                 SeqIO.write(rec, ofile, "fasta")
+                 j += 1
+ rrna_file.close()
+-print "{0} rRNA seqs included".format(j)
++print("{0} rRNA seqs included".format(j))
+ ofile.close()
+ 
+-print "include {0} contaminated sequences in {1}".format(i+j, out_fa)
++print("include {0} contaminated sequences in {1}".format(i+j, out_fa))
+ 
+ 
+ # tf = open("Homo_sapiens.GRCh38.ncrna.fa")
+--- a/scripts/translation.py	2016-03-19 04:20:53
++++ b/scripts/translation.py	2026-12-30 15:18:19
+@@ -33,12 +33,12 @@
+     return convert_codon_to_aa(aa2codon)
+ 
+ def encode_peptide(tseq, codon2aa):
+-    return "".join([ codon2aa[ tseq[i:i+3] ] for i in xrange(0,len(tseq),3) ])
++    return "".join([ codon2aa[ tseq[i:i+3] ] for i in range(0,len(tseq),3) ])
+ 
+ def hamming_dist(a,b):
+     d = 0
+     slen = min(len(a),len(b))
+-    for i in xrange(slen):
++    for i in range(slen):
+         if a[i]!=b[i]:
+             d += 1
+     return d
+@@ -57,13 +57,13 @@
+     return len(tseq2tids[tseq])>1
+ 
+ def peptide_len(tseq, codon2aa, stop_codon):
+-    l = len(tseq)/3
++    l = len(tseq)//3
+     if is_start_codon(tseq[:3]): l -= 1
+     if codon2aa[tseq[-3:]] == stop_codon: l -= 1
+     return l
+ 
+ def get_gene_list(fa_fname, sep = ' '):
+-    print "getting gene name list..."
++    print("getting gene name list...")
+     glist = {}
+     tf = open(fa_fname)
+     for line in tf:
+@@ -75,8 +75,8 @@
+ 
+ def filter_fasta(ifa,ofa, glist, sep=' '):
+     from Bio import SeqIO
+-    print "filtering fasta..."
+-    ifile = open(ifa, "rU")
++    print("filtering fasta...")
++    ifile = open(ifa, "r")
+     ofile = open(ofa,'w')
+     for rec in SeqIO.parse(ifile, "fasta"):
+         tid = rec.id.split(sep)[0]
+@@ -84,4 +84,3 @@
+         SeqIO.write(rec,ofile, "fasta")
+     ifile.close()
+     ofile.close()
+-
+--- a/scripts/filter_gencode_transcript.py	2016-03-19 04:20:53
++++ b/scripts/filter_gencode_transcript.py	2026-12-30 15:18:19
+@@ -26,7 +26,7 @@
+       transcript_name string
+       level 1 (verified loci), 2 (manually annotated loci), 3 (automatically annotated loci)
+     """
+-    print "getting frame"
++    print("getting frame")
+     gtfile = open(gtfname)
+     tid2frame= {}
+     for line in gtfile:
+@@ -50,7 +50,7 @@
+             else:
+                 tid2frame[tid] = (enum, frame)
+     gtfile.close()
+-    return {tid:frame for tid,(enum,frame) in tid2frame.iteritems()}
++    return {tid:frame for tid,(enum,frame) in tid2frame.items()}
+ 
+ def get_gencode_cds_range(transcript_fa, tid2frame, sep=' '):
+     """
+@@ -66,7 +66,7 @@
+     8 CDS location in the transcript|
+     9 3'-UTR (5'-UTR if reverse strand) location in the transcript
+     """
+-    print "getting cds range from gencode header..."
++    print("getting cds range from gencode header...")
+     tid2cds = {}
+     tid2theader = {}
+     tf = open(transcript_fa)
+@@ -93,7 +93,7 @@
+     pconvert.rstrip(stop_codon)
+     l = min(len(pconvert), len(pseq))
+     cset = set([])
+-    for i in xrange(1,l):
++    for i in range(1,l):
+         if pconvert[i] != pseq[i]:
+             cset.add((pconvert[i], pseq[i]))
+     return cset
+@@ -122,9 +122,9 @@
+     failed_tid = []
+     ccset = set([])
+     tseq2tids = {}
+-    print "checking transcripts..."
+-    tfile = open(tfname, "rU")
+-    pfile = open(pfname, "rU")
++    print("checking transcripts...")
++    tfile = open(tfname, "r")
++    pfile = open(pfname, "r")
+     for trec, prec in zip(SeqIO.parse(tfile, "fasta"), SeqIO.parse(pfile, "fasta")):
+         twords = trec.id.split('|')
+         pwords = prec.id.split('|')
+@@ -160,22 +160,22 @@
+                 glist[tid] = False
+                 failed_tid.append(tid)
+                 ccset |= cset
+-                print twords
+-                print pwords
+-                print "frame: {0}, pconvert_len: {1}, pseq_len: {2}, CDS:{3}-{4}".format(tid2frame[tid], len(pconvert), len(pseq), start, stop)
+-                print pconvert
+-                print pseq
+-                print cset
++                print(twords)
++                print(pwords)
++                print("frame: {0}, pconvert_len: {1}, pseq_len: {2}, CDS:{3}-{4}".format(tid2frame[tid], len(pconvert), len(pseq), start, stop))
++                print(pconvert)
++                print(pseq)
++                print(cset)
+     tfile.close()
+     pfile.close()
+-    print "# peptides with start codon: {0} ({1})".format(Mcnt, Mcnt/float(tcnt))
+-    print "# peptides ends with stop codon: {0} ({1})".format(Ucnt, Ucnt/float(tcnt))
+-    print "# middle stop codon: {0} ({1})".format(len(ms_tid), len(ms_tid)/float(tcnt))
+-    print "# duplicate transcripts: {0} ({1})".format(len(dup_tid), len(dup_tid)/float(tcnt))
+-    print "# tiny peptides (len<3) : {0} ({1})".format(len(short_tid), len(short_tid)/float(tcnt))
+-    print "{0} transcripts failed to encode correctly".format(len(failed_tid))
+-    print "codons that are encoded wrong: ", ccset
+-    print "total transcripts: {0}".format(tcnt)
++    print("# peptides with start codon: {0} ({1})".format(Mcnt, Mcnt/float(tcnt)))
++    print("# peptides ends with stop codon: {0} ({1})".format(Ucnt, Ucnt/float(tcnt)))
++    print("# middle stop codon: {0} ({1})".format(len(ms_tid), len(ms_tid)/float(tcnt)))
++    print("# duplicate transcripts: {0} ({1})".format(len(dup_tid), len(dup_tid)/float(tcnt)))
++    print("# tiny peptides (len<3) : {0} ({1})".format(len(short_tid), len(short_tid)/float(tcnt)))
++    print("{0} transcripts failed to encode correctly".format(len(failed_tid)))
++    print("codons that are encoded wrong: ", ccset)
++    print("total transcripts: {0}".format(tcnt))
+     return glist
+ 
+ def filter_gencode_pfasta(ifa, ofa, glist):
+@@ -190,8 +190,8 @@
+     6 gene-name|
+     7 sequence-length
+     """
+-    print "filtering peptide fasta..."
+-    ifile = open(ifa, "rU")
++    print("filtering peptide fasta...")
++    ifile = open(ifa, "r")
+     ofile = open(ofa,'w')
+     for rec in SeqIO.parse(ifile, "fasta"):
+         tid = find_tid_in_pheader(rec.id)
+@@ -201,7 +201,7 @@
+     ofile.close()
+ 
+ def record_gencode_cds_range(ofn, tid2cds, tid2theader, glist):
+-    print "writing gencode cds range file..."
++    print("writing gencode cds range file...")
+     ofile = open(ofn, 'w')
+     for tid in tid2cds:
+         if glist[tid]:
+@@ -214,7 +214,7 @@
+ 
+ def main():
+     if len(sys.argv)!=4:
+-        print "Usage: python filter_gencode_transcript.py gtf_fname transcript_fa peptide_fa"
++        print("Usage: python filter_gencode_transcript.py gtf_fname transcript_fa peptide_fa")
+         exit(1)
+     global stop_codon, codon2aa, tid2frame
+     stop_codon = 'U'
+@@ -226,7 +226,7 @@
+     glist = get_gene_list(tfa, '|')
+     tid2cds, tid2theader = get_gencode_cds_range(tfa, tid2frame, '|')
+     glist = gencode_codon_check(tfa, pfa, glist, tid2cds, '|')
+-    print "total included transcripts: {0}".format(sum(glist.values()))
++    print("total included transcripts: {0}".format(sum(glist.values())))
+     # output filterred results
+     cds_fn = build_new_name(tfa, "_cds.txt")
+     otfa = build_new_name(tfa, "_filter.fa")
