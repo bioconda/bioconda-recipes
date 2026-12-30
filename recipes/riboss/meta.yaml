@@ -11,14 +11,10 @@ source:
 
 build:
   number: 0
-  skip: True  # [not linux]
-  binary_relocation: False
+  noarch: python
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
   script: |
-    set -e
-    cp "$SRC_DIR/bin/riboprof" "$PREFIX/bin/riboprof"
-    chmod +x "$PREFIX/bin/riboprof"
     {{ PYTHON }} -m pip install . -vv --no-deps
 
 requirements:
@@ -28,6 +24,7 @@ requirements:
     - setuptools
   run:
     - python >=3.8,<3.11
+    - ribomap >=1.2
     - biopython
     - numpy
     - pandas
@@ -52,7 +49,7 @@ test:
     - riboss
     - riboss.orfs
   commands:
-    - riboprof --help || true
+    - riboprof 2>&1 | grep -q "USAGE"
     - python3 -c "from riboss.orfs import translate; assert translate('ATGGTCTGA') == 'MV'"
 
 about:
@@ -66,8 +63,3 @@ about:
     supporting both prokaryotic and eukaryotic species.
   dev_url: https://github.com/lcscs12345/riboss
   doc_url: https://github.com/lcscs12345/riboss/blob/master/README.md
-
-extra:
-  skip-lints:
-    # repackaged binary: riboprof is a pre-compiled Linux ELF binary
-    - should_be_noarch_generic
