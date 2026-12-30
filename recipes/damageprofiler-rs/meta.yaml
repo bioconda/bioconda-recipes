@@ -1,0 +1,57 @@
+{% set name = "damageprofiler-rs" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/apeltzer/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 2c5a22e9913d0c924405497715e0a7f42e7687eeb33d904cb603fb1510667001
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - damageprofiler-rs --version | grep -F "{{ version }}"
+    # One read; the test of the container has no files but those it makes.
+    - printf "@SQ\tSN:chr\tLN:20\nread\t0\tchr\t1\t37\t8M\t*\t0\t0\tTCGTACGT\tIIIIIIII\tMD:Z:0C7\n" > reads.sam
+    - damageprofiler-rs profile -i reads.sam -o profile
+    - test -s profile/damageprofiler-rs.json
+    - test -s profile/report.html
+    - damageprofiler-rs legacy -i reads.sam -o legacy
+    - test -s legacy/dmgprof.json
+    # The container test runs as root, and folders of root cannot be cleaned up after it.
+    - rm -r profile legacy
+    # The Java tool has this name in its own package.
+    - test ! -e "${PREFIX}/bin/damageprofiler"
+
+about:
+  home: https://github.com/apeltzer/damageprofiler-rs
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+    # Its packages have no licence file for cargo-bundle-licenses to find.
+    - contrib/licences/noodles.txt
+  summary: Damage patterns of ancient DNA from SAM, BAM and CRAM files, a Rust rewrite of DamageProfiler
+  dev_url: https://github.com/apeltzer/damageprofiler-rs
+  doc_url: https://github.com/apeltzer/damageprofiler-rs/blob/v{{ version }}/docs/index.md
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - apeltzer
