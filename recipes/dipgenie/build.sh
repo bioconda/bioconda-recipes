@@ -1,8 +1,7 @@
 #!/bin/bash
 set -ex
 
-# The Makefile builds the vendored minimap2 and htsbox/htslib (third_party/),
-# which conda places from the pinned submodule commits listed in meta.yaml.
+# The source release bundles the pinned minimap2 and HTSbox sources.
 # CPPFLAGS is not overridden: the sub-makes rely on their own CPPFLAGS
 # (e.g. minimap2's -DHAVE_KALLOC). Conda include/library paths are passed
 # through the compiler variables so that every sub-make sees zlib.
