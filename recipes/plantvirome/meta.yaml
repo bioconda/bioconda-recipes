@@ -1,0 +1,58 @@
+{% set version = "0.1.3" %}
+
+package:
+  name: plantvirome
+  version: {{ version }}
+
+source:
+  url: https://github.com/etibiri/PlantVirome/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 6c57867a118546ae7558bcdade976ed83f52f9354ddfb929802bd9279a73e5f3
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - plantvirome = plantvirome.cli:app
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68
+  run:
+    - python >=3.10
+    - typer >=0.12
+    - pydantic >=2.5
+    - pyyaml >=6
+    - numpy >=1.26
+    - scipy >=1.11
+    - pyrodigal-gv >=0.3
+    # external tools called by the pipeline (versions validated in the 0.1.3 environment.yml)
+    - chopper >=0.15.0
+    - porechop_abi >=0.5.1
+    - minimap2 >=2.31
+    - tidehunter >=1.5.6
+    - flye >=2.9.7
+    - racon >=1.5.0
+    - diamond >=2.2.9
+    - taxonkit >=0.20.0
+
+test:
+  imports:
+    - plantvirome
+  commands:
+    - plantvirome --help
+
+about:
+  home: https://github.com/etibiri/PlantVirome
+  dev_url: https://github.com/etibiri/PlantVirome
+  doc_url: https://etibiri.github.io/PlantVirome/
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Virus-agnostic RCA-Nanopore virome pipeline for plants
+
+extra:
+  recipe-maintainers:
+    - etibiri
