@@ -18,5 +18,5 @@ autoreconf -if
 	CPPFLAGS="${CPPFLAGS} -O3 -I${PREFIX}/include" \
 	PYTHON="${PYTHON}"
 
-make -j"${CPU_COUNT}"
+make -j"${CPU_COUNT}" AR="${AR}"
 make install

@@ -11,9 +11,15 @@ source:
     - 0001-patches
 
 build:
-  number: 16
+  number: 17
   run_exports:
     - {{ pin_subpackage('lofreq', max_pin='x') }}
+  # The htslib and gsl run_exports pin a single minor version, which is
+  # tighter than lofreq needs. The explicit run pins below are derived from
+  # the built binary's DT_NEEDED sonames and its HTSLIB_1.x symbol versions.
+  ignore_run_exports_from:
+    - htslib
+    - gsl
 
 requirements:
   build:
@@ -27,18 +33,22 @@ requirements:
     - python
     - setuptools  # [py >= 3.12]
     - htslib
-    - samtools
     - gsl
     - zlib
   run:
     - python
     - samtools
     - bcftools >=1.22
-    - gsl
+    # libhts.so.3; highest symbol version required is HTSLIB_1.24
+    - htslib >=1.24,<2
+    # libgsl.so.25 is provided by gsl 2.6 and 2.7; the only gsl symbol
+    # lofreq uses is gsl_cdf_poisson_P
+    - gsl >=2.6,<2.8
 
 test:
   commands:
     - lofreq version
+    - lofreq call-parallel -h 2>&1 | grep -q pp-threads
     - samtools --help
     - bcftools --help
 
