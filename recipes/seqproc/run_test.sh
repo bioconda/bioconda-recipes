@@ -3,7 +3,11 @@ set -euo pipefail
 
 version_output="$(seqproc --version --verbose)"
 printf '%s\n' "${version_output}"
-printf '%s\n' "${version_output}" | grep -F "seqproc 0.1.1"
+if [[ -n "${PKG_VERSION:-}" ]]; then
+  printf '%s\n' "${version_output}" | grep -F "seqproc ${PKG_VERSION}"
+else
+  printf '%s\n' "${version_output}" | grep -Eq '^seqproc [0-9]+\.[0-9]+\.[0-9]+'
+fi
 
 # Bioconda artifacts must never inherit the build worker's native ISA. The
 # backend name is stable public provenance supplied by ANTISEQUENCE.
