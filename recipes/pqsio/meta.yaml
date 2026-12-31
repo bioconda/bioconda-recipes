@@ -1,0 +1,65 @@
+{% set name = "pqsio" %}
+{% set version = "0.2.6" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/wangyibin/pqsio/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 1e0ccf27455013df4f51c47aefdeb630302c322722f97a87b90936ff24b496c4
+
+build:
+  number: 0
+  skip: true  # [not linux]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ compiler('rust') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    - clangdev
+    - cmake >=4
+    - make
+    - pkg-config
+  host:
+    # The native package installs bindings in a versioned site-packages directory.
+    # Build once per Python minor in the Bioconda matrix.
+    - python {{ python }}
+    - pip
+    - setuptools >=61
+  run:
+    - python >={{ python_min }}
+
+test:
+  imports:
+    - pqsio
+  commands:
+    - pqsio --version | grep -F {{ version }}
+    - pqsio --help
+    - pqsio paf2concat --help
+    - pqsio concat2pairs --help
+    - pqsio pairs2cool --help
+
+about:
+  home: https://github.com/wangyibin/pqsio
+  dev_url: https://github.com/wangyibin/pqsio
+  doc_url: https://wangyibin.github.io/pqsio/
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Read and write Hi-C and Pore-C contacts in Parquet-based PQS datasets
+  description: |
+    pqsio stores Hi-C pairs and multi-fragment Pore-C reads in Parquet-based
+    PQS datasets. It provides a native CLI and Python bindings for selective
+    reads, filtering, complete-read extraction and deferred pair expansion.
+
+extra:
+  recipe-maintainers:
+    - wangyibin
