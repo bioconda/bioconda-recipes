@@ -1,5 +1,5 @@
 {% set name = "pybgzf" %}
-{% set version = "0.2.1" %}
+{% set version = "0.3.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,11 +7,12 @@ package:
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 3d7514c744934289397656d003d22d77b9ae144464d111907f1c18d91bcf3341
+  sha256: 5f133459df2da50fd8defe2e7d0c7c339d3af6419370f06cb739911dfa8a3da9
 
 build:
   number: 0
-  skip: True  # [py < 311]
+  # The extension uses the stable ABI (abi3-py311), so one build serves every Python from 3.11 up.
+  python_version_independent: True
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
@@ -22,11 +23,12 @@ requirements:
     - {{ compiler('rust') }}
     - cargo-bundle-licenses
   host:
-    - python
+    - python {{ python_min }}
+    - python-abi3
     - maturin >=1.15,<2
     - pip
   run:
-    - python
+    - python >={{ python_min }}
     - typing-extensions >=4.12
 
 test:
@@ -34,7 +36,9 @@ test:
     - pybgzf
   commands:
     - pip check
+    - python -c "import pybgzf._pybgzf as m; assert m.__file__.endswith('.abi3.so'), m.__file__"
   requires:
+    - python {{ python_min }}
     - pip
 
 about:

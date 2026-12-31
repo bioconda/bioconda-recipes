@@ -1,17 +1,17 @@
 {% set name = "dada2-rs" %}
-{% set version = "0.5.0" %}
+{% set version = "0.6.0" %}
 
 package:
   name: {{ name }}
   version: {{ version }}
 
-# The crates.io tarball, not the GitHub tag: the published manifest has the
-# experimental WFA backend's git dependency stripped, so the build needs no git
-# fetch. It is the Needleman-Wunsch-only build. build.sh unpacks it, since
-# conda-build does not recognise .crate archives.
+# The crates.io crate, attached to the GitHub Release as a .tar.gz (the
+# autobump bot follows release assets). Its manifest has the experimental WFA
+# backend's git dependency stripped, so the build needs no git fetch; it is
+# the Needleman-Wunsch-only build.
 source:
-  url: https://static.crates.io/crates/{{ name }}/{{ name }}-{{ version }}.crate
-  sha256: d400ab90e077b6eaca4e9b3c33114c1269b7f385d71c757f5ad501a7ba62b081
+  url: https://github.com/HPCBio/dada2-rs/releases/download/v{{ version }}/{{ name }}-{{ version }}.tar.gz
+  sha256: bb1aeabeef24d7d744d31a115acb5276651462080fb4a34c6052cae30d39d170
 
 build:
   number: 0
@@ -24,7 +24,6 @@ requirements:
     - {{ compiler("c") }}
     - {{ stdlib("c") }}
     - cargo-bundle-licenses
-    - patch
 
 test:
   commands:
