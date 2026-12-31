@@ -15,7 +15,7 @@ source:
   sha256: ccdaa3004a0e0df0882634671d4a1acc88364761e0e6c7ea329ebbf1eb729537
 
 build:
-  number: 1
+  number: 2
   # Ships pre-built binaries that install_name_tool isn't able to fix.
   binary_relocation: False
   run_exports:
@@ -26,7 +26,9 @@ requirements:
   build:
     - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
+    - file  # [linux]
     - make
+    - patchelf  # [linux]
   host:
     - perl >=5.32
     - tar
@@ -43,6 +45,8 @@ test:
     - annotatePeaks.pl -h > /dev/null 2>&1
     - findMotifs.pl -h > /dev/null 2>&1
     - homer2 > /dev/null 2>&1  # [osx]
+    - env -u LD_LIBRARY_PATH homer2 2>&1 | grep -F 'homer2 <command>'  # [linux]
+    - env -u LD_LIBRARY_PATH ldd "${PREFIX}/share/homer/bin/homer2" | grep -F "libstdc++.so.6 => ${PREFIX}/"  # [linux]
     - GenomeOntology.pl > /dev/null 2>&1
     - makeTagDirectory > /dev/null 2>&1  # [osx]
 

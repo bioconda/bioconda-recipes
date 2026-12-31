@@ -1,0 +1,54 @@
+{% set version = "2.9.7" %}
+
+package:
+  name: weirdo
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/w/weirdo/weirdo-{{ version }}.tar.gz
+  sha256: cffb259317449c07f57b70d5b43f3fbb98f87e3e1577465b9a4d3ebfdf68f4e1
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - weirdo = weirdo.cli:run
+  script:
+    - wget https://files.pythonhosted.org/packages/fa/fc/2cb8cd91c0608db12b3d504fd4c7b1d61a623157c4513d38aae6b8cf67a9/datacache-1.40.2.tar.gz
+    - tar -xvzf datacache-1.40.2.tar.gz
+    - cd datacache-1.40.2
+    - {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+    - cd ../
+    - {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage('weirdo', max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - setuptools >=77.0.3
+    - pip
+    - wget
+    - tar
+  run:
+    - python >=3.11
+    - numpy >=2.0.0,<3
+    - pandas >=3.0.0,<4
+    - scikit-learn >=1.7.0,<2
+    - statsmodels >=0.14.0
+    #- datacache >=1.38.0,<3
+    - pepdata >=1.5.0,<2
+
+test:
+  imports:
+    - weirdo
+  commands:
+    - weirdo --help
+
+about:
+  home: "https://github.com/pirl-unc/weirdo"
+  summary: "Metrics of immunological foreignness for candidate T-cell epitopes."
+  license: "Apache-2.0"
+  license_family: APACHE
+  license_file: LICENSE
+  dev_url: "https://github.com/pirl-unc/weirdo"

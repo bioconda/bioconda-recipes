@@ -1,0 +1,85 @@
+{% set name = "oggi" %}
+{% set version = "3.2.1" %}
+{% set python_min = "3.11" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/liushuotong/oggi/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 95e417235b27cdd4e044754fecfdabab6cb9b6144f82ceee676b13132e156ffe
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  entry_points:
+    - oggi = oggi:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools >=77
+  run:
+    - python >={{ python_min }}
+    - setuptools
+    - numpy
+    - scipy
+    - pandas
+    - biopython
+    - pyjwt >=2.10.1,<3
+    - cryptography >=3.4.0
+    - scikit-learn >=1.4,<2
+    - networkx >=3,<4
+    - hdbscan >=0.8.40,<0.9
+    - diamond
+    - hmmer
+    - cd-hit
+    - mmseqs2
+    - mcl
+    - busco
+    - mafft
+    - trimal
+    - iqtree >=2
+    - aster >=1.25
+    - orthofinder
+    - brotli-python
+    - mcscanx
+    - wgdi
+    - agat
+    - quickjs
+
+test:
+  imports:
+    - oggi
+    - cluster_engine
+    - orthofinder_hog
+  commands:
+    - oggi --version
+    - oggi --help
+    - python -c "import brotli"
+    - python -c "import jwt; assert 'RS256' in jwt.algorithms.get_default_algorithms()"
+    - astral -h
+
+about:
+  home: "https://github.com/liushuotong/oggi"
+  summary: "Orthologous-Gene-Group Inference toolkit for plant pangenome analyses."
+  description: |
+    OGGI integrates gene-family identification, synteny evidence,
+    orthology-aware clustering, BUSCO species-tree construction, and wrappers
+    for common plant pangenome analysis tools.
+  license: "BSD-2-Clause AND GPL-3.0-only AND GPL-3.0-or-later"
+  license_file:
+    - LICENSE
+    - orthofinder_hog/LICENSE
+    - THIRD_PARTY_NOTICES.md
+  dev_url: "https://github.com/liushuotong/oggi"
+  doc_url: "https://github.com/liushuotong/oggi#readme"
+
+extra:
+  recipe-maintainers:
+    - liushuotong

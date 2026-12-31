@@ -1,6 +1,6 @@
 {% set name = "augustus" %}
-{% set version = "3.5.0" %}
-{% set sha256 = "5ed6ce6106303b800c5e91d37a250baff43b20824657b853ae04d11ad8bdd686" %}
+{% set version = "3.6.0" %}
+{% set sha256 = "d1c50bb2b2f79c86c1dfa4ef52a5a082d9f4f24cf28f9a3e181207e80eac8757" %}
 
 package:
   name: {{ name }}
@@ -10,29 +10,30 @@ source:
   url: https://github.com/Gaius-Augustus/Augustus/archive/v{{ version }}.tar.gz
   sha256: {{ sha256 }}
   patches:
-    - patches/0001-Makefile.patch
-    - patches/homGeneMapping.src.makefile.patch
-    - patches/utrrnaseq.patch
-    - patches/0002-sqliteDB.patch
+    - 0001-Makefile.patch
+    - 0002-macOS.patch  # [osx]
 
 build:
-  number: 10
+  number: 0
   run_exports:
-    - {{ pin_subpackage('augustus', max_pin="x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
     - make
-    - {{ compiler('cxx') }}
     - {{ stdlib('c') }}
+    - {{ compiler('cxx') }}
   host:
     - zlib
     - samtools
     - bamtools ==2.5.3
     - htslib
-    - gsl >=2.8
+    # stay on gsl 2.8 so augustus can share an environment with pplacer 1.1.alpha22 (busco)
+    - gsl >=2.8,<2.9
     - lp_solve
-    - boost-cpp
+    # libboost-devel's run_exports pins libboost to the version augustus links against;
+    # boost-cpp is a metapackage without run_exports, which let solvers pair this build with boost 1.77
+    - libboost-devel
     - sqlite
     - suitesparse
     - libblas
@@ -40,7 +41,6 @@ requirements:
     - perl
     - perl-module-build
   run:
-    - boost-cpp
     - gsl >=2.8
     - lp_solve
     - biopython
@@ -160,12 +160,7 @@ about:
   license: "Artistic License"
   license_family: Other
   license_file: "src/LICENSE.TXT"
-  summary: |
-    "AUGUSTUS is a gene prediction program for eukaryotes written by Mario
-    Stanke and Oliver Keller. It can be used as an ab initio program, which means
-    it bases its prediction purely on the sequence. AUGUSTUS may also incorporate
-    hints on the gene structure coming from extrinsic sources such as EST, MS/MS,
-    protein alignments and synthenic genomic alignments."
+  summary: "AUGUSTUS is a gene prediction program for eukaryotes written by Mario Stanke and Oliver Keller. It can be used as an ab initio program, which means it bases its prediction purely on the sequence. AUGUSTUS may also incorporate hints on the gene structure coming from extrinsic sources such as EST, MS/MS, protein alignments and synthenic genomic alignments."
   dev_url: "https://github.com/Gaius-Augustus/Augustus"
   doc_url: "https://github.com/Gaius-Augustus/Augustus/blob/v{{ version }}/docs/RUNNING-AUGUSTUS.md"
 

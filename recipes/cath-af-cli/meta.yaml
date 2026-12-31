@@ -1,0 +1,77 @@
+{% set name = "cath-af-cli" %}
+{% set version = "0.1.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/UCLOrengoGroup/cath-alphaflow/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 9f2227fca73f7bc0c381fad94323b19871ec91186ab215f2d65fd8a883c8e454
+  patches:
+    # setup.py: install the commands/ and models/ subpackages (only the top-level package was installed, so the CLI
+    # failed to import); align install_requires with the imports (add numpy, drop unused google-cloud-storage and pdb-tools)
+    # and drop the pydantic <2.12 / pydantic-core <2.41 caps (pydantic <2.12 does not work on Python 3.14)
+    # settings.py: default to the foldseek on PATH instead of <repo>/foldseek/bin/foldseek
+    - packaging-and-foldseek.patch
+    # read settings from environment variables only, dropping prettyconf (not packaged for conda); .env files are no longer read
+    - env-config.patch
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - cath-af-cli = cath_alphaflow.cli:cli
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - setuptools
+  run:
+    - python >={{ python_min }}
+    - click
+    - biopython
+    - numpy
+    # upstream pins <2.12, but pydantic <2.12 breaks on Python 3.14; the test suite passes with 2.14
+    - pydantic >=2.0
+    - oracledb
+    - pymongo
+    # external tools called by convert-cif-to-dssp (DSSP 4 command line) and the foldseek commands
+    - dssp >=4
+    - foldseek
+
+test:
+  requires:
+    - python {{ python_min }}
+    - pip
+  imports:
+    - cath_alphaflow
+    - cath_alphaflow.commands
+    - cath_alphaflow.models.domains
+  commands:
+    - pip check
+    - cath-af-cli --help
+    - cath-af-cli --version | grep {{ version }}
+
+about:
+  home: https://github.com/UCLOrengoGroup/cath-alphaflow
+  summary: Command line tools to assign CATH structural domains to protein models predicted by AlphaFold
+  description: |
+    cath-af-cli provides the steps of the CATH AlphaFlow workflow as standalone commands:
+    converting mmCIF files to DSSP, FASTA and Foldseek databases, summarising pLDDT and
+    secondary structure, running Foldseek, measuring globularity and optimising domain boundaries.
+
+    Settings (e.g. FS_DB_PATH, DSSP_PDB_DICT, ORACLE_DB_*, MONGO_*) are read from environment
+    variables only; unlike the upstream checkout, a .env file is not read. To use one, export it
+    first: set -a; source .env; set +a
+  license: LGPL-2.1-only
+  license_family: LGPL
+  license_file: LICENSE
+  dev_url: https://github.com/UCLOrengoGroup/cath-alphaflow
+
+extra:
+  recipe-maintainers:
+    - FernandoDuarteF

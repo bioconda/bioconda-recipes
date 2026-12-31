@@ -1,20 +1,18 @@
 {% set name = "MitoSAlt" %}
-{% set version = '1.1.1' %}
-{% set build_number = 3 %}
-{% set sha256 = "5d362e40620c6536d234571f25557613d73fbf30014dd9dbf530ba4c61f13819" %}
+{% set version = '1.1.3' %}
+{% set build_number = 0 %}
+{% set sha256 = "546a39a455c3146917128c7f4d91d5f893c2f483b5ab075b88b9c8bdec2420c1" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://sourceforge.net/projects/mitosalt/files/{{ name }}_{{ version }}.zip
+  url: https://github.com/larsson-lab/MitoSAlt/archive/refs/tags/v{{ version }}.tar.gz
   sha256: {{ sha256 }}
   patches:
-    - setup.patch
     - configs.patch
     - perl_script.patch
-    - r_script.patch
 
 build:
   number: {{ build_number }}
@@ -23,12 +21,9 @@ build:
     - {{ pin_subpackage('mitosalt', max_pin="x.x") }}
 
 requirements:
-  build:
-      - wget
-      - unzip
   host: []
   run:
-    - last =1608
+    - last >=1595
     - bedtools =2.31.1
     - samtools =1.21
     - perl =5.32
@@ -42,18 +37,18 @@ requirements:
     - ucsc-fasize
     - ucsc-fasomerecords
     - ucsc-bedgraphtobigwig
-    - openjdk >=11.0.1
+    - wget
 
 test:
   commands:
-    # Wrappers should exist
-    - test -x ${PREFIX}/bin/mitosalt
-    - test -x ${PREFIX}/bin/mitosalt_se
-    - test -f ${PREFIX}/bin/MitoSAlt1.1.1.pl
-    - test -f ${PREFIX}/bin/MitoSAlt_SE1.1.1.pl
+    - mitosalt --version | grep -F "MitoSAlt {{ version }}"
+    - mitosalt_se --version | grep -F "MitoSAlt {{ version }}"
+    - test -f ${PREFIX}/share/mitosalt/delplot.R
+    - test -f ${PREFIX}/share/mitosalt/config_human.txt
+    - test -x ${PREFIX}/bin/download-mitosalt-db.sh
 
 about:
-  home: https://sourceforge.net/projects/mitosalt/
+  home: https://github.com/larsson-lab/MitoSAlt
   summary: MitoSAlt is a pipeline to identify large deletions and duplications in human and mouse mitochondrial genomes from next generation whole genome/exome sequencing data. The pipeline is capable of analyzing any circular genome in principle, as long as a proper configuration file is provided.
   description: |
     This mitosalt version:
@@ -65,14 +60,14 @@ about:
       - `download-mitosalt-db.sh -m [mouse_genome_url, blank for custom GRCm38.p6 genome]`
       - `download-mitosalt-db.sh -h [human_genome_url, blank for custom hg19 genome] -m [mouse_genome_url, blank for custom GRCm38.p6 genome]`
     - runs the pipeline with paired-end reads
-      - `mitosalt.pl <config_file> <fastq file 1> <fastq file 2> <study name>`
+      - `mitosalt <config_file> <fastq file 1> <fastq file 2> <study name>`
     - runs the pipeline with single-end reads
-      - `mitosalt_se.pl <config_file> <fastq file> <study name>`
-    - provides configuration file template in the package at `$CONDA_PREFIX/share/mitosalt-{{ version }}-{{ build_number }}/`
+      - `mitosalt_se <config_file> <fastq file> <study name>`
+    - provides configuration file template in the package at `$CONDA_PREFIX/share/mitosalt/`
     
-  license: MIT-0
+  license: MIT
   license_family: MIT
-  license_file: LICENSE.txt
+  license_file: LICENSE
 
 extra:
   recipe-maintainers:
