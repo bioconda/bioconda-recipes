@@ -1,0 +1,34 @@
+{% set version = "2.1.0" %}
+
+package:
+  name: blini
+  version: {{ version }}
+
+source:
+  url: https://github.com/fluhus/blini/releases/download/v{{ version }}/blini2_linux.zip
+  sha256: 3e5a43a81ca172f83093996245dba5a72b0caaa2f7345b658f43b4515b2d0c7b
+
+build:
+  number: 0
+  skip: true  # [not linux64]
+  script: install -Dm755 blini "$PREFIX/bin/blini"
+  run_exports:
+    - {{ pin_subpackage('blini', max_pin='x.x') }}
+
+test:
+  commands:
+    - blini -h
+
+about:
+  home: https://github.com/fluhus/blini
+  license: MIT
+  license_file: LICENSE
+  summary: Lightweight nucleotide sequence search and dereplication.
+
+extra:
+  skip-lints:
+    - should_be_noarch_generic  # Precompiled Linux x86-64 binary.
+  recipe-maintainers:
+    - fluhus
+  identifiers:
+    - doi:10.21105/joss.09494
