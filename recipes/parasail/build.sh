@@ -11,7 +11,7 @@ autoreconf -fvi
     --with-zlib \
     CC="${CC}" \
     CXX="${CXX}" \
-    CFLAGS="${CFLAGS}" \
+    CFLAGS="${CFLAGS} -fno-strict-aliasing" \
     CXXFLAGS="${CXXFLAGS}" \
     LDFLAGS="${LDFLAGS}"
 
