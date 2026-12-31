@@ -2,8 +2,8 @@
 {% set version = "3.1.1a" %}
 {% set git_rev = "0e1b35b0b8b26c561b0aa65031289f1b7353c423" %}
 {% set sha256 = "d8bcd2c25d98c4f26e14fa17a34b15d247094feecd07bdcb4516d41b54e6d5cf" %}
-{% set gatb_core_version = "1.4.1" %}
-{% set gatb_core_sha256 = "2a20b8ec21d2876dbeffd43de894f7d43f8b62d4431f0c7ae41b630d3d387188" %}
+{% set gatb_core_rev = "e80aa72fc91bac58de11341b536c3a94ecb54719" %}
+{% set gatb_core_sha256 = "0e93110ec1594824318e61bb33d030c07d6daff0f218c778da4e0cc3474bda3a" %}
 
 package:
   name: {{ name|lower }}
@@ -12,19 +12,29 @@ package:
 source:
   - url: https://github.com/rikuu/{{ name }}/archive/{{ git_rev }}.zip
     sha256: {{ sha256 }}
-  - url: https://github.com/GATB/gatb-core/archive/v{{ gatb_core_version }}.tar.gz
+  - url: https://github.com/GATB/gatb-core/archive/{{ gatb_core_rev }}.tar.gz
     sha256: {{ gatb_core_sha256 }}
     folder: thirdparty/gatb-core
 
 build:
-  number: 6
+  number: 7
   run_exports:
     - {{ pin_subpackage(name|lower, max_pin="x") }}
+  # Only ReadFilter links a host library at run time (libhts.so.3; the binaries are
+  # linked with --as-needed). The other host libraries below are needed only so the
+  # link step finds them, and htslib gets an explicit, wider pin in run.
+  ignore_run_exports_from:
+    - htslib
+    - bzip2
+    - liblzma-devel
+    - libcurl
+    - openssl
 
 requirements:
   build:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
     - pkg-config
     - cmake <4
     - make
@@ -32,12 +42,22 @@ requirements:
     - coreutils
     - binutils
   host:
-    - boost-cpp
-    - python
+    # Boost::Graph is header-only, so no runtime boost dependency
+    - libboost-headers
     - htslib
     - zlib
+    # named on the link line by Gap2Seq's CMakeLists (bz2 lzma curl crypto)
+    - bzip2
+    - liblzma-devel
+    - libcurl
+    - openssl
   run:
+    # only the Gap2Seq wrapper script uses python (stdlib only), so the package
+    # is not tied to one python version
     - python
+    # ReadFilter needs symbol versions up to HTSLIB_1.10 from libhts.so.3, the soname
+    # htslib has kept since 1.10. The <2 cap assumes a soname change would come with 2.0.
+    - htslib >=1.10,<2
 
 test:
   commands:
