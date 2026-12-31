@@ -1,5 +1,5 @@
 {% set name = "permutect" %}
-{% set version = "0.9.2" %}
+{% set version = "1.0.0" %}
 
 package:
   name: {{ name }}
@@ -7,21 +7,14 @@ package:
 
 source:
   url: https://github.com/broadinstitute/{{ name }}/archive/v{{ version }}.tar.gz
-  sha256: bd7f36b8cf15ed5464c47f716ced8936e4172d69d20d7d3d85be61cb8d66708e
+  sha256: 443d9707672773b4d0adf0f92525511a1bb2e6ef0315a257dc63769c42141ccc
 
 build:
   noarch: python
   number: 0
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  entry_points:
-    - refine_artifact_model = permutect.tools.refine_artifact_model:main
-    - train_artifact_model = permutect.tools.train_artifact_model:main
-    - filter_variants = permutect.tools.filter_variants:main
-    - preprocess_dataset = permutect.tools.preprocess_dataset:main
-    - edit_dataset = permutect.tools.edit_dataset:main
-    - prune_dataset = permutect.tools.prune_dataset:main
   run_exports:
-    - {{ pin_subpackage(name, max_pin="x.x") }}
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   host:
@@ -30,25 +23,36 @@ requirements:
     - setuptools >=64
   run:
     - python >=3.10
+    # the Rust tools, built from the same source
+    - permutect-propose-variants =={{ version }}
     - pytorch >=2.10,<2.11
     - tensorboard >=2.8
-    - numpy >=1.26
-    - pymc >=5.28
-    - scikit-learn >=1.3
-    - matplotlib-base >=3.8
+    - numpy >=1.26.2
+    - pandas >=2.2
+    - numba >=0.65
+    - tqdm >=4.66.1
+    - setuptools >=78.1.1
+    - matplotlib-base >=3.8.2
     - cyvcf2 >=0.32
-    - python-intervaltree >=3.1
-    - psutil >=5.9
-    - tqdm >=4.66
+    - intervaltree >=3.1
+    - psutil >=5.9.2
     - dill >=0.3.7
+    - pysam >=0.24.1
+    - seqfold >=0.10.2
 
 test:
   imports:
     - permutect
   commands:
-    - filter_variants --help
     - train_artifact_model --help
+    - filter_variants --help
+    - pre_permutect_filtering --help
     - preprocess_dataset --help
+    - edit_dataset --help
+    - segment_pileups --help
+    - learn_read_orientation_model --help
+    - learn_slippage_model --help
+    - propose_variants --version
 
 about:
   home: https://github.com/broadinstitute/{{ name }}
@@ -57,11 +61,10 @@ about:
   license_file: LICENSE
   summary: "Deep learning architecture for somatic and germline variant calling"
   description: |
-    Permutect is a pipeline for calling and filtering variants from genomic
-    sequencing data. It uses a permissive variant caller (Mutect2) followed by
-    a deep learning-based filtering model. Unlike Mutect2/FilterMutectCalls,
-    Permutect does not require a panel of normals and works across different
-    sequencing platforms for both somatic and germline variant calling.
+    Permutect is a pipeline for calling and filtering variants from genomic sequencing data. Its Rust tool
+    propose_variants, a port of GATK's Mutect2, proposes candidate variants permissively, and a deep learning model
+    filters them. Unlike Mutect2/FilterMutectCalls, Permutect does not require a panel of normals and works across
+    different sequencing platforms for both somatic and germline variant calling.
   dev_url: https://github.com/broadinstitute/{{ name }}
   doc_url: https://github.com/broadinstitute/{{ name }}/blob/main/README.md
 

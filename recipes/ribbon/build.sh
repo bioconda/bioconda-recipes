@@ -1,5 +1,4 @@
 #!/bin/bash
-
 set -xe
 
 # meta.yaml unpacks the subproject sources into subprojects/; add the meson.build
