@@ -1,0 +1,57 @@
+{% set version = "0.11.0" %}
+
+package:
+  name: phenoradar
+  version: {{ version }}
+
+source:
+  url: https://github.com/mkrg01/phenoradar/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 822a8013633e45913e63b8b22f0104d57666b77d3d67c0783a344edd7e9b809f
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage('phenoradar', max_pin="x.x") }}
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install --locked --no-track --root "$PREFIX" --path .
+    - mkdir -p "$PREFIX/share/phenoradar"
+    - cp -R examples "$PREFIX/share/phenoradar/"
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+    - cmake
+    - make
+
+test:
+  commands:
+    - phenoradar --version | grep -Fx "phenoradar {{ version }}"
+    - cp -R "$PREFIX/share/phenoradar/examples" .
+    - phenoradar run -c examples/run_expression.yml --out expression
+    - phenoradar inspect expression --summary --verify
+    - phenoradar run -c examples/run_amino_acid.yml --out amino_acid
+    - phenoradar inspect amino_acid --summary --verify
+
+about:
+  home: https://github.com/mkrg01/phenoradar
+  license: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+    - tools/notices/MIT.txt
+    - tools/notices/mafft-BSD.txt
+  summary: Predict binary traits across species from gene expression or aligned protein sequences
+  dev_url: https://github.com/mkrg01/phenoradar
+  doc_url: https://github.com/mkrg01/phenoradar/blob/main/docs/quickstart.md
+
+extra:
+  recipe-maintainers:
+    - mkrg01
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
