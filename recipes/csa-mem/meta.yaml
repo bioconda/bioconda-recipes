@@ -1,0 +1,47 @@
+{% set name = "csa-mem" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/andre99salgado/CSA-MEM/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 658f9542f43e7ae8c846d577c0c426eea30b9f2cdb8de05d5bb2539881ff9412
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - make
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+
+test:
+  commands:
+    - csa-mem --version | grep "{{ version }}"
+    - csa-mem --help > /dev/null
+
+about:
+  home: https://github.com/andre99salgado/CSA-MEM
+  license: GPL-3.0-only
+  license_family: GPL3
+  license_file: LICENSE
+  summary: Rotates circular DNA sequences so that all of them start at the same place, to prepare them for multiple alignment.
+  description: |
+    Circular sequences (mitochondria, plasmids, bacterial chromosomes, viruses, etc.) are saved in FASTA files starting at arbitrary places,
+    but the programs that align multiple sequences expect that all of them start at the same place. CSA-MEM finds this place automatically,
+    using maximal exact matches and a circular FM-Index, or uses the gene or position chosen by the user, and converts the sequences that
+    are in the opposite strand.
+  dev_url: https://github.com/andre99salgado/CSA-MEM
+  doc_url: https://github.com/andre99salgado/CSA-MEM/blob/v{{ version }}/README.md
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1007/978-981-99-7074-2_41
