@@ -9,9 +9,13 @@ source:
   sha256: f96e583d2315998645bb56756f1c8f230c489512db2655b0f623198ebc8a2d99
 
 build:
-  number: 1
+  number: 2
   run_exports:
     - {{ pin_subpackage('bcftools', max_pin="x") }}
+  # gsl's run_export pins a single minor version (>=2.6,<2.7). gsl 2.6 and
+  # 2.7 both provide libgsl.so.25, so an explicit run pin is used instead.
+  ignore_run_exports_from:
+    - gsl
 
 requirements:
   build:
@@ -28,6 +32,8 @@ requirements:
     #- matplotlib # for plot-vcfstats
     #- tectonic # for plot-vcfstats
     - perl
+    # libgsl.so.25 is provided by gsl 2.6 and 2.7 (gsl 2.8 is libgsl.so.28)
+    - gsl >=2.6,<2.8
 
 test:
   commands:
