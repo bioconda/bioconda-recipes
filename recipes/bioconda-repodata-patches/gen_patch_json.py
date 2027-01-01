@@ -213,6 +213,11 @@ def _gen_new_index_per_key(repodata, packages_key, subdir):
                 elif dep.startswith("pandas") and has_no_upper_bound(dep):
                     deps[i] += ",<2.1"
 
+        # epiweeks 2.5.0 requires python >=3.11, but build 0 was published with python >=3.10
+        # it was fixed for build 1 here: https://github.com/bioconda/bioconda-recipes/pull/73993
+        if record_name == 'epiweeks' and version == '2.5.0' and record.get('build_number') == 0:
+            _replace_pin('python >=3.10', 'python >=3.11', deps, record)
+
     return index
 
 
