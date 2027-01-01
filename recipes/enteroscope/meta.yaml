@@ -1,5 +1,5 @@
 {% set name = "enteroscope" %}
-{% set version = "1.1.0" %}
+{% set version = "1.2.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/bbeckley-hub/enteroscope/archive/v{{ version }}.tar.gz
-  sha256: 5a5c4fa8a5251c36dcf99cdcab47162e3f06ec7c044753b9054350d287e97a69
+  sha256: a686c440851fe67c5b2d676965448e4438aa001ca78a44dbe6c8e5d9e0141c51
 
 build:
   noarch: python
@@ -21,6 +21,7 @@ requirements:
     - python >=3.9
     - pip
     - setuptools
+    - wheel
   run:
     - python >=3.9
     - pandas >=1.5.0
@@ -36,6 +37,11 @@ requirements:
     - scipy >=1.10.1
     - plotly >=5.10.0
     - abricate >=1.2.0
+    - fastani >=1.3.0
+    - ncbi-amrfinderplus >=4.0
+    - diamond >=2.1.10
+    - prodigal >=2.6.3
+    - mlstdb >=1.3.0
     - perl
     - any2fasta
     - blast >=2.13.0
@@ -49,8 +55,11 @@ requirements:
     - perl-file-which
 
 test:
+  imports:
+    - enteroscope
   commands:
     - enteroscope --help
+    - enteroscope --version
 
 about:
   home: https://github.com/bbeckley-hub/enteroscope
@@ -62,24 +71,23 @@ about:
     featuring parallel execution for rapid processing of bacterial genomes. The pipeline integrates
     multiple analysis modules into a unified workflow:
 
-    • Quality Control (FASTA QC) – Comprehensive sequence validation
-    • Multi-Locus Sequence Typing (MLST) – Enterobacter cloacae specific scheme
-    • Antimicrobial Resistance (AMR) – Resistance gene detection via AMRfinderPlus
-    • Virulence & Plasmid Profiling (ABRicate) – Multi-database screening (CARD, ResFinder, VFDB, NCBI, MEGARes, BacMet, PlasmidFinder)
-    • Critical Genes Flagging – Priority markers for infection control (carbapenemases, ESBLs, colistin, tigecycline)
-    • Interactive HTML Reports – Gene-centric integrated analysis
-    • Cross-genome pattern discovery
+    • Quality Control (FASTA QC) – Comprehensive sequence validation + fastANI species confirmation
+    • Multi-Locus Sequence Typing (MLST) – PubMLST ecloacae scheme
+    • hsp60 typing – Species/cluster assignment (Sutton + Wu frameworks)
+    • Antimicrobial Resistance (AMR) – AMRFinderPlus gene and point-mutation detection
+    • Virulence & Plasmid Profiling (ABRicate) – 8 databases (CARD, ResFinder, VFDB, NCBI, MEGARes, BacMet2, PlasmidFinder, ARG-ANNOT)
+    • Mobile Genetic Elements (MGE) – mobileOG-db profiling
+    - Interactive HTML reports – gene-centric and sample-centric views
+    - Cross-genome pattern discovery and clustering
 
     Key Features:
-    🚀 Parallel Execution – QC and MLST run simultaneously for maximum speed
+    🚀 Parallel Execution – QC, MLST and hsp60 run simultaneously
     📊 Interactive Reports – HTML summaries with search, sort, export, print
-    🧬 Multi-Database Integration – AMRfinderPlus + ABRicate with 10+ databases
+    🧬 Multi-Database Integration – AMRFinderPlus + ABRicate with 8 databases
     ⚡ Easy Deployment – Single command analysis with automatic result aggregation
-    🎯 Critical Gene Tracking – Carbapenemases (KPC, NDM, OXA-48), ESBLs, mcr, tet(X), biofilm, efflux pumps
+    🎯 Critical Gene Tracking – Carbapenemases (KPC, NDM, VIM, IMP, OXA-48), ESBLs, AmpC
 
-    Designed for clinical microbiology, outbreak investigation, and genomic surveillance,
-    EnteroScope provides clinical labs and researchers with a complete solution for
-    Enterobacter cloacae complex genomic characterization from raw sequencing data to publication-ready reports.
+    Designed for clinical microbiology, outbreak investigation, and genomic surveillance.
   doc_url: https://github.com/bbeckley-hub/enteroscope
   dev_url: https://github.com/bbeckley-hub/enteroscope
 
