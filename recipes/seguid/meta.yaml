@@ -1,0 +1,46 @@
+{% set version = "0.2.1" %}
+
+package:
+  name: seguid
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/s/seguid/seguid-{{ version }}.tar.gz
+  sha256: cc5482aea6264d5370076a82559b7ccd0810d4e38489437a9e9118affa9762e5
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  run_exports:
+    - {{ pin_subpackage('seguid', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - poetry-core
+    - pip
+  run:
+    - python >={{ python_min }}
+    - pydivsufsort >=0.0.18
+    - wheel
+
+test:
+  imports:
+    - seguid
+  commands:
+    - pip check
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://www.seguid.org
+  summary: Sequence Globally Unique Identifier (SEGUID) Checksums for Linear, Circular, Single-Stranded and Double-Stranded Biological Sequences
+  doc_url: https://seguid-python.seguid.org
+  license: MIT
+  license_file: LICENSE.txt
+
+extra:
+  recipe-maintainers:
+    - ramez17khaled
