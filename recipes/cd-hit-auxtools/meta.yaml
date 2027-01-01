@@ -12,20 +12,33 @@ source:
     - 0001-Append-compiler-linker-flags.patch
 
 build:
-  number: 4
+  number: 5
+  run_exports:
+    - {{ pin_subpackage('cd-hit-auxtools', max_pin="x") }}
 
 requirements:
   build:
     - make
     - {{ compiler('cxx') }}
-  host:
-  run:
+    - {{ stdlib('c') }}
 
 test:
   commands:
-    - cd-hit-dup --help | grep -qF 'Usage'
+    - cd-hit-dup 2>&1 | grep -qF 'Usage'
 
 about:
   home: https://github.com/weizhongli/cdhit
-  license: GPLv2
-  summary: Clusters and compares protein or nucleotide sequences
+  license: GPL-2.0-or-later
+  license_family: GPL
+  license_file: license.txt
+  summary: Auxiliary tools for CD-HIT (cd-hit-dup, cd-hit-lap and read-linker) for short-read deduplication and overlap detection
+  dev_url: https://github.com/weizhongli/cdhit
+  doc_url: https://github.com/weizhongli/cdhit/wiki
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1093/bioinformatics/28.23.3150
+    - biotools:cd-hit
