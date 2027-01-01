@@ -32,9 +32,5 @@ cd ../../
 make release CXX="${CXX}" LINKER="${CXX}" -j"${CPU_COUNT}"
 install -v -m 0755 stringtie "${PREFIX}/bin"
 
-# Prepare prepDE
-# This is equivalent to https://github.com/gpertea/stringtie/blob/master/prepDE.py
-curl -LO https://ccb.jhu.edu/software/stringtie/dl/prepDE.py
-2to3 -w --no-diffs prepDE.py
-sed -i.bak 's|/usr/bin/env python2|/usr/bin/env python|' prepDE.py
-install -v -m 0755 prepDE.py "${PREFIX}/bin"
+# Install the Python 3 helper shipped in the checksummed release archive.
+install -v -m 0755 prepDE.py3 "${PREFIX}/bin/prepDE.py"
