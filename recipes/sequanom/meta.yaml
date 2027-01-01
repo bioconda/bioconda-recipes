@@ -1,0 +1,46 @@
+{% set name = "sequanom" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/vitalysidorov/sequanom-cli/releases/download/v{{ version }}/sequanom-cli-v{{ version }}-source.zip
+  sha256: 8d05250353323392ced113d0c1b811f00a7b5a3eb65f2f0151a37e59d8afd049
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script:
+    - cmake ${CMAKE_ARGS:-} -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="${PREFIX}"
+    - cmake --build build --parallel "${CPU_COUNT:-2}"
+    - cmake --install build
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.16
+    - make
+  host:
+    - zlib
+
+test:
+  commands:
+    - sequanom --help
+    - sequanom --version
+
+about:
+  home: https://github.com/vitalysidorov/sequanom-cli
+  license: MIT
+  license_file: LICENSE
+  summary: Exact screening of known genetic variants directly from FASTQ
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - vitalysidorov
