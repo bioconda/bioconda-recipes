@@ -54,13 +54,11 @@ if [ "$(uname)" = "Darwin" ]; then
   # containing include/ and lib/libomp.dylib. The conda llvm-openmp package
   # installs both under ${PREFIX}.
   MAKE_ARGS+=( LIBOMP_PREFIX="${PREFIX}" )
-  # Use conda-forge's mimalloc and htslib instead of building bundled
-  # submodules. The Makefile's $(MIMALLOC_LIB): and $(HTS_LIB): rules have
-  # no prerequisites, so pointing them at already-existing files makes
-  # make treat them as up-to-date.
+  # Use conda-forge's htslib instead of building the bundled submodule.
+  # mimalloc is the bundled one: conda-forge's libmimalloc.dylib has no
+  # __interpose section, so linking it leaves malloc/free on the system
+  # allocator.
   MAKE_ARGS+=(
-    MIMALLOC_LIB="${PREFIX}/lib/libmimalloc.dylib"
-    MIMALLOC_LDFLAGS="-L${PREFIX}/lib -lmimalloc -Wl,-rpath,${PREFIX}/lib"
     HTS_LIB="${PREFIX}/lib/libhts.dylib"
     LIBS_EXTRA="-L${PREFIX}/lib -lsais -Wl,-rpath,${PREFIX}/lib"
   )
@@ -82,9 +80,8 @@ else
   # exports malloc, which conda-forge's does not. Static whole-archive of the
   # bundled MI_OVERRIDE=ON libmimalloc.a is the only robust override on Linux,
   # so we drop the MIMALLOC_LIB/MIMALLOC_LDFLAGS overrides and let the
-  # Makefile default build the vendored allocator. (macOS is unaffected: there
-  # conda's libmimalloc.dylib interposes via dyld __interpose regardless of
-  # symbol export, so the Darwin branch above keeps the conda-forge mimalloc.)
+  # Makefile default build the vendored allocator. (The Darwin branch above
+  # bundles mimalloc for the same reason.)
   MAKE_ARGS+=(
     HTS_LIB="${PREFIX}/lib/libhts.so"
     LIBS_EXTRA="-lrt -L${PREFIX}/lib -lsais -Wl,-rpath,${PREFIX}/lib"
@@ -94,6 +91,16 @@ else
 fi
 
 make "${MAKE_ARGS[@]}"
+
+if [ "$(uname)" = "Darwin" ]; then
+  # Ship the bundled dylib in a private directory, so it cannot clash with
+  # conda-forge's mimalloc package, and load it by a path relative to the binary.
+  mkdir -p "${PREFIX}/lib/bwa-mem3"
+  install -v -m 0755 ext/mimalloc/build/libmimalloc.3.dylib "${PREFIX}/lib/bwa-mem3/"
+  ${INSTALL_NAME_TOOL:-install_name_tool} \
+    -change @rpath/libmimalloc.3.dylib @loader_path/../lib/bwa-mem3/libmimalloc.3.dylib \
+    -delete_rpath "${PWD}/ext/mimalloc/build" bwa-mem3
+fi
 
 mkdir -p "${PREFIX}/bin"
 install -v -m 0755 bwa-mem3 "${PREFIX}/bin/"
