@@ -1,0 +1,54 @@
+{% set name = "ab1tools" %}
+{% set version = "2.6.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 490cb7fd69b654edc9b065988cadabb36f092407555f65e66730961ea8a8a3c8
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - ab1tools = ab1tools.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.10
+    - pysam >=0.21
+    - numpy >=1.24
+    - matplotlib-base >=3.7
+    - biopython >=1.81
+
+test:
+  imports:
+    - ab1tools
+  commands:
+    - ab1tools --version
+    - ab1tools --help
+    - ab1tools call --help
+
+about:
+  home: https://github.com/snailQH/ab1tools
+  summary: Command-line toolkit bridging sequencing data and Sanger chromatogram (AB1) files - generate, view, plot, convert, compare, trim and extract
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  doc_url: https://snailqh.github.io/ab1tools/
+  dev_url: https://github.com/snailQH/ab1tools
+
+extra:
+  identifiers:
+    - doi:10.5281/zenodo.24965629
+  recipe-maintainers:
+    - snailQH
