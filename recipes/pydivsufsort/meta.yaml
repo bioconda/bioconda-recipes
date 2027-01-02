@@ -1,39 +1,41 @@
 {% set name = "pydivsufsort" %}
-{% set version = "0.0.20" %}
+{% set version = "0.0.23" %}
 
 package:
-  name: {{ name|lower }}
+  name: {{ name }}
   version: {{ version }}
 
 source:
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 685a5791fae5e200ce8b7a4e5d515b6153ffde7175331bd0df81a421108ad4df
+  sha256: 7087f586045d8f9067ed9ca44ab87c66d852ad3c9674317d2c3b3c69ce3ea5ed
 
 build:
   number: 0
+  skip: True  # [py > 313]
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
   run_exports:
     - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
+    - {{ stdlib('c') }}
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
-    - {{ stdlib('c') }}
     - cmake
     - make
   host:
     - python
     - pip
     - setuptools
-    - wheel
-    - cython
+    - cython ==3.3.2
     - numpy
     - llvm-openmp  # [osx]
     - libgomp  # [linux]
   run:
     - python
     - numpy
+    - llvm-openmp  # [osx]
+    - libgomp  # [linux]
 
 test:
   imports:
@@ -42,12 +44,12 @@ test:
     - python -c "from pydivsufsort import divsufsort, kasai; assert divsufsort(\"banana\").tolist() == [5, 3, 1, 0, 4, 2]; assert kasai(\"banana\").tolist() == [1, 3, 0, 0, 2, 0]"
 
 about:
-  home: https://github.com/louisabraham/pydivsufsort
+  home: "https://github.com/louisabraham/pydivsufsort"
   license: MIT
   license_family: MIT
   license_file: LICENSE
-  summary: Python bindings to libdivsufsort (suffix arrays, BWT) and other string algorithms
-  dev_url: https://github.com/louisabraham/pydivsufsort
+  summary: "Python bindings to libdivsufsort (suffix arrays, BWT) and other string algorithms."
+  dev_url: "https://github.com/louisabraham/pydivsufsort"
 
 extra:
   recipe-maintainers:
