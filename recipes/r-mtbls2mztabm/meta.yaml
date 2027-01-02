@@ -1,0 +1,49 @@
+{% set name = "r-mtbls2mztabm" %}
+{% set version = "0.99.1" %}
+{% set github = "https://github.com/integMET/mtbls2mztabm" %}
+{% set commit = "d7a74fad7a9bb009b0a441f6bd1fa12ffe9bfb92" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: {{ github }}/archive/{{ commit }}.tar.gz
+  sha256: 2cf0b59d473c255f6fa3966444119f23b252ac97078566a51d422981ba3c4414
+
+build:
+  number: 0
+  noarch: generic
+  script: R CMD INSTALL .
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - r-base >=4.6.0
+    - bioconductor-msbackendmetabolights
+    - bioconductor-mscoreutils
+    - bioconductor-rmztabm >=0.99.3
+    - r-nanoparquet
+    - r-rcpptoml
+  run:
+    - r-base >=4.6.0
+    - bioconductor-msbackendmetabolights
+    - bioconductor-mscoreutils
+    - bioconductor-rmztabm >=0.99.3
+    - r-nanoparquet
+    - r-rcpptoml
+
+test:
+  commands:
+    - >-
+      Rscript --vanilla -e "study <- system.file('extdata', 'MTBLS103', package = 'mtbls2mztabm', mustWork = TRUE);
+      out <- mtbls2mztabm::mtbls_to_mztabm('MTBLS103', file = tempfile(fileext = '.mztab'), path = study, validate = FALSE);
+      result <- RmzTabM::readMzTabM(out, validate = FALSE);
+      stopifnot(nrow(RmzTabM::sml(result)) == 13L)"
+
+about:
+  home: {{ github }}
+  license: Artistic-2.0
+  license_file: {{ environ["PREFIX"] }}/lib/R/share/licenses/Artistic-2.0
+  summary: Convert MetaboLights ISA-TAB studies to mzTab-M 2.1 files.
