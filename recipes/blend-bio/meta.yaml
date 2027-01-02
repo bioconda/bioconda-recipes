@@ -1,31 +1,42 @@
-{% set version = "1.0.0" %}
+{% set name = "blend-bio" %}
+{% set version = "1.1" %}
 
 package:
-  name: blend-bio
-  version: {{ version }} 
+  name: {{ name }}
+  version: {{ version }}
 
 source:
-  url: https://github.com/CMU-SAFARI/BLEND/releases/download/v.{{ version }}/blend-{{ version }}.tar.gz
-  sha256: 8aa82c2f3bd829429095be7ca1dfd2e242a0c2df04d5dc0c48c8a8c09c911bc3
+  url: https://github.com/CMU-SAFARI/BLEND/releases/download/v{{ version }}/BLEND-{{ version }}.tar.gz
+  sha256: a5572418b9c8b9b675992c704f01d34c50a41e2562de1d98fc06ec089a07b82c
 
 build:
-  number: 3
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
 
 requirements:
   build:
     - make
     - {{ compiler('c') }}
+    - {{ stdlib('c') }}
   host:
-    - zlib
-  run:
     - zlib
 
 test:
   commands:
-    - blend -h
+    - blend --version | grep {{ version }}
 
 about:
   home: https://github.com/CMU-SAFARI/BLEND
   summary: BLEND is a Fast, Memory-Efficient, and Accurate Mechanism to Find Fuzzy Seed Matches in Genome Analysis
   license: MIT
+  license_family: MIT
   license_file: LICENSE
+  dev_url: https://github.com/CMU-SAFARI/BLEND
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.1093/nargab/lqad004
