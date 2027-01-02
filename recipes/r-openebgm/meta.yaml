@@ -1,5 +1,4 @@
-{% set version = '0.9.1' %}
-{% set posix = 'm2-' if win else '' %}
+{% set version = '0.11.0' %}
 
 package:
   name: r-openebgm
@@ -9,7 +8,7 @@ source:
   url:
     - {{ cran_mirror }}/src/contrib/openEBGM_{{ version }}.tar.gz
     - {{ cran_mirror }}/src/contrib/Archive/openEBGM/openEBGM_{{ version }}.tar.gz
-  sha256: 728dc9a93f7c68ef451425e97c3233cbd1b6eb7cf77ea94d663524f636ed05a7
+  sha256: 70426860bc0dd91dba6d418d042459d6efe2251ad586ef84e437b1c499db99f2
 
 build:
   number: 0
@@ -17,28 +16,26 @@ build:
   rpaths:
     - lib/R/lib/
     - lib/
-  missing_dso_whitelist:
-    - '*/R.dll'        # [win]
-    - '*/Rblas.dll'    # [win]
-    - '*/Rlapack.dll'  # [win]
+  run_exports:
+    - {{ pin_subpackage('r-openebgm', max_pin="x.x") }}
 
 requirements:
   build:
-    - {{ posix }}zip               # [win]
     - cross-r-base {{ r_base }}    # [build_platform != target_platform]
   host:
     - r-base
     - r-data.table >=1.10.0
-    - r-ggplot2 >=2.2.1
+    - r-ggplot2 >=3.5.0
+    - r-numderiv
   run:
     - r-base
     - r-data.table >=1.10.0
-    - r-ggplot2 >=2.2.1
+    - r-ggplot2 >=3.5.0
+    - r-numderiv
 
 test:
   commands:
-    - $R -e "library('openEBGM')"           # [not win]
-    - "\"%R%\" -e \"library('openEBGM')\""  # [win]
+    - $R -e "library('openEBGM')"
 
 about:
   home: https://journal.r-project.org/archive/2017/RJ-2017-063/index.html
