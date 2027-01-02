@@ -1,0 +1,63 @@
+{% set name = "sctruechat" %}
+{% set version = "0.3.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 7ebd3b98d7712d1e44b0ac608c3f3e0bf7203b4f839a663df4d55e9d50d9f91c
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  run_exports:
+    - {{ pin_subpackage('sctruechat', max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68
+    - wheel
+  run:
+    - python >=3.10
+    - anndata >=0.10
+    - adjusttext >=1.0  # PyPI: adjustText
+    - liana >=1.4
+    - matplotlib-base >=3.7
+    - networkx >=3.0
+    - numpy >=1.24
+    - pandas >=2.0
+    - scipy >=1.11
+
+test:
+  imports:
+    - sctruechat
+    - sctruechat.db
+    - sctruechat.tl
+    - sctruechat.pl
+    - liana
+  commands:
+    - python -c "import sctruechat as stc; from sctruechat.db import list_resources; assert stc.__version__ == '{{ version }}'; assert 'sctruechat_human' in list_resources()"
+
+about:
+  home: https://github.com/leelieber2025/scTrueChat
+  dev_url: https://github.com/leelieber2025/scTrueChat
+  doc_url: https://sctruechat.readthedocs.io
+  summary: Cell-cell communication analysis for single-cell and spatial transcriptomics
+  license: Apache-2.0
+  license_family: APACHE
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - leelieber2025
+  identifiers:
+    - doi:10.5281/zenodo.25843082
+  notes: |
+    Optional extras not installed by default:
+      plot: conda-forge::pycirclize >=1.5
+      downstream: conda-forge::decoupler-py >=2.0 (bioconda::decoupler is 1.x)
