@@ -1,0 +1,60 @@
+{% set name = "readreplay" %}
+{% set version = "0.2.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/tillrobin/readreplay/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 91c41c1022cb0b643f239ba1ccbd908527af25e2966985edc3cb32eb1f66bccb
+
+build:
+  number: 0
+  # macOS is not tested yet (readreplay-clean expects GNU coreutils and bash >= 4)
+  skip: true  # [osx]
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - make
+  host:
+    - zlib
+  run:
+    - bowtie2
+    - trimmomatic
+    - python >=3.9
+    - gawk
+    - pigz
+
+test:
+  commands:
+    - readreplay version | grep -F "readreplay {{ version }}"
+    - readreplay-clean --help
+    - readreplay-bench --help
+    - readreplay apply --help
+
+about:
+  home: https://github.com/tillrobin/readreplay
+  dev_url: https://github.com/tillrobin/readreplay
+  doc_url: https://github.com/tillrobin/readreplay/blob/v{{ version }}/README.md
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Compact, verifiable masks instead of stored cleaned (trimmed, host-removed) sequencing reads."
+  description: |
+    readreplay records how paired-end reads were cleaned (trimming and host removal) in a compact
+    mask and rebuilds the cleaned reads from the raw reads on demand, verified against checksums.
+    The first run is compatible with KneadData; masks can also be derived from existing KneadData,
+    Hostile or Deacon output. The same mask also yields host-free reads before trimming.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+  identifiers:
+    - doi:10.5281/zenodo.25375289
+  recipe-maintainers:
+    - tillrobin
