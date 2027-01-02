@@ -10,7 +10,7 @@ source:
   sha256: d018ddbbe45f5e3e11080620b4ae5f1737ba213d2c8cecdc8237859f853b2287
 
 build:
-  number: 2
+  number: 3
   noarch: generic
   entry_points:
     - humann = humann.humann:main
@@ -41,6 +41,10 @@ requirements:
   host:
     - pip
     - python >=3,<3.13
+    # setup.py downloads its own copies of these into $PREFIX/bin if they are not on PATH
+    - diamond >=0.9.36
+    - glpk
+    - bowtie2 >2.1
   run:
     - python >=3
     # humann 3.9 runs metaphlan with --bowtie2out/--bowtie2db in its prescreen step.
@@ -81,6 +85,8 @@ test:
     - humann_barplot --help
     - humann_benchmark --help
     - humann_test
+    # Check that the package does not ship its own aligners or glpsol
+    - if grep -qE '"bin/(diamond|bowtie2|glpsol)' $PREFIX/conda-meta/humann-*.json; then exit 1; fi
     # Guard the metaphlan pin in the requirements above
     - >-
       python -c 'import os, re, metaphlan; src = open(os.path.join(os.path.dirname(metaphlan.__file__), "metaphlan.py")).read(); assert re.search(r"arg\(.--bowtie2out", src), "metaphlan no longer defines --bowtie2out (required by the humann prescreen)"; assert re.search(r"arg\(.--bowtie2db", src), "metaphlan no longer defines --bowtie2db (required by the humann prescreen)"'
