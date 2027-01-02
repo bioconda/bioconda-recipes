@@ -20,6 +20,7 @@ make install
 
 cd ..
 
-make CC="${CC}" CFLAGS="${CFLAGS}" INCLUDE="-I. -I${PREFIX}/include" LIBS="${LDFLAGS} -lm -lsquid"
+# The Makefile compiles the folding code with $(CC) alone and uses CFLAGS only when linking
+make CC="${CC} ${CFLAGS}" CFLAGS="${CFLAGS}" INCLUDE="-I. -I${PREFIX}/include" LIBS="${LDFLAGS} -lm -lsquid"
 
 install -v -m 0755 randfold "${PREFIX}/bin"
