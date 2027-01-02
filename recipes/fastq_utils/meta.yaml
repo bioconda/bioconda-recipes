@@ -1,5 +1,5 @@
 {% set name = "fastq_utils" %}
-{% set version = "0.25.3" %}
+{% set version = "0.26.0" %}
 
 package:
   name: {{ name }}
@@ -7,28 +7,21 @@ package:
 
 source:
   url: https://github.com/nunofonseca/fastq_utils/archive/{{ version }}.tar.gz
-  sha256: 73dcefe69c45986d1b2f4e0f66f736e000504f2f3d904f1054840319d3944bb7
-  patches:
-    - 0001-Makefile.patch
-    - 0002-install_deps.patch
+  sha256: 3cf49b680a605a41d99609ba670f4d3898576c463a9989efbd8eae4f3e7c1f38
 
 build:
   number: 0
   run_exports:
-      - {{ pin_subpackage('fastq_utils', max_pin="x.x") }}
+      - {{ pin_subpackage(name, max_pin="x.x") }}
 
 requirements:
   build:
+    - {{ stdlib('c') }}
     - {{ compiler('c') }}
     - make
   host:
     - zlib
-    - bzip2
-    - xz
-    - ncurses
-    - wget
-    - tar
-    - samtools 0.1.19 =h20b1175_10  # [linux and x86_64]
+    - htslib
   run:
     - samtools
 
@@ -54,7 +47,7 @@ about:
   Description:  |
     Set of Linux utilities to validate and manipulate fastq files. It also 
     includes a set of programs to preprocess barcodes (namely UMIs, cells 
-    and samples), add the barcodes as tags in BAM files and count UMIs. 
+    and samples), add the barcodes as tags in BAM files and count UMIs.
   license_file: LICENSE
   doc_url: "https://github.com/nunofonseca/fastq_utils/blob/{{ version }}/README.md"
 
