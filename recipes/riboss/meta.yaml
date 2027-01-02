@@ -1,0 +1,86 @@
+{% set name = "riboss" %}
+{% set version = "0.46" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/lcscs12345/riboss/archive/ded4a537734b45a741205a0e72a9dbd51f8185dc.tar.gz
+  sha256: bc20785cb3615f131de42c6242f8fe76d67e56b383af950ef7d2bd05b805fc09
+  patches:
+    - patches/portable-bed-track.patch
+    - patches/portable-merge-scores.patch
+
+build:
+  number: 0
+  noarch: python
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+  script: |
+    {{ PYTHON }} -m pip install . -vv --no-deps
+
+requirements:
+  host:
+    - python >=3.8,<3.11
+    - pip
+    - setuptools
+  run:
+    - python >=3.8,<3.11
+    - ribomap >=1.2
+    - biopython
+    - numpy
+    - pandas
+    - scipy
+    - pysam
+    - pyfaidx
+    - bedtools
+    - bowtie2
+    - samtools
+    - salmon
+    - star
+    - fastp
+    - rseqc
+    - matplotlib-base
+    - seaborn
+    - pyyaml
+    - pyranges
+    - tqdm
+    - stringtie
+    - ucsc-gtftogenepred
+    - ucsc-gff3togenepred
+    - ucsc-bedtogenepred
+    - ucsc-genepredtobed
+    - ucsc-bedsort
+    - ucsc-bedtobigbed
+    - ucsc-genepredtobiggenepred
+    - wget
+
+test:
+  imports:
+    - riboss
+    - riboss.orfs
+  commands:
+    - riboprof 2>&1 | grep -q "USAGE"
+    - python3 -c "from riboss.orfs import translate; assert translate('ATGGTCTGA') == 'MV'"
+    - command -v stringtie
+    - command -v gtfToGenePred
+    - command -v gff3ToGenePred
+    - command -v bedToGenePred
+    - command -v genePredToBed
+    - command -v bedSort
+    - command -v bedToBigBed
+    - command -v genePredToBigGenePred
+    - command -v wget
+
+about:
+  home: https://github.com/lcscs12345/riboss
+  license: MIT
+  license_file: LICENSE
+  summary: "Integrating RNA-seq and ribosome profiling to identify novel translational events"
+  description: |
+    RIBOSS integrates long- and short-read RNA sequencing data with ribosome 
+    profiling to identify novel translational events beyond annotated regions, 
+    supporting both prokaryotic and eukaryotic species.
+  dev_url: https://github.com/lcscs12345/riboss
+  doc_url: https://github.com/lcscs12345/riboss/blob/master/README.md

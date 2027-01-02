@@ -1,0 +1,15 @@
+--- a/riboss/wrapper.py
++++ b/riboss/wrapper.py
+@@ -153,7 +153,11 @@
+     subprocess.run(['genePredToBed', fname + '.gp', fname + '.bed'], check=True)
+ 
+     track = 'track name="Transcriptome" description="Transcriptome assembly" visibility=2 colorByStrand="255,0,0 0,0,255"'
+-    subprocess.run(['sed','-i','1i '+ track, fname + '.bed'], check=True)
++    bed_file = fname + '.bed'
++    with open(bed_file, 'rb') as f:
++        bed_content = f.read()
++    with open(bed_file, 'wb') as f:
++        f.write(track.encode() + b'\n' + bed_content)
+     
+     subprocess.run(['bedtools', 'getfasta',
+                     '-bed', fname + '.bed',

@@ -1,0 +1,17 @@
+--- a/riboss/wrapper.py
++++ b/riboss/wrapper.py
+@@ -586,9 +586,10 @@
+         * dataframe for BedGraph
+     """
+     
+-    cmd = 'bedSort ' + bg  + ' stdout | groupBy -g 1,4 -c 2,3 -o min,max'
+-    ps = subprocess.Popen(cmd ,shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+-    output, error = ps.communicate()
+-    mbg = pd.read_csv(StringIO(output.decode('utf-8')), sep='\t', header=None)[[0,2,3,1]]
++    df = pd.read_csv(bg, sep='\t', header=None)
++    df = df.sort_values([0, 1], kind='mergesort')
++    runs = ((df[0] != df[0].shift()) | (df[3] != df[3].shift())).cumsum()
++    mbg = df.groupby(runs, sort=False).agg({0: 'first', 1: 'min', 2: 'max', 3: 'first'})
++    mbg = mbg.reset_index(drop=True)[[0, 1, 2, 3]]
+         
+     return mbg
