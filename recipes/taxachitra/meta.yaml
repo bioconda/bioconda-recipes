@@ -1,0 +1,64 @@
+{% set name = "taxachitra" %}
+{% set version = "0.1.3" %}
+{% set python_min = "3.12" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: 9ddc11448c6ffa2e42e639db8195a44b4a1b40d63b9e9ff3d229dad3998ea99d
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - taxachitra = taxachitra.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - pip
+    - hatchling >=1.27
+  run:
+    - python >={{ python_min }}
+
+test:
+  requires:
+    - python {{ python_min }}
+    - pip
+  imports:
+    - taxachitra
+  commands:
+    - pip check
+    - taxachitra --help
+    - taxachitra --version | grep -qx "taxachitra {{ version }}"
+    # A three-row Kraken2 report written here: the container test has no source files.
+    - printf "50.00\t1\t1\tU\t0\tunclassified\n50.00\t1\t0\tR\t1\troot\n50.00\t1\t1\tS\t562\t  Escherichia coli\n" > t.kreport
+    - taxachitra check --format kraken2 --quiet t.kreport
+    # The chart is built from the package's web/ files, so this fails if they are not installed.
+    - taxachitra chart --format kraken2 --quiet t.kreport -o t.html
+    - grep -q "<!DOCTYPE html>" t.html
+    - grep -q "Escherichia coli" t.html
+
+about:
+  home: https://github.com/dpatel511/taxachitra
+  dev_url: https://github.com/dpatel511/taxachitra
+  doc_url: https://github.com/dpatel511/taxachitra/blob/v{{ version }}/README.md
+  license: BSD-3-Clause
+  license_family: BSD
+  license_file: LICENSE
+  summary: Check taxonomic profiler reports against their own numbers, and draw them as one interactive offline HTML chart.
+  description: |
+    taxachitra reads Kraken2, Bracken, Centrifuge and MetaPhlAn reports, checks
+    every row against the report's own totals, and writes one self-contained
+    HTML page (an icicle chart with a table) that opens without a network
+    connection. It needs no taxonomy database.
+
+extra:
+  recipe-maintainers:
+    - dpatel511
