@@ -1,0 +1,49 @@
+{% set name = "synth-core" %}
+{% set version = "0.1.3" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name | replace("-", "_") }}-{{ version }}.tar.gz
+  sha256: e581a1ae2e2614b26be500a085c80a99e86bec62bc5f918ae737b5d8b86242a5
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - hatchling
+  run:
+    - python >=3.9
+    - numpy >=1.24
+
+test:
+  imports:
+    - synth_core
+    - synth_core.constants
+    - synth_core.signal_processing
+  requires:
+    - pip
+  commands:
+    - pip check
+
+about:
+  home: https://github.com/elkins-lab/synth-core
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Core biophysics constants and signal-processing utilities shared by synth-nmr and related packages
+  doc_url: https://github.com/elkins-lab/synth-core
+  dev_url: https://github.com/elkins-lab/synth-core
+
+extra:
+  recipe-maintainers:
+    - elkins
