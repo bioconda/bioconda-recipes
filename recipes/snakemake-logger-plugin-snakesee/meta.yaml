@@ -1,0 +1,51 @@
+{% set name = "snakemake-logger-plugin-snakesee" %}
+{% set version = "0.1.1" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/snakemake_logger_plugin_snakesee-{{ version }}.tar.gz
+    sha256: 55db2a9f0ba716221450995fba6772108dc0536f572db4f525a2647e480135b2
+  # The PyPI source distribution omits the license; use the matching release's copy.
+  - url: https://raw.githubusercontent.com/fg-labs/snakesee/453d6609e2264b0d6965d9ad17a9335d6bad74f6/LICENSE
+    sha256: de323fb0698e3bad7c2896d088a53cfdaa07ee7109e353c241b31543744b5ec4
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.11,<4.0
+    - hatchling
+    - pip
+  run:
+    - python >=3.11,<4.0
+    - snakemake-interface-logger-plugins >=1.0.0
+
+test:
+  imports:
+    - snakemake_logger_plugin_snakesee
+  commands:
+    - pip check
+    - python -c "from importlib.metadata import entry_points; from snakemake_logger_plugin_snakesee import LogHandler; assert entry_points(group='snakemake.plugins.logger')['snakesee'].load() is LogHandler"
+  requires:
+    - pip
+
+about:
+  home: https://github.com/fg-labs/snakesee
+  summary: Snakemake logger plugin for snakesee workflow monitoring
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  doc_url: https://snakesee.readthedocs.io
+  dev_url: https://github.com/fg-labs/snakesee
+
+extra:
+  recipe-maintainers:
+    - nh13
