@@ -1,0 +1,76 @@
+{% set version = "1.44.0" %}
+{% set tag = "v1.44.0-blood.1" %}
+
+package:
+  name: grohmm-blood
+  version: '{{ version }}'
+
+# groHMM 1.44.0 with a dgamma log-density cache written in Blood, which makes Baum-Welch
+# training in detectTranscripts() about 5.5x cheaper with byte-identical results
+# (https://github.com/nf-core/nascent/issues/249). Installs the R package `groHMM`.
+source:
+  url: https://github.com/edmundmiller/groHMM/archive/refs/tags/{{ tag }}.tar.gz
+  sha256: 5ebc0fdbd908e58a1314d0242a75fe40c2800267c66ebba108cf59d4029a6907
+
+build:
+  number: 0
+  # Blood has no Windows or Intel macOS toolchain.
+  skip: True  # [win or (osx and not arm64)]
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("grohmm-blood", max_pin="x.x") }}'
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - make
+    # Builds src/libgamma_cache.a (BLOOD_CPU defaults to generic in src/Makevars).
+    - blood 0.0.19
+  host:
+    - bioconductor-genomicalignments >=1.46.0,<1.47.0
+    - bioconductor-genomicranges >=1.62.0,<1.63.0
+    - bioconductor-iranges >=2.44.0,<2.45.0
+    - bioconductor-rtracklayer >=1.70.0,<1.71.0
+    - bioconductor-s4vectors >=0.48.0,<0.49.0
+    - bioconductor-seqinfo >=1.0.0,<1.1.0
+    - r-base
+    - r-mass
+    - libblas
+    - liblapack
+    - zlib
+    - liblzma-devel
+  run:
+    - bioconductor-genomicalignments >=1.46.0,<1.47.0
+    - bioconductor-genomicranges >=1.62.0,<1.63.0
+    - bioconductor-iranges >=2.44.0,<2.45.0
+    - bioconductor-rtracklayer >=1.70.0,<1.71.0
+    - bioconductor-s4vectors >=0.48.0,<0.49.0
+    - bioconductor-seqinfo >=1.0.0,<1.1.0
+    - r-base
+    - r-mass
+  run_constrained:
+    # Both install the R package groHMM.
+    - bioconductor-grohmm <0a0
+
+test:
+  commands:
+    - $R -e "library('groHMM'); invisible(getNativeSymbolInfo('grohmm_gamma_cache_get', 'groHMM'))"
+
+about:
+  home: https://github.com/edmundmiller/groHMM/tree/{{ tag }}/blood
+  dev_url: https://github.com/edmundmiller/groHMM
+  license: GPL-3.0-only
+  license_file: '{{ environ["PREFIX"] }}/lib/R/share/licenses/GPL-3'
+  summary: groHMM GRO-seq analysis with a faster, exact Baum-Welch emission cache
+  description: |
+    groHMM 1.44.0 (Bioconductor) with a cache of dgamma log densities for the transcript HMM,
+    implemented in Blood. A cache hit returns the exact double R's dgamma returned for the same
+    observation and parameters, so fits are byte-identical to stock groHMM.
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - edmundmiller
