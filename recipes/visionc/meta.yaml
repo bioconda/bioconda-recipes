@@ -1,0 +1,43 @@
+{% set name = "visionc" %}
+{% set version = "1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/cuneytinan/VisionC/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 8159b42487d0b2b71c274f1191c41f5a8cc09eecd97df8bce2c624ae65ef8793
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+
+test:
+  commands:
+    - visionc --version | grep -F "VisionC {{ version }}"
+    - printf ">seq1\nACGTTGCANNNNacgtGATTACAGATTACAGATTACA\n" > in.fa
+    - visionc c -2 -q in.fa fast.vc && visionc d -q fast.vc fast.fa && cmp in.fa fast.fa
+    - visionc c -5 -q in.fa best.vc && visionc d -q best.vc best.fa && cmp in.fa best.fa
+
+about:
+  home: "https://github.com/cuneytinan/VisionC"
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Lossless compressor for DNA sequences in FASTA or plain format."
+  dev_url: "https://github.com/cuneytinan/VisionC"
+  doc_url: "https://github.com/cuneytinan/VisionC/blob/v{{ version }}/README.md"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - cuneytinan
