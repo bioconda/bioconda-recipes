@@ -1,10 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
-mkdir -p $PREFIX/bin
-
-if [[ $(uname -s) == Darwin ]]; then
-	cp mac/admixture_macosx-1.3.0/admixture $PREFIX/bin/
-else
-	cp linux/admixture $PREFIX/bin/
-fi
-
+mkdir -p "${PREFIX}/bin"
+install -v -m 0755 admixture "${PREFIX}/bin/admixture"
