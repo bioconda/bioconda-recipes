@@ -10,7 +10,7 @@ source:
   sha256: a63b3620eee852c70266e6bfe2b2d5f41e176dd5f920142717c1894ccb446e79
 
 build:
-  number: 0
+  number: 1
   run_exports:
     - {{ pin_subpackage('bwa-mem3', max_pin="x") }}
 
@@ -30,15 +30,11 @@ requirements:
     - {{ stdlib('c') }}
   host:
     - zlib
-    # Linux statically links the bundled mimalloc (see build.sh); only macOS
-    # links the conda-forge mimalloc, whose dylib interposes malloc via dyld.
-    - mimalloc >=3.3,<4  # [osx]
     - htslib >=1.21,<2
     - libsais >=2.10.4,<3
     - sse2neon ==1.9.1  # [aarch64 or arm64]
     - llvm-openmp
   run:
-    - mimalloc >=3.3,<4  # [osx]
     - htslib >=1.21,<2
     - libsais >=2.10.4,<3
     - llvm-openmp
@@ -46,6 +42,9 @@ requirements:
 test:
   commands:
     - bwa-mem3 version
+    # Guard the macOS mimalloc override: conda-forge's dylib links but never
+    # replaces malloc, so fail unless the bundled one is active.
+    - bwa-mem3 version | grep -E "^mimalloc .*\(active\)"  # [osx]
     # Guard the Linux mimalloc regression: the bundled allocator is statically
     # whole-archived, so the binary must NOT dynamically link libmimalloc. A
     # dynamic libmimalloc.so link (conda-forge's) loads but does not override
@@ -59,8 +58,8 @@ about:
   license_file:
     - LICENSE
     - ext/sse2neon/LICENSE
-    # mimalloc (MIT) is statically linked into the Linux binary (see build.sh);
-    # bundle its license. Harmless on macOS where it is dynamically linked.
+    # mimalloc (MIT) is statically linked into the Linux binary and shipped as a
+    # private dylib on macOS (see build.sh); bundle its license.
     - ext/mimalloc/LICENSE
     # zlib-ng (Zlib) is statically linked on all platforms (vendored fast gzip
     # reader); bundle its license and reflect Zlib in the SPDX expression above.
