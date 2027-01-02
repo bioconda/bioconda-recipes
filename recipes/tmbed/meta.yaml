@@ -1,0 +1,70 @@
+{% set name = "tmbed" %}
+{% set version = "1.0.2" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/BernhoferM/TMbed/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 526f3d5c7714fe3049d77b41574a2f0b830c8c8e5aceddff20be2e3dfd0bebe7
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - tmbed = tmbed.tmbed:run
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.9
+    - h5py >=3.2.1
+    - numpy >=1.20.3
+    # ProtT5 is only distributed as a pickled checkpoint, which recent
+    # transformers versions refuse to load with pytorch <2.6 (CVE-2025-32434)
+    - pytorch >=2.6
+    - sentencepiece >=0.1.96
+    - tqdm >=4.62.3
+    # transformers 5 removed batch_encode_plus(), which TMbed uses
+    - transformers >=4.51.3,<5
+    - typer >=0.4.1
+
+test:
+  imports:
+    - tmbed
+  requires:
+    - pip
+  source_files:
+    - examples/sample.fasta
+    - examples/sample.h5
+    - examples/sample.pred
+  commands:
+    - tmbed --help
+    - tmbed predict --help
+
+about:
+  home: https://github.com/BernhoferM/TMbed
+  summary: Transmembrane proteins predicted through Language Model embeddings
+  description: |
+    TMbed predicts transmembrane beta barrel and alpha helical proteins, the
+    position and orientation of their transmembrane segments, and signal
+    peptides, from embeddings generated with the ProtT5-XL-U50 protein language
+    model.
+  license: Apache-2.0
+  license_family: APACHE
+  license_file: LICENSE
+  dev_url: https://github.com/BernhoferM/TMbed
+  doc_url: https://github.com/BernhoferM/TMbed/blob/v{{ version }}/README.md
+
+extra:
+  recipe-maintainers:
+    - matthiasblum
+  identifiers:
+    - doi:10.1186/s12859-022-04873-x
