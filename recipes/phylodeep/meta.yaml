@@ -6,38 +6,65 @@ package:
   version: "{{ version }}"
 
 source:
-  url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
-  sha256: 123365b279c706b9b2c0f4c8b215bc3f9943b8c52a02f76bb0e9a2bc91cf5d47
+  - url: "https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz"
+    sha256: 123365b279c706b9b2c0f4c8b215bc3f9943b8c52a02f76bb0e9a2bc91cf5d47
+  # Upstream test tree at the same tag, not shipped in the sdist.
+  - url: "https://raw.githubusercontent.com/evolbioinfo/phylodeep/{{ version }}/test_tree_HIV_Zurich/Zurich.trees"
+    sha256: dcd65827aa3306e424d4844aa1d2466067848677d018fe0608b0a7178800a3db
+    folder: test_data
 
 build:
-  number: 0
+  number: 1
   noarch: python
   entry_points:
     - checkdeep = phylodeep.checkdeep:main
     - modeldeep = phylodeep.modeldeep:main
     - paramdeep = phylodeep.paramdeep:main
     - subtree_picker = phylodeep.tree_utilities:subtree_picker_main
-  script: "{{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir"
+  script:
+    - "{{ PYTHON }} -m pip install . -vvv --no-deps --no-build-isolation --no-cache-dir"
+    # setup.py installs README.md and README_PYPI.md at the site-packages root,
+    # where README.md clashes with the phylodeep_data_* packages.
+    - rm -f "${SP_DIR}/README.md" "${SP_DIR}/README_PYPI.md"
   run_exports:
     - {{ pin_subpackage('phylodeep', max_pin="x.x") }}
 
 requirements:
   host:
     - pip
-    - python >=3.6
+    - setuptools
+    - python >=3.9
   run:
-    - python >=3.6
-    - scikit-learn >=1.0,<1.3.0
-    - tensorflow >=2.0.0
+    # ete3 3.1.3 imports cgi, which Python 3.13 removed.
+    - python >=3.9,<3.13
+    # Upstream 0.9 pins tensorflow==2.17.0 and keras==3.5.0; the tests also pass with
+    # later TensorFlow 2 and Keras 3 releases. The pretrained models were saved with
+    # Keras 2.6; build 0 resolved TensorFlow 2.4, which can't load them ("Keyword
+    # argument not understood: keepdims").
+    - tensorflow >=2.17
+    - keras >=3.5
+    # ci_comput.py fails with numpy 2 ("only 0-dimensional arrays can be converted to
+    # Python scalars"), and TensorFlow >=2.18 allows numpy 2.
+    - numpy <2
+    # The packaged scalers and PCA pickles were written with scikit-learn 1.5.2; the
+    # tests load them with later releases.
+    - scikit-learn >=1.5
     - ete3 >=3.1.1,<=3.1.3
-    - pandas >=1.0.0,<1.4.0
-    - matplotlib-base >=3.0.2,<3.7.0
-    - keras ==2.2.4
+    # pandas 3 breaks `paramdeep --ci_computation` (float32 column assignment).
+    - pandas <3
+    # scipy 1.16 breaks the FFNN summary statistics: sumstats.ltt_plot_comput passes
+    # np.matrix slices to linregress, which then returns arrays instead of scalars.
+    - scipy <1.16
+    - matplotlib-base >=3.0.2
     - phylodeep_data_bd >=0.6
     - phylodeep_data_bdei >=0.4
     - phylodeep_data_bdss >=0.4
 
 test:
+  # The tests on test_data/Zurich.trees are in run_test.sh: Bioconda's container test
+  # runs only the commands below, without source_files, and skips run_test.sh.
+  source_files:
+    - test_data/Zurich.trees
   imports:
     - phylodeep
   commands:
