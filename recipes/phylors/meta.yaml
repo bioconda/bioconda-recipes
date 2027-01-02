@@ -1,0 +1,47 @@
+{% set name = "phylors" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/nobodyD3bug/phylors/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 374d0b7a7e35f1aa43ea047f6930f550f212aecdf29453e8f55d5a4b0b471bf8
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - {{ compiler('rust') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - phylors --version | grep -F "{{ version }}"
+    - phylors --help
+    - phylors generate --tips 20 --seed 42 | phylors reroot --midpoint - | phylors stats -
+
+about:
+  home: "https://github.com/nobodyD3bug/phylors"
+  dev_url: "https://github.com/nobodyD3bug/phylors"
+  doc_url: "https://nobodyD3bug.github.io/phylors/"
+  license: "MIT OR Apache-2.0"
+  license_family: MIT
+  license_file:
+    - LICENSE-MIT
+    - LICENSE-APACHE
+    - THIRDPARTY.yml
+  summary: "Blazing-fast phylogenetic tree toolkit for giant Newick, Nexus, PhyloXML, and Mutation-Annotated Trees."
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - nobodyD3bug
