@@ -1,0 +1,76 @@
+{% set version = "1.0.1" %}
+{% set name = "consensusRegions" %}
+{% set bioc = "3.24" %}
+
+package:
+  name: bioconductor-{{ name|lower }}
+  version: '{{ version }}'
+
+source:
+  url:
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/{{ name }}_{{ version }}.tar.gz
+    - https://bioconductor.org/packages/{{ bioc }}/bioc/src/contrib/Archive/{{ name }}/{{ name }}_{{ version }}.tar.gz
+    - https://bioarchive.galaxyproject.org/{{ name }}_{{ version }}.tar.gz
+    - https://depot.galaxyproject.org/software/bioconductor-{{ name|lower }}/bioconductor-{{ name|lower }}_{{ version }}_src_all.tar.gz
+  md5: f58454d2dd4555230d74501ef7f6b66c
+
+build:
+  number: 0
+  noarch: generic
+  # pure R package: no compilation, so no separate build.sh is needed
+  script: $R CMD INSTALL --build . $R_ARGS
+  rpaths:
+    - lib/R/lib/
+    - lib/
+  run_exports: '{{ pin_subpackage("bioconductor-consensusregions", max_pin="x.x") }}'
+
+# Suggests: BiocStyle, ComplexUpset, knitr, rmarkdown, testthat (>= 3.0.0)
+requirements:
+  host:
+    - bioconductor-biocgenerics
+    - bioconductor-biocparallel
+    - bioconductor-genomeinfodb
+    - bioconductor-genomicranges >=1.56.0
+    - bioconductor-iranges
+    - bioconductor-rsamtools
+    - bioconductor-rtracklayer
+    - bioconductor-s4vectors
+    - bioconductor-summarizedexperiment
+    - r-base >=4.5
+    - r-dplyr >=1.1.0
+    - r-ggplot2
+    - r-rlang
+    - r-tibble
+    - r-tidyr
+  run:
+    - bioconductor-biocgenerics
+    - bioconductor-biocparallel
+    - bioconductor-genomeinfodb
+    - bioconductor-genomicranges >=1.56.0
+    - bioconductor-iranges
+    - bioconductor-rsamtools
+    - bioconductor-rtracklayer
+    - bioconductor-s4vectors
+    - bioconductor-summarizedexperiment
+    - r-base >=4.5
+    - r-dplyr >=1.1.0
+    - r-ggplot2
+    - r-rlang
+    - r-tibble
+    - r-tidyr
+
+test:
+  commands:
+    - $R -e "library('{{ name }}')"
+
+about:
+  home: https://bioconductor.org/packages/{{ bioc }}/bioc/html/{{ name }}.html
+  dev_url: https://github.com/sebastian-gregoricchio/consensusRegions
+  license: GPL-3
+  license_file: '{{ environ["PREFIX"] }}/lib/R/share/licenses/GPL-3'
+  summary: Consensus Regions from Replicated ChIP-seq and ATAC-seq Experiments
+  description: Merges the evidence carried by replicated ChIP-seq, ATAC-seq or CUT&RUN experiments into a single set of consensus regions. When several replicates agree on a position their p-values are combined, so that a peak too weak to survive on its own can still be retained. Fisher, Stouffer, Lancaster and rank-product combinations are available; the weighted ones accept per-replicate weights taken from FRiP scores, library sizes, or the peak sets themselves. The threshold on the combined significance can be calibrated against a permutation null. The approach follows MSPC (Jalili et al., 2015).
+
+extra:
+  recipe-maintainers:
+    - sebastian-gregoricchio
