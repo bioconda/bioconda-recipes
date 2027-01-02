@@ -1,0 +1,53 @@
+{% set name = "sideroscope" %}
+{% set version = "2.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/Asa12138/SideroScope/releases/download/v{{ version }}/sideroscope-{{ version }}.tar.gz
+  sha256: 464d5c7f132e2060cdbbbc713028fc6b7e57101f02bd0da07330a7403e679250
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation --no-cache-dir -vvv
+  entry_points:
+    - sideroscope = sideroscope.app:main
+  run_exports:
+    - {{ pin_subpackage('sideroscope', max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - setuptools >=77
+    - pip
+  run:
+    - python >=3.10
+    - numpy >=1.24
+  run_constrained:
+    - prodigal >=2.6.3
+    - diamond >=2.1
+    - hmmer >=3.3.2
+
+test:
+  imports:
+    - sideroscope
+  commands:
+    - sideroscope --version
+    - sideroscope --help
+    - sideroscope doctor --no-db
+
+about:
+  home: https://github.com/Asa12138/SideroScope
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: "Annotate microbial siderophore genes, gene clusters, and candidate compounds."
+  dev_url: https://github.com/Asa12138/SideroScope
+  doc_url: https://github.com/Asa12138/SideroScope/blob/main/README.md
+
+extra:
+  recipe-maintainers:
+    - Asa12138
