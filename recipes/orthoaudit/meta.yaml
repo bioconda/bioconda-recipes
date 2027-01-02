@@ -1,0 +1,69 @@
+{% set name = "orthoaudit" %}
+{% set version = "0.2.3" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/merondun/OrthoAudit/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 04690d79e1655a5adc95590a17f96a43611139a72a719c80ee7caf45484fe28c
+
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
+  entry_points:
+    - orthoaudit = orthoaudit.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  host:
+    - python >=3.10,<3.13
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.10,<3.13
+    - matplotlib-base >=3.6
+    - biopython >=1.83
+    # OrthoFinder 2.5.5 crashes while building the species tree with NumPy 2.4 or newer
+    - numpy <2.4
+    - gffread >=0.12.7
+    - orthofinder 2.5.5
+    - diamond >=2.1.7
+    - mcl
+    - fastme
+    - miniprot >=0.13
+    - ncbi-datasets-cli >=16
+
+test:
+  imports:
+    - orthoaudit
+    - Bio.Phylo
+  commands:
+    - orthoaudit --version
+    - orthoaudit scan --help
+    - orthoaudit assign --help
+    - orthoaudit clade --help
+    - python -c "import numpy; v = tuple(int(x) for x in numpy.__version__.split('.')[:2]); assert v < (2, 4), numpy.__version__"
+    - python -c "from orthoaudit.common import tool_info; print(*tool_info(['gffread', 'orthofinder', 'diamond', 'mcl', 'fastme', 'miniprot']), sep=', ')"
+    - datasets --version
+
+about:
+  home: https://github.com/merondun/OrthoAudit
+  dev_url: https://github.com/merondun/OrthoAudit
+  doc_url: https://github.com/merondun/OrthoAudit/blob/main/README.md
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Comparative genome annotation audits and phylogeny-guided gene naming
+  description: |
+    Validate paired genome and annotation files, infer protein orthology,
+    search for missing symbols in genomic sequence, and assign provisional
+    symbols using the inferred rooted species tree.
+
+extra:
+  recipe-maintainers:
+    - merondun
