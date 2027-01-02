@@ -1,0 +1,55 @@
+{% set name = "langur" %}
+{% set version = "1.8.8" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/rustgenomics/{{ name }}/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 831946ec0f719309ccd57e9e92c24caa8b5318caf7e7a99e0b755df08213d66b
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+    - pkg-config
+    - cargo-bundle-licenses
+  host:
+    - bzip2
+    - xz
+    - zstd
+
+test:
+  commands:
+    - langur --version
+    - langur --help
+    - langur index --help
+
+about:
+  home: https://github.com/rustgenomics/langur
+  dev_url: https://github.com/rustgenomics/langur
+  doc_url: https://github.com/rustgenomics/langur#readme
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Rapid, BAM-free profiling of alternative splicing, alternative polyadenylation (APA), and gene expression from short-read bulk RNA-seq."
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  identifiers:
+    - doi:10.5281/zenodo.24615835
+  recipe-maintainers:
+    - koensci
