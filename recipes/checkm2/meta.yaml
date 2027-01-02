@@ -9,9 +9,13 @@ package:
 source:
   url: https://github.com/chklovski/{{ name }}/archive/{{ version }}.tar.gz
   sha256: {{ sha256 }}
+  patches:
+    # chklovski/CheckM2#164, for #97: name-mangled mp.Process targets fail
+    # under spawn (macOS) and forkserver (Linux, Python >=3.14).
+    - mp-spawn.patch
 
 build:
-  number: 3
+  number: 4
   noarch: python
   script:
     - sed -i.bak 's|find_packages|find_namespace_packages|g' setup.py
