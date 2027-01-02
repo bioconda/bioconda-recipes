@@ -1,0 +1,65 @@
+{% set name = "mycoamr" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: efde637321ac0cf1628bc0758d8c463de85b843c8835dfcbef0e8e40029fdf1e
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  entry_points:
+    - mycoamr = mycoamr.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.10
+    - hatchling
+    - pip
+  run:
+    - python >=3.10
+    - pandas >=2.0
+    - platformdirs >=4.0
+
+test:
+  imports:
+    - mycoamr
+    - mycoamr.zygosity
+  commands:
+    - mycoamr --help
+    - mycoamr --version
+  requires:
+    - pip
+    - python
+
+about:
+  home: https://github.com/Harshini-Suresha/mycoamr
+  summary: Ploidy-aware annotation of fungal antimicrobial resistance variants
+  description: |
+    mycoamr annotates antimicrobial-resistance variants in diploid and
+    polyploid fungal pathogens, treating zygosity, loss of heterozygosity and
+    compound-heterozygote phase as first-class rather than discarding them.
+    From a called VCF it computes a calibrated per-variant genotype posterior,
+    a hidden Markov model posterior over loss of heterozygosity, and the joint
+    probability that no wild-type copy of a locus remains. Input is an ordinary
+    called VCF, so existing cohorts need no re-calling. VCF parsing is pure
+    Python and needs no htslib toolchain; BCF input is available through the
+    optional pysam extra.
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  doc_url: https://github.com/Harshini-Suresha/mycoamr#readme
+  dev_url: https://github.com/Harshini-Suresha/mycoamr
+
+extra:
+  recipe-maintainers:
+    - Harshini-Suresha
+  identifiers:
+    - doi:10.5281/zenodo.25265235
