@@ -1,0 +1,65 @@
+{% set name = "anacapa" %}
+{% set version = "2.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/limey-bean/Anacapa/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: b5869ee2e89de5501d3649aba6b6a162c7361fc13fa0277a7476a741b8419eaf
+
+build:
+  number: 0
+  noarch: generic
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  run:
+    - nextflow >=24.04
+    - openjdk >=17
+    - python >=3.9
+    - numpy
+    - biopython
+    - cutadapt >=4.4
+    - bowtie2 >=2.4
+    - muscle 3.8.*
+    - r-base >=4.2
+    - bioconductor-dada2 >=1.26
+    - bioconductor-biostrings
+    - procps-ng
+    - unzip
+
+test:
+  commands:
+    - anacapa --version
+    - anacapa_blca.py --help
+    - anacapa_blca_legacy.py --help
+    - anacapa_primers.py --help
+    - anacapa_build_db.py --help
+    - Rscript -e "library(dada2)"
+    - test -f $PREFIX/share/anacapa/anacapa-nf/main.nf
+
+about:
+  home: https://github.com/limey-bean/Anacapa
+  license: MIT
+  license_file: license.txt
+  summary: "Anacapa Toolkit 2: eDNA metabarcoding QC, DADA2 ASVs and Bowtie2-BLCA taxonomy (Nextflow)"
+  description: |
+    Nextflow pipeline for environmental DNA metabarcoding: cutadapt QC and primer
+    sorting, DADA2 ASVs (merged, unmerged pairs, forward-only and reverse-only),
+    and taxonomic assignment with bowtie2 and BLCA against CRUX reference libraries.
+    Includes a legacy mode that reproduces Anacapa 1.x results.
+  doc_url: https://github.com/limey-bean/Anacapa/tree/Anacapa-v2/anacapa-nf
+  dev_url: https://github.com/limey-bean/Anacapa
+
+extra:
+  notes: |
+    Run `anacapa --help` for parameters and `anacapa test` to run the bundled 12S
+    example in the current folder. All options are passed to `nextflow run`; the
+    pipeline is installed in $PREFIX/share/anacapa/anacapa-nf.
+  identifiers:
+    - doi:10.1111/2041-210X.13214
+  recipe-maintainers:
+    - limey-bean

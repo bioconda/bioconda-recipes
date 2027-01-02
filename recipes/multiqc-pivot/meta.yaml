@@ -1,0 +1,48 @@
+{% set name = "multiqc-pivot" %}
+{% set version = "0.2.0" %}
+{% set python_min = "3.10" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/multiqc_pivot-{{ version }}.tar.gz
+  sha256: 88f75d5d9ef496f93dc33fca5ce114b55a3a37f194205745371fb83991a247b6
+
+build:
+  noarch: python
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python {{ python_min }}
+    - hatchling
+    - pip
+  run:
+    - python >={{ python_min }}
+    - multiqc >=1.35,<2
+    - pydantic >=2
+
+test:
+  imports:
+    - multiqc_pivot
+    - multiqc_pivot.plugin
+  requires:
+    - python {{ python_min }}
+
+about:
+  home: https://github.com/MultiQC/multiqc-pivot
+  summary: A MultiQC plugin that folds related samples into one General Statistics row per group.
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/MultiQC/multiqc-pivot
+  doc_url: https://github.com/MultiQC/multiqc-pivot/blob/{{ version }}/README.md
+
+extra:
+  recipe-maintainers:
+    - clintval

@@ -7,7 +7,7 @@ export CPPFLAGS="$CPPFLAGS -I${PREFIX}/include -Wno-deprecated-declarations"
 export LDFLAGS="$LDFLAGS -L${PREFIX}/lib"
 export CXXFLAGS="${CXXFLAGS} -O3 -I${PREFIX}/include"
 export BOOST_ROOT="${PREFIX}"
-export CFLAGS="${CFLAGS} -O3 -Wno-implicit-function-declaration -Wno-incompatible-function-pointer-types -Wno-deprecated-declarations"
+export CFLAGS="${CFLAGS} -O3 -Wno-implicit-function-declaration -Wno-incompatible-function-pointer-types -Wno-incompatible-pointer-types -Wno-deprecated-declarations"
 export CXXFLAGS="${CXXFLAGS} -O3"
 
 mkdir -p "$PREFIX/bin"
@@ -44,13 +44,6 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 	export CXX=clang++
 	export CC=clang
 fi
-
-rm -rf thirdparty/gatb-core
-git clone https://github.com/GATB/gatb-core.git thirdparty/gatb-core
-
-cd thirdparty/gatb-core
-git checkout e80aa72fc91bac58de11341b536c3a94ecb54719
-cd ../..
 
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_CXX_COMPILER="${CXX}" \

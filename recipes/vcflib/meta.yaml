@@ -27,11 +27,25 @@ source:
   folder: zig-aarch64-macos-0.15.1  # [osx and arm64]
 
 build:
-  number: 2
+  number: 3
   # autoupdate: error: echo failed with exit status: 127
   skip: True  # [osx and x86_64]
   run_exports:
     - {{ pin_subpackage(name, max_pin="x") }}
+  # libvcflib only needs libhts.so.3 symbols (soname since htslib 1.10);
+  # the htslib run_export would pin to the exact minor version.
+  ignore_run_exports_from:
+    - htslib
+  # Only needed at build time (cmake find_package / -l flags); no binary
+  # in the package links these libraries.
+  ignore_run_exports:
+    - libcurl
+    - libdeflate
+    - zlib
+    - libzlib
+    - bzip2
+    - xz
+    - liblzma
 
 requirements:
   build:
@@ -63,7 +77,7 @@ requirements:
     - perl
     - libgomp  # [linux]
     - llvm-openmp  # [osx]
-    - htslib
+    - htslib >=1.10,<2
     - wfa2-lib  # [osx]
     - wget
     - fastahack
