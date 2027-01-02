@@ -1,0 +1,51 @@
+{% set name = "vacmap-index" %}
+{% set version = "0.0.3" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/fe/2e/f7b998d7b87f0c929bf0bb415d57fab00b02bc698f9c27f97eb5fc8a9219/vacmap_index-0.0.3.tar.gz
+  sha256: 832cb59f02c6d7fa72e7e16e51ab3f84e39164c11f79a3456d1ef951433cd8eb
+
+build:
+  number: 0
+  skip: true  # [win or osx]
+  run_exports:
+    - {{ pin_subpackage('vacmap-index', max_pin='x.x') }}
+  script:
+    # Upstream index.c (minimap2-derived) calls fileno() under -std=c99 without a
+    # POSIX feature macro; GCC >= 14 treats implicit declarations as hard errors.
+    # Declare POSIX visibility in setup.py extra_compile_args (conda-build CFLAGS
+    # are NOT forwarded to distutils extension builds).
+    # GCC >= 14 also errors on incompatible-pointer-types in map.c (s_mm128_t*
+    # vs mm128_t*, benign SSE vector aliasing inherited from minimap2).
+    - sed -i 's/"-DHAVE_KALLOC", "-std=c99"/"-DHAVE_KALLOC", "-std=c99", "-D_POSIX_C_SOURCE=200809L", "-Wno-error=incompatible-pointer-types", "-Wno-error=implicit-function-declaration"/' setup.py  # [linux]
+    - '{{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation'
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+  host:
+    - python 3.10.*
+    - pip
+    - setuptools
+    - cython
+    - zlib
+  run:
+    - python >=3.10,<3.11
+
+test:
+  imports:
+    - vacmap_index
+
+about:
+  home: https://github.com/micahvista/VACmap
+  license: MIT
+  summary: Minimizer index C extension for VACmap (adapted from minimap2)
+
+extra:
+  recipe-maintainers:
+    - micahvista
